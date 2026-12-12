@@ -13,7 +13,7 @@ export function Board({ state, horses, busy, onMove }: {
   busy: boolean;
   onMove: (horse: number, to: number) => void; // người chơi đã tự đặt ngựa vào đúng ô
 }) {
-  const movable = busy ? [] : legalMoves(state);
+  const movable = busy ? [] : legalMoves(state); // lượt của máy thì truyền busy
   const turn = current(state);
   // Ngựa trong chuồng tương đương nhau: con nào cầm cũng ra quân.
   const moveOf = (horse: number) =>

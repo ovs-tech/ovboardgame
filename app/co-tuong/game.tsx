@@ -1,5 +1,6 @@
 'use client';
 
+import { bot } from '../../lib/co-tuong/bot';
 import { CoTuong } from '../../lib/co-tuong/game';
 import { inCheck, legalMoves, newGame } from '../../lib/co-tuong/rules';
 import { GridGame } from '../grid-game';
@@ -33,8 +34,8 @@ const background = (
 export function Game() {
   return (
     <Shell game={CoTuong} title="Cờ tướng" players={[2]} rules={RULES}>
-      {(state, moves, rematch) => (
-        <GridGame state={state} moves={moves} rematch={rematch} names={['Đỏ', 'Đen']}
+      {(state, moves, rematch, isBot) => (
+        <GridGame isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={['Đỏ', 'Đen']}
           legal={legalMoves(state)} check={inCheck(state.board, state.turn)}
           cols={9} rows={10} initial={newGame().board} background={background}
           piece={(p) => (

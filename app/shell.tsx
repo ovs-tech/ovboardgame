@@ -4,8 +4,10 @@ import type { Game } from 'boardgame.io';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { isMuted, setMuted, unlockAudio } from '../lib/feedback';
+import { botSeat } from '../lib/bot';
 import type { Base } from '../lib/turn-game';
 import { useLocalMatch } from '../lib/use-local-match';
+import { BotPicker, botsOf } from './bot';
 
 export type Moves = Record<string, (...args: unknown[]) => void>;
 
@@ -14,11 +16,12 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, title, p
   title: string;
   players?: number[];
   rules: string[];
-  children: (state: S, moves: Moves, rematch: () => void) => ReactNode;
+  children: (state: S, moves: Moves, rematch: () => void, isBot: (seat: number) => boolean) => ReactNode;
 }) {
   const { match, client, state: bgio, start } = useLocalMatch(game, `ovbg.${game.name}.v1`);
   const [muted, setMutedState] = useState(false);
   useEffect(() => setMutedState(isMuted()), []);
+  const [bots, setBots] = useState(0);
 
   if (match === undefined || (match && !bgio)) return null;
 
@@ -34,10 +37,11 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, title, p
       <main className="screen">
         <Link href="/" className="back">← Tủ game</Link>
         <h1>{title}</h1>
+        <BotPicker max={Math.max(...players)} value={bots} onChange={setBots} />
         {players.length > 1 && <p>Mấy người chơi?</p>}
         <div className="row">
           {players.map((n) => (
-            <button key={n} className="big" onClick={() => { unlockAudio(); start(n); }}>
+            <button key={n} className="big" onClick={() => { unlockAudio(); start(n, { bots }); }}>
               {players.length > 1 ? n : 'Bắt đầu'}
             </button>
           ))}
@@ -48,6 +52,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, title, p
   }
 
   const state = bgio.G;
+  const isBot = (seat: number) => botSeat(seat, match.numPlayers, botsOf(match));
   return (
     <main className="screen game" onPointerDown={unlockAudio}>
       <header>
@@ -60,7 +65,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, title, p
           {muted ? '🔇' : '🔊'}
         </button>
       </header>
-      {children(state, client.moves as Moves, () => start(match.numPlayers))}
+      {children(state, client.moves as Moves, () => start(match.numPlayers, match.setupData), isBot)}
     </main>
   );
 }

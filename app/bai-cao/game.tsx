@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import { bot } from '../../lib/bai-cao/bot';
 import { BaiCao } from '../../lib/bai-cao/game';
 import { points, winners, type State } from '../../lib/bai-cao/rules';
+import { useBot } from '../bot';
 import { Card, Squeeze } from '../cards';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
@@ -15,11 +17,14 @@ const RULES = [
 ];
 const label = (hand: number[]) => (points(hand) === 10 ? 'Ba tây' : `${points(hand)} nút`);
 
-function Round({ state, moves }: { state: State; moves: Moves }) {
+function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (seat: number) => boolean }) {
   const { hands, shown, scores, over } = state;
   const [opened, setOpened] = useState<number[]>([]);
   const best = over ? winners(hands) : [];
   const places = spots(hands.length);
+  const dealAt = best[0] !== undefined && !isBot(best[0]) ? best[0] : 0;
+  const next = bot(state, isBot);
+  useBot(next !== null, () => moves[next![0]]!(...next!.slice(1)), state);
 
   const open = (p: number, card: number) => {
     const next = [...opened, card];
@@ -35,14 +40,15 @@ function Round({ state, moves }: { state: State; moves: Moves }) {
         content: (
           <>
             <p className="name">
-              Người {p + 1}{shown[p] && `: ${label(hand)}`}{best.includes(p) && ' · Thắng'} · {scores[p]} điểm
+              Người {p + 1}{isBot(p) && ' (máy)'}{shown[p] && `: ${label(hand)}`}{best.includes(p) && ' · Thắng'} · {scores[p]} điểm
             </p>
             <div className="fan">
               {hand.map((c) => (shown[p] || opened.includes(c)
                 ? <Card key={c} card={c} />
+                : isBot(p) ? <Card key={c} card={null} />
                 : <Squeeze key={c} card={c} onOpen={() => open(p, c)} />))}
             </div>
-            {p === best[0] && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
+            {over && p === dealAt && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
           </>
         ),
       }))}>
@@ -55,7 +61,7 @@ export function Game() {
   return (
     <Shell game={BaiCao} title="Bài cào" players={[2, 3, 4, 5, 6]} rules={RULES}>
       {/* key theo bộ bài: chia ván mới thì quên những lá đã nặn. */}
-      {(state, moves) => <Round key={state.hands.flat().join()} state={state} moves={moves} />}
+      {(state, moves, _, isBot) => <Round key={state.hands.flat().join()} state={state} moves={moves} isBot={isBot} />}
     </Shell>
   );
 }

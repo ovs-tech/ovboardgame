@@ -40,10 +40,12 @@ In cờ cá ngựa, `State.turn` is the seat index (`ctx.currentPlayer`), not th
 
 Games other than cờ cá ngựa keep `turn` and `over` in their `State` and share the plumbing: `turnGame` in `lib/turn-game.ts` builds the boardgame.io `Game` from pure actions, and `app/shell.tsx` provides the setup screen and header. Their storage keys are `ovbg.<name>.v1`. Shared interaction pieces: `app/table.tsx` (per-player seats rotated towards each side), `app/dice.tsx` (3D dice), `app/drag.ts` (drag pieces on an SVG board), `app/cards.tsx` (squeeze cards). Hidden hands stay face down until their owner squeezes or picks them up.
 
+Computer players: `lib/<game>/bot.ts` picks the move (seeing only what that seat may see), the game screen runs it with `useBot` from `app/bot.tsx`; the bot seats are the last ones and are stored in the match's `setupData.bots`.
+
 To add a game: the three layers above, then register it in `GAMES` in `app/page.tsx`. It should not require changes to the shared code.
 
 ## Constraints
 
 - `output: 'export'`: no server features; routes such as `manifest.ts` need `force-static`.
-- `scripts/make-sw.mjs` precaches every file in `out/` and serves cache-first. It runs only through `npm run build`, and offline play needs HTTPS.
+- `scripts/make-sw.mjs` precaches every file in `out/` and serves cache-first; `app/offline-ready.tsx` checks for a new worker and reloads when one takes over, so a release reaches open apps. It runs only through `npm run build`, and offline play needs HTTPS.
 - Current game rules as agreed are listed in `README.md`, and again in `Rules` in `app/ca-ngua/settings.tsx`; change both together with `rules.ts`. Rule options are `Options` in `rules.ts`, fixed per match through `setupData`.

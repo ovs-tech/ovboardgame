@@ -1,4 +1,5 @@
 // Sau khi build: liệt kê toàn bộ file tĩnh để chơi được khi mất mạng.
+// Tên cache đổi theo nội dung nên mỗi release là một cache mới; `cache: 'reload'` để không lấy nhầm file cũ từ HTTP cache.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -22,11 +23,11 @@ writeFileSync(
   join(root, 'sw.js'),
   `const CACHE = 'ovbg-${hash.digest('hex').slice(0, 10)}';
 const URLS = ${JSON.stringify(urls)};
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(URLS)).then(() => self.skipWaiting())));
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(URLS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => clients.claim())));
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request)));
+  e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true })).then((hit) => hit || fetch(e.request)));
 });
 `,
 );

@@ -125,3 +125,5 @@ button .hint { display: block; }
 /* Chia bài: cả lá lẫn lớp lưng cùng bay vào, không để hé mặt. */
 .squeeze { animation: deal .3s ease-out; }
 .squeeze .playing-card { animation: none; }
+.bots { display: flex; align-items: center; gap: 12px; }
+.version { opacity: .6; margin-top: auto; }
