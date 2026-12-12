@@ -8,7 +8,7 @@
 |---|---|
 | Sản phẩm | Web tĩnh, cài được như app (PWA), chơi offline |
 | Người làm game | Chủ dự án, người dùng không tự tạo game |
-| Hiện trạng | Nền tảng chạy được, có 1 game: cờ cá ngựa |
+| Hiện trạng | Nền tảng chạy được, có 7 game: cá ngựa, tỉ phú, cờ vua, cờ tướng, tiến lên, xì lát, bài cào |
 | Việc kế tiếp | Deploy HTTPS và chơi thử với người thật |
 
 ## 1. Bối cảnh
@@ -20,7 +20,7 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 ## 2. Mục tiêu
 
 1. Rủ là chơi được: từ lúc mở web đến lượt đầu dưới 30 giây.
-2. Ít thao tác: máy làm mọi bước không cần người chơi quyết định, trừ việc đi quân (người chơi tự chạm cho giống chơi thật).
+2. Cảm giác như chơi thật: tự lắc xúc xắc, tự kéo quân, tự nặn bài, mỗi người một góc máy với nút riêng. Máy chỉ làm phần sổ sách (tính điểm, tiền, qua lượt).
 3. Thêm game mới mà không phải viết lại nền tảng.
 4. Hướng tới tệp người chơi rộng và có khả năng lan truyền.
 
@@ -35,12 +35,13 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 **Trong phạm vi**
 - Tủ game và các board game chơi chung một máy
 - Game mà mọi người đều thấy toàn bộ bàn chơi
+- Game bài chung một máy: bài úp, chủ bài tự nặn hoặc cầm lên xem
 - Game dân gian hoặc tự thiết kế
 
 **Ngoài phạm vi**
 - Chơi online, ghép phòng
 - Công cụ cho người dùng tự tạo game
-- Game có bài hoặc thông tin giấu trên tay, vì buộc phải chuyền máy
+- Game bài đặt tiền
 - Tài khoản, đăng nhập, backend
 - Tên và hình ảnh của board game thương mại
 
@@ -53,7 +54,7 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 | F1 | Trang chủ liệt kê các game | Đã có |
 | F2 | Chọn số người và bắt đầu, không nhập tên | Đã có |
 | F3 | Cho biết đang tới lượt ai, chỉ cho chạm vào nước đi hợp lệ | Đã có |
-| F4 | Người chơi tự chạm quân để đi, máy tự qua lượt khi không có nước | Đã có |
+| F4 | Người chơi tự kéo quân để đi, máy tự qua lượt khi không có nước | Đã có |
 | F5 | Lưu ván, tải lại trang vẫn chơi tiếp | Đã có |
 | F6 | Báo người thắng và cho chơi lại ngay | Đã có |
 | F7 | Chơi được khi mất mạng sau lần tải đầu | Đã có, cần HTTPS |
@@ -64,7 +65,10 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 |---|---|---|---|
 | Cờ cá ngựa | 2–4 | P0 | Đã có, chờ chơi thử |
 | Cờ cá ngựa chế độ nhanh (2 ngựa) | 2–4 | P1 | Đã có, bật trong cài đặt |
-| Game mua đất, bản đồ Việt Nam tự vẽ, máy làm ngân hàng | Chưa chốt | P2 | Ý tưởng |
+| Cờ tỉ phú: mua đất, địa danh Việt Nam, máy làm ngân hàng | 2–4 | P2 | Đã có, chờ chơi thử |
+| Cờ vua, cờ tướng | 2 | P2 | Đã có |
+| Tiến lên, xì lát | 2–4 | P2 | Đã có, chờ chơi thử |
+| Bài cào 3 lá | 2–6 | P2 | Đã có, chờ chơi thử |
 | Game tự thiết kế | Chưa chốt | P2 | Ý tưởng |
 
 Âm thanh, rung và hoàn tác nước đi là P1.

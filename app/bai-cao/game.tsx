@@ -1,0 +1,61 @@
+'use client';
+
+import { useState } from 'react';
+import { BaiCao } from '../../lib/bai-cao/game';
+import { points, winners, type State } from '../../lib/bai-cao/rules';
+import { Card, Squeeze } from '../cards';
+import { Shell, type Moves } from '../shell';
+import { spots, Table } from '../table';
+
+const RULES = [
+  'Mỗi người 3 lá. Kéo lưng bài từ từ để nặn, kéo quá nửa thì lá lật ra.',
+  'Cộng điểm ba lá, lấy hàng đơn vị: A = 1, 10/J/Q/K tính như 10.',
+  'Ba tây (3 lá đều là J, Q, K) lớn nhất.',
+  'Cao nhất được 1 điểm, bằng nhau thì cùng được. Không đặt tiền.',
+];
+const label = (hand: number[]) => (points(hand) === 10 ? 'Ba tây' : `${points(hand)} nút`);
+
+function Round({ state, moves }: { state: State; moves: Moves }) {
+  const { hands, shown, scores, over } = state;
+  const [opened, setOpened] = useState<number[]>([]);
+  const best = over ? winners(hands) : [];
+  const places = spots(hands.length);
+
+  const open = (p: number, card: number) => {
+    const next = [...opened, card];
+    setOpened(next);
+    if (hands[p]!.every((c) => next.includes(c))) moves.reveal!(p);
+  };
+
+  return (
+    <Table
+      seats={hands.map((hand, p) => ({
+        at: places[p]!,
+        active: best.includes(p),
+        content: (
+          <>
+            <p className="name">
+              Người {p + 1}{shown[p] && `: ${label(hand)}`}{best.includes(p) && ' · Thắng'} · {scores[p]} điểm
+            </p>
+            <div className="fan">
+              {hand.map((c) => (shown[p] || opened.includes(c)
+                ? <Card key={c} card={c} />
+                : <Squeeze key={c} card={c} onOpen={() => open(p, c)} />))}
+            </div>
+            {p === best[0] && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
+          </>
+        ),
+      }))}>
+      <p className="hint">{over ? '' : 'Nặn đủ 3 lá của mình'}</p>
+    </Table>
+  );
+}
+
+export function Game() {
+  return (
+    <Shell game={BaiCao} title="Bài cào" players={[2, 3, 4, 5, 6]} rules={RULES}>
+      {/* key theo bộ bài: chia ván mới thì quên những lá đã nặn. */}
+      {(state, moves) => <Round key={state.hands.flat().join()} state={state} moves={moves} />}
+    </Shell>
+  );
+}

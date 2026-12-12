@@ -1,0 +1,6 @@
+// Bộ bài 52 lá: số 0..51, hạng = card >> 2 (0 là 3, ..., 11 là A, 12 là 2), chất = card & 3.
+export const RANKS = ['3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A', '2'];
+export const SUITS = ['♠', '♣', '♦', '♥'];
+export const DECK = Array.from({ length: 52 }, (_, i) => i);
+export const rankOf = (card: number) => card >> 2;
+export const cardName = (card: number) => RANKS[rankOf(card)]! + SUITS[card & 3]!;

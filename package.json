@@ -1,13 +1,13 @@
 {
   "name": "ovboardgame",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/make-sw.mjs",
     "start": "npx serve out",
-    "test": "tsx --test lib/ca-ngua/*.test.ts"
+    "test": "tsx --test lib/*/*.test.ts"
   },
   "dependencies": {
     "boardgame.io": "^0.50.2",

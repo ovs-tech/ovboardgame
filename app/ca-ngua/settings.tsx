@@ -27,7 +27,7 @@ type Choice = { key: keyof Settings; label: string; values: [string, Settings[ke
 export function SettingsForm({ settings, onChange }: { settings: Settings; onChange: (s: Settings) => void }) {
   const two = settings.dice === 2;
   const choices: Choice[] = [
-    { key: 'autoMove', label: 'Đi ngựa', values: [['Tự chạm ngựa', false], ['Tự đi khi chỉ có 1 nước', true]] },
+    { key: 'autoMove', label: 'Đi ngựa', values: [['Tự kéo ngựa', false], ['Tự đi khi chỉ có 1 nước', true]] },
     { key: 'dice', label: 'Xí ngầu', values: [['1 viên', 1], ['2 viên (đi theo tổng)', 2]] },
     { key: 'onlySix', label: 'Ra quân, đổ thêm', values: [[two ? 'Đôi hoặc 1+6' : '1 hoặc 6', false], [two ? 'Chỉ đôi' : 'Chỉ 6', true]] },
     { key: 'jump', label: 'Nhảy qua ngựa', values: [['Không', false], ['Được', true]] },

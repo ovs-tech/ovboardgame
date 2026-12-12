@@ -1,25 +1,42 @@
 import { TRACK_CELLS, horseCell, rotate, stairCell, type Cell } from '../../lib/ca-ngua/board';
 import { current, legalMoves, type Color, type State } from '../../lib/ca-ngua/rules';
+import { useDrag } from '../drag';
 
 export const COLORS = ['#e5484d', '#2f9e56', '#eab308', '#3b82f6'] as const;
 export const NAMES = ['Đỏ', 'Xanh lá', 'Vàng', 'Xanh dương'] as const;
 const ALL: Color[] = [0, 1, 2, 3];
 const mid = (v: number) => v + 0.5;
 
-export function Board({ state, horses, busy, onHorse }: {
+export function Board({ state, horses, busy, onMove }: {
   state: State;
   horses: number[][]; // vị trí đang hiển thị, có thể còn đi sau state
   busy: boolean;
-  onHorse: (horse: number) => void;
+  onMove: (horse: number, to: number) => void; // người chơi đã tự đặt ngựa vào đúng ô
 }) {
   const movable = busy ? [] : legalMoves(state);
   const turn = current(state);
+  // Ngựa trong chuồng tương đương nhau: con nào cầm cũng ra quân.
+  const moveOf = (horse: number) =>
+    movable.find((m) => m.horse === horse || (state.horses[turn]![horse] === -1 && m.from === -1));
+  const drag = useDrag((horse, x, y) => {
+    const move = moveOf(horse);
+    if (!move) return;
+    const [cx, cy] = horseCell(turn, move.horse, move.to);
+    if (Math.hypot(x - mid(cx), y - mid(cy)) < 1.1) onMove(move.horse, move.to);
+  }, `${state.turn}-${state.dice}`);
+  const chosen = drag.active === null ? undefined : moveOf(drag.active);
   const square = ([x, y]: Cell, fill: string, key: string) => (
     <rect key={key} x={x + 0.05} y={y + 0.05} width={0.9} height={0.9} rx={0.2} fill={fill} />
   );
+  const body = (c: Color) => (
+    <>
+      <circle r={0.42} fill={COLORS[c]} stroke="#1d2433" strokeWidth={0.09} />
+      <text className="piece">♞</text>
+    </>
+  );
 
   return (
-    <svg viewBox="0 0 15 15" className="board" role="img" aria-label="Bàn cờ cá ngựa">
+    <svg viewBox="0 0 15 15" className="board" role="img" aria-label="Bàn cờ cá ngựa" {...drag.props}>
       <rect width={15} height={15} rx={0.4} fill="#f4efe3" />
       {ALL.map((c) => {
         const [x, y] = rotate([2.5, 2.5], c);
@@ -40,27 +57,28 @@ export function Board({ state, horses, busy, onHorse }: {
           );
         }),
       )}
+      {chosen && (() => {
+        const [x, y] = horseCell(turn, chosen.horse, chosen.to);
+        return <circle cx={mid(x)} cy={mid(y)} r={0.6} className="halo" />;
+      })()}
       {state.players.flatMap((c) =>
         horses[c]!.map((pos, i) => {
           const [x, y] = horseCell(c, i, pos);
-          // Ngựa trong chuồng tương đương nhau: con nào bấm cũng ra quân.
-          const move = c === turn ? movable.find((m) => m.horse === i || (pos === -1 && m.from === -1)) : undefined;
+          const move = c === turn ? moveOf(i) : undefined;
           return (
             <g key={`${c}-${i}`} className={pos === -1 ? 'horse home' : 'horse'} style={{ transform: `translate(${mid(x)}px, ${mid(y)}px)` }}
-              onClick={move ? () => onHorse(move.horse) : undefined}
+              data-piece={move ? i : undefined} opacity={c === turn && drag.held?.id === i ? 0.3 : 1}
               role={move ? 'button' : undefined} aria-label={`Ngựa ${NAMES[c]} ${i + 1}`}>
               {move && <circle r={0.62} className="halo" />}
               {/* key theo vị trí để hoạt ảnh nhảy chạy lại ở mỗi ô. */}
-              <g key={pos} className={pos === -1 ? undefined : 'hop'}>
-                <circle r={0.42} fill={COLORS[c]} stroke="#1d2433" strokeWidth={0.09} />
-                <text className="piece">♞</text>
-              </g>
+              <g key={pos} className={pos === -1 ? undefined : 'hop'}>{body(c)}</g>
               {/* Vùng chạm rộng hơn hình vẽ cho ngón tay trên điện thoại. */}
               {move && <circle r={0.75} fill="transparent" />}
             </g>
           );
         }),
       )}
+      {drag.held && <g className="lifted" transform={`translate(${drag.held.x} ${drag.held.y}) scale(1.6)`}>{body(turn)}</g>}
     </svg>
   );
 }
