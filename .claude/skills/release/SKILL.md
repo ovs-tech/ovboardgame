@@ -36,11 +36,11 @@ Người dùng gọi /release là đã đồng ý push, tạo PR, merge và publ
 
 - `gh pr checks <số PR> --watch --fail-fast`. Nếu báo chưa có check nào, đợi vài giây rồi chạy lại.
 - Check lỗi: dừng, đọc `gh run view <id> --log-failed` và báo. Không merge.
-- `gh pr merge <số PR> --merge --delete-branch`. Bị chặn vì branch protection thì báo người dùng, không dùng `--admin`.
+- `gh pr merge <số PR> --squash --delete-branch`. Bị chặn vì branch protection thì báo người dùng, không dùng `--admin`.
 
 ## 5. Publish và xác nhận
 
-1. Tìm run của merge commit: `gh run list --workflow release.yml --commit <sha> --json databaseId`, rồi `gh run watch <id> --exit-status`.
+1. Tìm run của commit đã squash: `gh run list --workflow release.yml --commit <sha> --json databaseId`, rồi `gh run watch <id> --exit-status`.
 2. `gh release view vX.Y.Z` phải tồn tại.
 3. URL lấy từ `gh api repos/{owner}/{repo}/pages --jq .html_url`, `curl` phải trả về 200.
 4. `git switch main && git pull --ff-only`.
