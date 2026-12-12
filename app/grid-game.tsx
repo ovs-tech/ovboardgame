@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { feedback } from '../lib/feedback';
 import { sideOf, type Step } from '../lib/grid';
+import type { BotMove } from '../lib/bot';
+import { useBot } from './bot';
 import { useDrag } from './drag';
 import type { Moves } from './shell';
 import { Table } from './table';
@@ -15,6 +17,8 @@ interface Props {
   legal: Step[];
   check: boolean;
   names: [string, string];
+  isBot: (seat: number) => boolean;
+  think: () => BotMove | null; // nước máy chọn cho thế cờ hiện tại
   cols: number;
   rows: number;
   initial: string[]; // thế đầu ván, để biết quân nào đã bị ăn
@@ -22,7 +26,7 @@ interface Props {
   piece: (p: string) => ReactNode;
 }
 
-export function GridGame({ state, moves, rematch, legal, check, names, cols, rows, initial, background, piece }: Props) {
+export function GridGame({ state, moves, rematch, legal, check, names, isBot, think, cols, rows, initial, background, piece }: Props) {
   const [promo, setPromo] = useState<Step[]>([]);
   const { board, turn, last, over, winner } = state;
   const go = (m: Step) => moves.move!(m.from, m.to, m.promo);
@@ -38,6 +42,12 @@ export function GridGame({ state, moves, rematch, legal, check, names, cols, row
     if (last) feedback(over ? 'win' : 'step');
     setPromo([]);
   }, [last?.from, last?.to, turn, over]);
+
+  const botTurn = !over && isBot(turn);
+  useBot(botTurn, () => {
+    const next = think();
+    if (next) moves[next[0]]!(...next.slice(1));
+  }, state);
 
   const targets = legal.filter((m) => m.from === drag.active);
   const lost = (side: number) => {
@@ -61,6 +71,7 @@ export function GridGame({ state, moves, rematch, legal, check, names, cols, row
         <p className="status" aria-live="polite">
           {over ? (winner === null ? 'Hoà!' : winner === side ? 'Bạn thắng!' : 'Bạn thua')
             : side !== turn ? names[side]
+            : isBot(side) ? `${names[side]}: máy đang nghĩ…`
             : check ? `${names[side]}: đang bị chiếu!` : `${names[side]}: đến lượt bạn`}
         </p>
         <svg className="captured" viewBox="0 0 16 1" preserveAspectRatio="xMidYMid meet" aria-label="Quân đã ăn">
@@ -87,7 +98,7 @@ export function GridGame({ state, moves, rematch, legal, check, names, cols, row
         {board.map((p, i) => {
           const x = i % cols;
           const y = Math.floor(i / cols);
-          const mine = !over && p && sideOf(p) === turn;
+          const mine = !over && !botTurn && p && sideOf(p) === turn;
           return (
             <g key={i} transform={`translate(${x} ${y})`} data-piece={mine ? i : undefined} data-cell={i}>
               <rect width={1} height={1} fill={i === drag.active ? '#f5d90a99' : i === last?.from || i === last?.to ? '#f5d90a44' : 'transparent'} />

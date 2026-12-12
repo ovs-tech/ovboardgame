@@ -57,6 +57,8 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 | F4 | Người chơi tự kéo quân để đi, máy tự qua lượt khi không có nước | Đã có |
 | F5 | Lưu ván, tải lại trang vẫn chơi tiếp | Đã có |
 | F6 | Báo người thắng và cho chơi lại ngay | Đã có |
+| F8 | Máy chơi thay người thiếu | Đã có |
+| F9 | Hiện phiên bản, tự cập nhật khi có release | Đã có |
 | F7 | Chơi được khi mất mạng sau lần tải đầu | Đã có, cần HTTPS |
 
 ### 5.2 Game

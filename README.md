@@ -12,6 +12,8 @@ npm run build    # xuất web tĩnh vào out/
 npm start        # phục vụ thử thư mục out/
 ```
 
+Có thể cho máy chơi thay một hoặc vài người (chọn ở màn bắt đầu). Số phiên bản hiện ở tủ game; khi có bản mới app tự tải lại, ván đang chơi vẫn còn.
+
 Deploy `out/` lên bất kỳ hosting tĩnh nào (S3 + CloudFront, Vercel...). Chơi offline và "Thêm vào màn hình chính" cần HTTPS.
 
 ## Cấu trúc

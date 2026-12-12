@@ -1,9 +1,11 @@
 'use client';
 
 import { useContext, useEffect, useRef, useState } from 'react';
+import { bot } from '../../lib/tien-len/bot';
 import { TienLen } from '../../lib/tien-len/game';
 import { play, type State } from '../../lib/tien-len/rules';
 import { feedback } from '../../lib/feedback';
+import { useBot } from '../bot';
 import { Card } from '../cards';
 import { Shell, type Moves } from '../shell';
 import { Rotation, spots, Table, toLocal, type Spot } from '../table';
@@ -44,7 +46,12 @@ function Hand({ cards, picked, onPick, onThrow }: {
   );
 }
 
-function Round({ state, moves, rematch }: { state: State; moves: Moves; rematch: () => void }) {
+function Round({ state, moves, rematch, isBot }: {
+  state: State;
+  moves: Moves;
+  rematch: () => void;
+  isBot: (seat: number) => boolean;
+}) {
   const [held, setHeld] = useState<number | null>(null); // người đang cầm bài lên
   const [picked, setPicked] = useState<number[]>([]);
   const { turn, table, over, ranking, hands, passed } = state;
@@ -57,6 +64,13 @@ function Round({ state, moves, rematch }: { state: State; moves: Moves; rematch:
   useEffect(() => {
     if (table) feedback(over ? 'win' : 'step');
   }, [table?.cards.join(), over]);
+
+  useBot(!over && isBot(turn), () => {
+    const [move, ...args] = bot(state);
+    moves[move]!(...args);
+  }, state);
+  // Nút chia bài nằm trước người thắng, máy thắng thì đưa cho Người 1.
+  const dealAt = ranking[0] !== undefined && !isBot(ranking[0]) ? ranking[0] : 0;
 
   // Ghế đang đánh nở hết cạnh để đủ chỗ xoè bài, người cùng cạnh dạt sang bên.
   const spotOf = (p: number): Spot => {
@@ -80,10 +94,10 @@ function Round({ state, moves, rematch }: { state: State; moves: Moves; rematch:
           content: (
             <>
               <p className="name">
-                {name(p)} · {place >= 0 ? (place === 0 ? 'Nhất' : `Hạng ${place + 1}`) : `${hand.length} lá`}
+                {name(p)}{isBot(p) && ' (máy)'} · {place >= 0 ? (place === 0 ? 'Nhất' : `Hạng ${place + 1}`) : `${hand.length} lá`}
                 {passed[p] && ' · bỏ'}
               </p>
-              {!mine ? (
+              {!mine || isBot(p) ? (
                 <div className="fan tiny">{hand.map((c) => <Card key={c} card={null} />)}</div>
               ) : held !== p ? (
                 <button className="link" aria-label="Cầm bài lên" onClick={() => setHeld(p)}>
@@ -101,7 +115,7 @@ function Round({ state, moves, rematch }: { state: State; moves: Moves; rematch:
                   </div>
                 </>
               )}
-              {over && p === ranking[0] && <button className="big small" onClick={rematch}>Chia bài</button>}
+              {over && p === dealAt && <button className="big small" onClick={rematch}>Chia bài</button>}
             </>
           ),
         };
@@ -120,7 +134,7 @@ function Round({ state, moves, rematch }: { state: State; moves: Moves; rematch:
 export function Game() {
   return (
     <Shell game={TienLen} title="Tiến lên" rules={RULES}>
-      {(state, moves, rematch) => <Round state={state} moves={moves} rematch={rematch} />}
+      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
     </Shell>
   );
 }

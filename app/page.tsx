@@ -24,6 +24,7 @@ export default function Home() {
           </span>
         </Link>
       ))}
+      <small className="version">Phiên bản {process.env.NEXT_PUBLIC_VERSION}</small>
     </main>
   );
 }

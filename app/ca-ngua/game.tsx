@@ -2,11 +2,14 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
+import { botSeat } from '../../lib/bot';
+import { bot } from '../../lib/ca-ngua/bot';
 import { stepToward } from '../../lib/ca-ngua/anim';
 import { CaNgua, toState } from '../../lib/ca-ngua/game';
 import { current, legalMoves } from '../../lib/ca-ngua/rules';
 import { feedback, isMuted, setMuted, unlockAudio } from '../../lib/feedback';
 import { useLocalMatch } from '../../lib/use-local-match';
+import { BotPicker, botsOf, useBot } from '../bot';
 import { DiceCup, useThrow } from '../dice';
 import { Table } from '../table';
 import { Board, COLORS, NAMES } from './board';
@@ -43,6 +46,16 @@ export function Game() {
   const { spin, rolling, throwDice } = useThrow();
   const faces = useRef<number[][]>([]); // mỗi người giữ mặt xúc xắc của mình
   const busy = moving || rolling;
+  const [bots, setBots] = useState(0);
+  const isBot = (seat: number) => !!match && botSeat(seat, match.numPlayers, botsOf(match));
+  const botTurn = !!state && state.winner === null && isBot(state.turn);
+  // Máy đổ và chọn ngựa; không có nước nào thì phần tự bỏ lượt bên dưới lo.
+  useBot(botTurn && !busy, () => {
+    if (!client || !state) return;
+    if (state.dice === null) return throwDice(() => client.moves.rollDie!());
+    const horse = bot(state);
+    if (horse !== null) client.moves.moveHorse!(horse);
+  }, version);
   const [muted, setMutedState] = useState(false);
   useEffect(() => setMutedState(isMuted()), []);
   const winner = state?.winner ?? null;
@@ -54,7 +67,7 @@ export function Game() {
   useEffect(() => {
     if (!client || !state || state.dice === null || busy) return;
     const moves = legalMoves(state);
-    if (moves.length > 1 || (moves.length === 1 && !autoMove)) return;
+    if (moves.length > 1 || (moves.length === 1 && (!autoMove || botTurn))) return;
     const timer = setTimeout(
       () => (moves.length ? client.moves.moveHorse!(moves[0]!.horse) : client.moves.skip!()),
       moves.length ? 600 : 1100,
@@ -71,10 +84,11 @@ export function Game() {
       <main className="screen">
         <Link href="/" className="back">← Tủ game</Link>
         <h1>Cờ cá ngựa</h1>
+        <BotPicker max={4} value={bots} onChange={setBots} />
         <p>Mấy người chơi?</p>
         <div className="row">
           {([2, 3, 4] as const).map((n) => (
-            <button key={n} className="big" onClick={() => start(n, options)}>{n}</button>
+            <button key={n} className="big" onClick={() => start(n, { ...options, bots })}>{n}</button>
           ))}
         </div>
         <SettingsForm settings={settings} onChange={setSettings} />
@@ -99,7 +113,9 @@ export function Game() {
 
   // Chỗ ngồi của mỗi màu trùng góc chuồng trên bàn.
   const corners = ['tl', 'tr', 'br', 'bl'] as const;
-  const seats = state.players.map((c) => {
+  const winnerSeat = state.winner === null ? -1 : state.players.indexOf(state.winner);
+  const endAt = winnerSeat < 0 || isBot(winnerSeat) ? 0 : winnerSeat;
+  const seats = state.players.map((c, seat) => {
     const mine = c === color && state.winner === null;
     return {
       at: corners[c],
@@ -107,11 +123,13 @@ export function Game() {
       active: mine,
       content: (
         <>
-          <p className="name">{NAMES[c]}</p>
+          <p className="name">{NAMES[c]}{isBot(seat) && ' (máy)'}</p>
           <DiceCup values={faces.current[c] ?? Array<number>(state.options.dice).fill(c + 1)} spin={mine ? spin : 0}
-            enabled={mine && canRoll} onThrow={() => throwDice(() => client.moves.rollDie!())} />
-          {mine && <p className="hint" aria-live="polite">{status}</p>}
-          {state.winner === c && <button className="big small" onClick={() => start(match.numPlayers, match.setupData)}>Thắng! Chơi lại</button>}
+            enabled={mine && canRoll && !botTurn} onThrow={() => throwDice(() => client.moves.rollDie!())} />
+          {mine && <p className="hint" aria-live="polite">{botTurn ? 'Máy đang đi…' : status}</p>}
+          {state.winner !== null && seat === endAt && (
+            <button className="big small" onClick={() => start(match.numPlayers, match.setupData)}>{NAMES[state.winner]} thắng! Chơi lại</button>
+          )}
         </>
       ),
     };
@@ -130,7 +148,7 @@ export function Game() {
         </button>
       </header>
       <Table seats={seats}>
-        <Board state={state} horses={horses!} busy={busy}
+        <Board state={state} horses={horses!} busy={busy || botTurn}
           onMove={(h, to) => { place(color, h, to); client.moves.moveHorse!(h); }} />
       </Table>
     </main>

@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { bot } from '../../lib/ti-phu/bot';
 import { TiPhu } from '../../lib/ti-phu/game';
 import { assets, offer, rent, ROUNDS, SALARY, SQUARES, who, type State } from '../../lib/ti-phu/rules';
 import { feedback } from '../../lib/feedback';
+import { useBot } from '../bot';
 import { DiceCup, useThrow } from '../dice';
 import { useDrag } from '../drag';
 import { Shell, type Moves } from '../shell';
@@ -27,7 +29,12 @@ const token = (seat: number, at: number): [number, number] => {
   return [x + 0.22 + (seat % 2) * 0.55, y + 0.66 + (seat > 1 ? 0.2 : 0)];
 };
 
-function Property({ state, moves, rematch }: { state: State; moves: Moves; rematch: () => void }) {
+function Property({ state, moves, rematch, isBot }: {
+  state: State;
+  moves: Moves;
+  rematch: () => void;
+  isBot: (seat: number) => boolean;
+}) {
   const { turn, pos, money, owner, houses, dice, phase, note, over, winner, round, out } = state;
   const { spin, rolling, throwDice } = useThrow();
   const faces = useRef<number[][]>(pos.map(() => [1, 6])); // mỗi người giữ mặt xúc xắc của mình
@@ -39,6 +46,14 @@ function Property({ state, moves, rematch }: { state: State; moves: Moves; remat
     const [cx, cy] = cell(goal!);
     if (Math.abs(x - cx - 0.5) < 0.7 && Math.abs(y - cy - 0.5) < 0.7) moves.go!();
   }, `${turn}-${phase}`);
+
+  const botTurn = !over && isBot(turn);
+  useBot(botTurn && !rolling, () => {
+    const [move, ...args] = bot(state);
+    if (move === 'roll') throwDice(() => moves.roll!());
+    else moves[move]!(...args);
+  }, state);
+  const endAt = winner !== null && !isBot(winner) ? winner : 0;
 
   useEffect(() => {
     if (note) feedback(over ? 'win' : 'step');
@@ -53,12 +68,12 @@ function Property({ state, moves, rematch }: { state: State; moves: Moves; remat
     active: !over && p === turn,
     content: (
       <>
-        <p className="name">{who(p)} · {out[p] ? 'phá sản' : `${money[p]} (${assets(state, p)})`}</p>
-        {!out[p] && !(p === turn && phase === 'buy') && (
-          <DiceCup values={faces.current[p]!} spin={p === turn ? spin : 0} enabled={!over && p === turn && phase === 'roll'}
+        <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {out[p] ? 'phá sản' : `${money[p]} (${assets(state, p)})`}</p>
+        {!out[p] && !(p === turn && phase === 'buy' && !botTurn) && (
+          <DiceCup values={faces.current[p]!} spin={p === turn ? spin : 0} enabled={!over && !botTurn && p === turn && phase === 'roll'}
             onThrow={() => throwDice(() => moves.roll!())} />
         )}
-        {!over && p === turn && phase === 'buy' && (
+        {!over && !botTurn && p === turn && phase === 'buy' && (
           <div className="deed" style={{ borderColor: square.kind === 'city' ? GROUPS[square.group] : '#1d2433' }}>
             <strong>{square.name}</strong>
             <div className="row">
@@ -69,10 +84,11 @@ function Property({ state, moves, rematch }: { state: State; moves: Moves; remat
             </div>
           </div>
         )}
-        {!over && p === turn && phase !== 'buy' && (
+        {!over && botTurn && p === turn && <p className="hint">Máy đang đi…</p>}
+        {!over && !botTurn && p === turn && phase !== 'buy' && (
           <p className="hint" aria-live="polite">{phase === 'roll' ? 'Giữ để lắc, thả để đổ' : rolling ? '…' : `Đi ${dice!.join(' + ')}: kéo quân của bạn`}</p>
         )}
-        {over && p === winner && <button className="big small" onClick={rematch}>Thắng! Chơi lại</button>}
+        {over && p === endAt && <button className="big small" onClick={rematch}>{who(winner!)} thắng! Chơi lại</button>}
       </>
     ),
   }));
@@ -99,12 +115,15 @@ function Property({ state, moves, rematch }: { state: State; moves: Moves; remat
         {pos.map((_, i) => (turn + 1 + i) % pos.length).map((seat) => {
           if (out[seat]) return null;
           const p = pos[seat]!;
-          const mine = !over && seat === turn && moving;
+          const mine = !over && !botTurn && seat === turn && moving;
           const lifted = drag.held?.id === seat;
           const [x, y] = lifted ? [drag.held!.x, drag.held!.y] : token(seat, p);
           return (
             <g key={seat} className={mine ? 'token mine' : 'token'} data-piece={mine ? seat : undefined} aria-label={who(seat)}
-              transform={`translate(${x} ${y}) scale(${lifted ? 1.8 : 1})`}>
+              style={{
+                transform: `translate(${x}px, ${y}px) scale(${lifted ? 1.8 : 1})`,
+                transition: isBot(seat) ? 'transform .5s' : undefined, // quân máy trượt cho dễ theo dõi
+              }}>
               <circle r={0.19} fill={COLORS[seat]} stroke="#1d2433" strokeWidth={0.04} />
               {mine && <><circle r={0.29} className="halo" /><circle r={0.55} fill="transparent" /></>}
             </g>
@@ -122,7 +141,7 @@ function Property({ state, moves, rematch }: { state: State; moves: Moves; remat
 export function Game() {
   return (
     <Shell game={TiPhu} title="Cờ tỉ phú" rules={RULES}>
-      {(state, moves, rematch) => <Property state={state} moves={moves} rematch={rematch} />}
+      {(state, moves, rematch, isBot) => <Property state={state} moves={moves} rematch={rematch} isBot={isBot} />}
     </Shell>
   );
 }
