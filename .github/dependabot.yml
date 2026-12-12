@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # Gộp minor/patch vào một PR mỗi tuần; bản major đi PR riêng để xem kỹ.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
