@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "Github": {
+      "command": "npx",
+      "args": ["envmcp", "npx", "-y", "@modelcontextprotocol/server-github"]
+    }
+  }
+}

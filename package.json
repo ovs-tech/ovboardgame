@@ -1,0 +1,25 @@
+{
+  "name": "ovboardgame",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build && node scripts/make-sw.mjs",
+    "start": "npx serve out",
+    "test": "tsx --test lib/ca-ngua/*.test.ts"
+  },
+  "dependencies": {
+    "boardgame.io": "^0.50.2",
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}
