@@ -15,7 +15,7 @@ const urls = walk(root)
   .filter((f) => !f.endsWith('sw.js'))
   .map((f) => {
     hash.update(readFileSync(f));
-    return '/' + relative(root, f).split(sep).join('/').replace(/index\.html$/, '');
+    return (process.env.BASE_PATH ?? '') + '/' + relative(root, f).split(sep).join('/').replace(/index\.html$/, '');
   });
 
 writeFileSync(
