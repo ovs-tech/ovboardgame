@@ -7,7 +7,7 @@
     "dev": "next dev",
     "build": "next build && node scripts/make-sw.mjs",
     "start": "npx serve out",
-    "test": "tsx --test lib/ca-ngua/*.test.ts"
+    "test": "tsx --test lib/*/*.test.ts"
   },
   "dependencies": {
     "boardgame.io": "^0.50.2",

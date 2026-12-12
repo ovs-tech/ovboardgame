@@ -1,0 +1,105 @@
+'use client';
+// Phần chung của cờ vua và cờ tướng: cầm quân kéo thả, mỗi người một phía.
+import type { ReactNode } from 'react';
+import { useEffect, useState } from 'react';
+import { feedback } from '../lib/feedback';
+import { sideOf, type Step } from '../lib/grid';
+import { useDrag } from './drag';
+import type { Moves } from './shell';
+import { Table } from './table';
+
+interface Props {
+  state: { board: string[]; turn: number; last: Step | null; over: boolean; winner: number | null };
+  moves: Moves;
+  rematch: () => void;
+  legal: Step[];
+  check: boolean;
+  names: [string, string];
+  cols: number;
+  rows: number;
+  initial: string[]; // thế đầu ván, để biết quân nào đã bị ăn
+  background: ReactNode;
+  piece: (p: string) => ReactNode;
+}
+
+export function GridGame({ state, moves, rematch, legal, check, names, cols, rows, initial, background, piece }: Props) {
+  const [promo, setPromo] = useState<Step[]>([]);
+  const { board, turn, last, over, winner } = state;
+  const go = (m: Step) => moves.move!(m.from, m.to, m.promo);
+  const drag = useDrag((from, x, y) => {
+    if (x < 0 || y < 0 || x >= cols || y >= rows) return;
+    const to = Math.floor(y) * cols + Math.floor(x);
+    const hits = legal.filter((m) => m.from === from && m.to === to);
+    if (hits.length > 1) setPromo(hits);
+    else if (hits[0]) go(hits[0]);
+  }, `${last?.from}-${last?.to}-${turn}`);
+
+  useEffect(() => {
+    if (last) feedback(over ? 'win' : 'step');
+    setPromo([]);
+  }, [last?.from, last?.to, turn, over]);
+
+  const targets = legal.filter((m) => m.from === drag.active);
+  const lost = (side: number) => {
+    const left = [...board];
+    return initial.filter((p) => {
+      if (!p || sideOf(p) !== side) return false;
+      const i = left.indexOf(p);
+      if (i < 0) return true;
+      left.splice(i, 1);
+      return false;
+    });
+  };
+  // Quân đi sau quay mặt về phía người ngồi đối diện.
+  const facing = (p: string) => (sideOf(p) === 1 ? <g transform="rotate(180)">{piece(p)}</g> : piece(p));
+
+  const seat = (side: number) => ({
+    at: side === 0 ? ('b' as const) : ('t' as const),
+    active: !over && side === turn,
+    content: (
+      <>
+        <p className="status" aria-live="polite">
+          {over ? (winner === null ? 'Hoà!' : winner === side ? 'Bạn thắng!' : 'Bạn thua')
+            : side !== turn ? names[side]
+            : check ? `${names[side]}: đang bị chiếu!` : `${names[side]}: đến lượt bạn`}
+        </p>
+        <svg className="captured" viewBox="0 0 16 1" preserveAspectRatio="xMidYMid meet" aria-label="Quân đã ăn">
+          {lost(1 - side).map((p, i) => <g key={i} transform={`translate(${i + 0.5} .5)`}>{piece(p)}</g>)}
+        </svg>
+        {side === turn && promo.length > 0 && (
+          <div className="row">
+            {promo.map((m) => (
+              <button key={m.promo} className="big small" onClick={() => go(m)}>
+                {{ q: 'Hậu', r: 'Xe', b: 'Tượng', n: 'Mã' }[m.promo!]}
+              </button>
+            ))}
+          </div>
+        )}
+        {over && <button className="big small" onClick={rematch}>Chơi lại</button>}
+      </>
+    ),
+  });
+
+  return (
+    <Table seats={[seat(0), seat(1)]}>
+      <svg viewBox={`0 0 ${cols} ${rows}`} className="board grid-board" role="img" aria-label="Bàn cờ" {...drag.props}>
+        {background}
+        {board.map((p, i) => {
+          const x = i % cols;
+          const y = Math.floor(i / cols);
+          const mine = !over && p && sideOf(p) === turn;
+          return (
+            <g key={i} transform={`translate(${x} ${y})`} data-piece={mine ? i : undefined} data-cell={i}>
+              <rect width={1} height={1} fill={i === drag.active ? '#f5d90a99' : i === last?.from || i === last?.to ? '#f5d90a44' : 'transparent'} />
+              {p && drag.held?.id !== i && <g transform="translate(.5 .5)">{facing(p)}</g>}
+              {targets.some((m) => m.to === i) && <circle cx={0.5} cy={0.5} r={p ? 0.46 : 0.16} className={p ? 'capture' : 'dot'} />}
+            </g>
+          );
+        })}
+        {drag.held && (
+          <g className="lifted" transform={`translate(${drag.held.x} ${drag.held.y}) scale(1.4)`}>{facing(board[drag.held.id]!)}</g>
+        )}
+      </svg>
+    </Table>
+  );
+}

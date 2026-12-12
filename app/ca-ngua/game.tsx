@@ -1,27 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { stepToward } from '../../lib/ca-ngua/anim';
 import { CaNgua, toState } from '../../lib/ca-ngua/game';
 import { current, legalMoves } from '../../lib/ca-ngua/rules';
 import { feedback, isMuted, setMuted, unlockAudio } from '../../lib/feedback';
 import { useLocalMatch } from '../../lib/use-local-match';
+import { DiceCup, useThrow } from '../dice';
+import { Table } from '../table';
 import { Board, COLORS, NAMES } from './board';
 import { Rules, SettingsForm, useSettings } from './settings';
-
-// Vẽ bằng SVG vì ký tự ⚀..⚅ hiển thị khác nhau giữa các máy.
-const PIPS = ['4', '0,8', '0,4,8', '0,2,6,8', '0,2,4,6,8', '0,2,3,5,6,8'];
-
-function Face({ n, size }: { n: number; size: number }) {
-  return (
-    <svg viewBox="0 0 3 3" width={size} height={size} aria-hidden>
-      {PIPS[n - 1]!.split(',').map(Number).map((i) => (
-        <circle key={i} cx={(i % 3) + 0.5} cy={Math.floor(i / 3) + 0.5} r={0.32} fill="currentColor" />
-      ))}
-    </svg>
-  );
-}
 
 /** Vị trí đang hiển thị, đuổi theo vị trí thật từng ô một. */
 function useHorses(target: number[][] | undefined) {
@@ -37,25 +26,10 @@ function useHorses(target: number[][] | undefined) {
     }, step.kicked ? 250 : 160);
     return () => clearTimeout(timer);
   });
-  return { horses: shown ?? target, moving: step !== null };
-}
-
-/** Xúc xắc lộn vài mặt sau khi thả tay, rồi mới hiện kết quả. */
-function useTumble() {
-  const [pressed, setPressed] = useState(false);
-  const [left, setLeft] = useState(0);
-  const [faces, setFaces] = useState([1, 6]);
-  const shaking = pressed || left > 0;
-  useEffect(() => {
-    if (!shaking) return;
-    const timer = setTimeout(() => {
-      setFaces((f) => f.map(() => 1 + Math.floor(Math.random() * 6)));
-      if (left > 0) setLeft(left - 1);
-      feedback('rattle');
-    }, 80);
-    return () => clearTimeout(timer);
-  });
-  return { shaking, tumbling: left > 0, faces, setPressed, tumble: () => setLeft(8) };
+  /** Người chơi tự đặt ngựa thì không diễn lại quãng đường. */
+  const place = (color: number, horse: number, to: number) =>
+    setShown((all) => all?.map((h, c) => h.map((p, i) => (c === color && i === horse ? to : p))));
+  return { horses: shown ?? target, moving: step !== null, place };
 }
 
 export function Game() {
@@ -65,9 +39,10 @@ export function Game() {
   const state = bgio && toState(bgio.G, bgio.ctx);
   const version = bgio?._stateID;
 
-  const { horses, moving } = useHorses(state?.horses);
-  const { shaking, tumbling, faces, setPressed, tumble } = useTumble();
-  const busy = moving || tumbling;
+  const { horses, moving, place } = useHorses(state?.horses);
+  const { spin, rolling, throwDice } = useThrow();
+  const faces = useRef<number[][]>([]); // mỗi người giữ mặt xúc xắc của mình
+  const busy = moving || rolling;
   const [muted, setMutedState] = useState(false);
   useEffect(() => setMutedState(isMuted()), []);
   const winner = state?.winner ?? null;
@@ -111,17 +86,39 @@ export function Game() {
   const color = current(state);
   const moves = legalMoves(state);
   const canRoll = state.dice === null && state.winner === null && !busy;
-  const shown = shaking ? faces.slice(0, state.options.dice) : state.dice ?? bgio.G.lastDice;
+  const last = state.dice ?? bgio.G.lastDice;
+  // Sau khi đi, lượt đã đổi nên chỉ ghi mặt xúc xắc khi lượt còn đang cầm nó.
+  if (state.dice) faces.current[color] = state.dice;
+  else if (rolling && last) faces.current[color] = last;
   const status =
-    shaking ? 'Đang lắc…'
-    : state.winner !== null ? `${NAMES[state.winner]} thắng!`
-    : state.dice === null ? `Lượt ${NAMES[color]}: giữ để lắc, thả để đổ`
-    : moves.length === 0 ? `${NAMES[color]} không đi được`
-    : moves.length === 1 && autoMove ? `${NAMES[color]} đang đi…`
-    : `${NAMES[color]}: chạm ngựa để đi`;
+    rolling ? 'Đang đổ…'
+    : state.dice === null ? 'Giữ để lắc, thả để đổ'
+    : moves.length === 0 ? 'Không đi được'
+    : moves.length === 1 && autoMove ? 'Đang đi…'
+    : 'Kéo ngựa tới ô của nó';
+
+  // Chỗ ngồi của mỗi màu trùng góc chuồng trên bàn.
+  const corners = ['tl', 'tr', 'br', 'bl'] as const;
+  const seats = state.players.map((c) => {
+    const mine = c === color && state.winner === null;
+    return {
+      at: corners[c],
+      color: COLORS[c],
+      active: mine,
+      content: (
+        <>
+          <p className="name">{NAMES[c]}</p>
+          <DiceCup values={faces.current[c] ?? Array<number>(state.options.dice).fill(c + 1)} spin={mine ? spin : 0}
+            enabled={mine && canRoll} onThrow={() => throwDice(() => client.moves.rollDie!())} />
+          {mine && <p className="hint" aria-live="polite">{status}</p>}
+          {state.winner === c && <button className="big small" onClick={() => start(match.numPlayers, match.setupData)}>Thắng! Chơi lại</button>}
+        </>
+      ),
+    };
+  });
 
   return (
-    <main className="screen game">
+    <main className="screen game" onPointerDown={unlockAudio}>
       <header>
         <Link href="/" className="back">← Tủ game</Link>
         <button className="link" onClick={() => { if (state.winner !== null || confirm('Bỏ ván đang chơi?')) start(null); }}>
@@ -132,26 +129,10 @@ export function Game() {
           {muted ? '🔇' : '🔊'}
         </button>
       </header>
-      <Board state={state} horses={horses!} busy={busy}
-        onHorse={(h) => { unlockAudio(); client.moves.moveHorse!(h); }} />
-      <footer>
-        <p className="status" aria-live="polite" style={{ color: COLORS[state.winner ?? color] }}>{status}</p>
-        {state.winner === null ? (
-          <button className={shaking ? 'die shaking' : 'die'} disabled={!canRoll} style={{ borderColor: COLORS[color] }}
-            aria-label={shown ? `Xúc xắc ${shown.join(' và ')}` : 'Đổ xúc xắc'}
-            onPointerDown={() => { unlockAudio(); setPressed(true); }}
-            onPointerLeave={() => setPressed(false)}
-            onPointerCancel={() => setPressed(false)}
-            onContextMenu={(e) => e.preventDefault()}
-            onClick={() => { unlockAudio(); setPressed(false); tumble(); client.moves.rollDie!(); }}>
-            {shown ? shown.map((n, i) => <Face key={i} n={n} size={shown.length > 1 ? 56 : 72} />) : '🎲'}
-          </button>
-        ) : (
-          <button className="big" onClick={() => start(match.numPlayers, match.setupData)}>
-            Chơi lại
-          </button>
-        )}
-      </footer>
+      <Table seats={seats}>
+        <Board state={state} horses={horses!} busy={busy}
+          onMove={(h, to) => { place(color, h, to); client.moves.moveHorse!(h); }} />
+      </Table>
     </main>
   );
 }

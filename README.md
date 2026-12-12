@@ -1,13 +1,13 @@
 # OV Board Game
 
-Cả tủ board game trong một chiếc máy. Game đầu tiên: **cờ cá ngựa** (2–4 người, một điện thoại hoặc tablet, không cần backend).
+Cả tủ board game trong một chiếc máy, không cần backend: cờ cá ngựa, cờ tỉ phú, cờ vua, cờ tướng, tiến lên, xì lát, bài cào. Luật của từng game hiện ở mục "Luật đang dùng" trong game.
 
 ## Chạy
 
 ```bash
 npm install
 npm run dev      # http://localhost:3000
-npm test         # test luật cờ
+npm test         # test luật các game
 npm run build    # xuất web tĩnh vào out/
 npm start        # phục vụ thử thư mục out/
 ```
@@ -22,8 +22,11 @@ Deploy `out/` lên bất kỳ hosting tĩnh nào (S3 + CloudFront, Vercel...). C
 - `lib/ca-ngua/board.ts`: toạ độ bàn cờ
 - `app/ca-ngua/`: giao diện
 - `app/page.tsx`: tủ game
+- `lib/turn-game.ts`, `app/shell.tsx`: khung chung cho các game ngoài cá ngựa
+- `app/grid-game.tsx` (cờ vua, cờ tướng)
+- `app/table.tsx` (chỗ ngồi từng góc), `app/dice.tsx` (xúc xắc 3D), `app/drag.ts` (kéo quân), `app/cards.tsx` (nặn bài)
 
-## Luật mặc định
+## Luật mặc định cờ cá ngựa
 
 - Đổ 1 hoặc 6 để ra quân, và được đổ thêm lượt (kể cả khi không đi được).
 - Không nhảy qua ngựa khác. Đến đúng ô của đối phương thì đá về chuồng.
@@ -33,7 +36,7 @@ Deploy `out/` lên bất kỳ hosting tĩnh nào (S3 + CloudFront, Vercel...). C
 
 ## Cài đặt (chọn trước khi bắt đầu ván)
 
-- Đi ngựa: tự chạm (mặc định) hoặc tự đi khi chỉ có một nước.
+- Đi ngựa: tự kéo (mặc định) hoặc tự đi khi chỉ có một nước.
 - 1 hoặc 2 xí ngầu. 2 viên: một ngựa đi tổng hai viên; ra quân và đổ thêm khi đôi hoặc 1+6; đổ dư thì dừng ở cửa chuồng.
 - Ra quân chỉ bằng 6 (2 viên: chỉ đôi).
 - Được nhảy qua ngựa khác.
