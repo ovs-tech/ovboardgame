@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { bot } from '../../lib/dau-sung/bot';
 import { CARDS, HEROES, LANG, type Kind } from '../../lib/dau-sung/cards';
 import { DauSung } from '../../lib/dau-sung/game';
@@ -8,6 +8,7 @@ import { actor, answers, canPlay, distance, reach, ROLE_NAMES, type State } from
 import { feedback } from '../../lib/feedback';
 import { useBot } from '../bot';
 import { Face, Peek } from '../peek';
+import { Heap } from '../pile';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
@@ -30,6 +31,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   const [picked, setPicked] = useState<number[]>([]);
   const who = actor(state);
   const places = spots(players.length);
+  const mover = useRef(who);
+  useEffect(() => { mover.current = who; }, [who]);
   useEffect(() => setPicked([]), [who, turn, players[turn]!.hand.length]);
   useEffect(() => { if (log.length) feedback(over ? 'win' : 'step'); }, [log.join(), over]);
   useBot(!over && isBot(who), () => {
@@ -104,6 +107,9 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
         ),
       }))}>
       {winner ? <p className="status">{winner} thắng!</p> : <p className="hint">Lượt Người {turn + 1} · nọc {deck.length}</p>}
+      {state.discard.length > 0 && (
+        <Heap items={state.discard.map((k, i) => ({ key: `${i}-${k}`, from: places[mover.current], node: face(k, i) }))} />
+      )}
       {shop.length > 0 && <div className="face-row">{shop.map((k, i) => face(k, i))}</div>}
       {log.map((line, i) => <p key={i} className="hint">{line}</p>)}
     </Table>

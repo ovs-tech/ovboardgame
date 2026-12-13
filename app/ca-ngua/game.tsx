@@ -11,7 +11,7 @@ import { feedback } from '../../lib/feedback';
 import { decodeHouse } from '../../lib/share/house';
 import { addCaNgua, addPlay, saveRecords } from '../../lib/share/records';
 import { useLocalMatch } from '../../lib/use-local-match';
-import { botsOf, useBot } from '../bot';
+import { botsOf, TurnBanner, useBot } from '../bot';
 import { BoxBack, Chips, Frame } from '../box';
 import { DiceCup, useThrow } from '../dice';
 import { gameInfo } from '../games';
@@ -291,6 +291,7 @@ export function Game() {
 
   return (
     <Frame title="Cờ cá ngựa" how={rulesText(state.options)} over={over} onNew={() => start(null)}>
+      {botsOf(match!) > 0 && !over && <TurnBanner text={`Lượt ${NAMES[state.players[state.turn]!]}${isBot(state.turn) ? ' (máy)' : ''}`} />}
       {table}
       <KickSplash {...splash} />
       {over && !moving && !hidden && !invite && <GameReport state={state} onRematch={rematch} onClose={() => setHidden(true)} />}
