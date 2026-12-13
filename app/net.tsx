@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { netGame, roomMoves } from '../lib/net-match';
 import type { TurnGame } from '../lib/turn-game';
+import { Fit } from './fit';
 import { appUrl, Qr, SendButton } from './report';
 import type { Moves } from './shell';
 
@@ -60,13 +61,20 @@ function rejoining<T extends (opts: any) => any>(factory: T): T {
   }) as T;
 }
 
-function NetMatch<S extends Record<string, unknown>>({ game, devices, room, children }: {
+/** Phần của ctx mà giao diện cần khi State không tự giữ lượt. */
+export interface Meta {
+  turn: number;
+  version: number;
+}
+
+function NetMatch<S extends Record<string, unknown>>({ game, setupData, devices, room, children }: {
   game: TurnGame<S>;
+  setupData?: unknown;
   devices: number;
   room: Room;
-  children: (state: S, moves: Moves, joined: boolean[]) => ReactNode;
+  children: (state: S, moves: Moves, joined: boolean[], meta: Meta) => ReactNode;
 }) {
-  const [snapshot, setSnapshot] = useState<{ state: S; moves: Moves; joined: boolean[]; online: boolean } | null>(null);
+  const [snapshot, setSnapshot] = useState<{ state: S; moves: Moves; joined: boolean[]; online: boolean; meta: Meta } | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -76,19 +84,19 @@ function NetMatch<S extends Record<string, unknown>>({ game, devices, room, chil
     import('@boardgame.io/p2p').then(({ P2P }) => {
       if (stopped) return;
       const client = Client<S>({
-        game: netGame(game),
+        game: netGame(game, setupData),
         numPlayers: devices,
         matchID: room.id,
         playerID: String(room.seat),
         multiplayer: rejoining(P2P({ isHost: room.seat === 0, onError: (e) => setError(e.message) })),
         debug: false,
       });
-      const moves = roomMoves(client, game.seats?.seated); // giữ nguyên giữa các lần vẽ
+      const moves = roomMoves(client, game.seats); // giữ nguyên giữa các lần vẽ
       const unsubscribe = client.subscribe((s) => {
         if (!s) return;
         if (room.seat === 0 && (s.G as { waiting?: boolean }).waiting) setTimeout(() => client.moves.redeal!());
         const joined = Array.from({ length: devices }, (_, i) => !!client.matchData?.[i]?.isConnected);
-        setSnapshot({ state: s.G, moves, joined, online: s.isConnected });
+        setSnapshot({ state: s.G, moves, joined, online: s.isConnected, meta: { turn: Number(s.ctx.currentPlayer), version: s._stateID } });
       });
       client.start();
       stop = () => { unsubscribe(); client.stop(); };
@@ -97,6 +105,8 @@ function NetMatch<S extends Record<string, unknown>>({ game, devices, room, chil
       stopped = true;
       stop();
     };
+    // setupData đọc một lần lúc mở phòng.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game, devices, room.id, room.seat]);
 
   // Máy chủ phòng khoá màn hình là mất kết nối cả bàn.
@@ -118,21 +128,22 @@ function NetMatch<S extends Record<string, unknown>>({ game, devices, room, chil
       {error && <p className="status" role="alert">Không nối được: {error}</p>}
       {waiting ? <p className="status">Đang nối vào phòng…</p>
         : !snapshot.online ? <p className="status">Mất kết nối với phòng, đang nối lại…</p>
-        : children(snapshot.state, snapshot.moves, snapshot.joined)}
+        : children(snapshot.state, snapshot.moves, snapshot.joined, snapshot.meta)}
     </>
   );
 }
 
 /** Màn hình trong phòng: nút rời phòng, máy chủ phòng mời từng người một, rồi tới bàn. */
-export function RoomScreen<S extends Record<string, unknown>>({ game, room, leave, guests, note, children }: {
+export function RoomScreen<S extends Record<string, unknown>>({ game, setupData, room, leave, guests, note, children }: {
   game: TurnGame<S>;
+  setupData?: unknown;
   room: Room;
   leave: () => void;
   /** Các máy cần mời, ghế 1 trở đi. */
   guests: string[];
   /** Dòng nhắc trên máy khách. */
   note?: string;
-  children: (state: S, moves: Moves) => ReactNode;
+  children: (state: S, moves: Moves, meta: Meta) => ReactNode;
 }) {
   const [invite, setInvite] = useState(true);
   return (
@@ -144,8 +155,9 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, room, leav
         <Link href="/" className="back">Cất hộp</Link>
       </header>
       {room.seat > 0 && note && <p className="hint">{note}</p>}
-      <NetMatch game={game} devices={room.devices} room={room}>
-        {(state, moves, joined) => {
+      <Fit>
+      <NetMatch game={game} setupData={setupData} devices={room.devices} room={room}>
+        {(state, moves, joined, meta) => {
           const next = guests.findIndex((_, i) => !joined[i + 1]);
           const url = appUrl(`/${game.name}/?phong=${room.id}&ghe=${next + 1}&may=${room.devices}`);
           return (
@@ -163,11 +175,12 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, room, leav
                   )}
                 </>
               )}
-              {children(state, moves)}
+              {children(state, moves, meta)}
             </>
           );
         }}
       </NetMatch>
+      </Fit>
     </main>
   );
 }

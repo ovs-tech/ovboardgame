@@ -19,7 +19,9 @@ const RULES = [
 const TINT = ['#eef2f7', '#bcd7f5', '#bfe6c6', '#f5c1c1', '#c9c4cf'];
 const cost = (list: number[]) => list.map((n, c) => (n ? `${n}${GEMS[c]}` : '')).join(' ');
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
+  /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
+  const own = (p: number) => (seatHere === null ? !isBot(p) : p === seatHere);
   const { players, turn, bank, shown, decks, nobles, over, winners, returning } = state;
   const [gems, setGems] = useState<number[]>([]);
   const [card, setCard] = useState<number | null>(null);
@@ -31,8 +33,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
     moves[move]!(...args);
   }, state);
 
-  const human = !over && !isBot(turn);
-  const me = players[turn]!;
+  const human = !over && !isBot(turn) && own(turn);
+  const mover = players[turn]!;
   const view = (id: number) => (
     <Face key={id} color={TINT[CARDS[id]!.color]} picked={card === id}
       icon={<>{CARDS[id]!.points || ''}{GEMS[CARDS[id]!.color]}</>} title={cost(CARDS[id]!.cost)}
@@ -40,7 +42,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   );
 
   return (
-    <Table
+    <Table me={seatHere}
       seats={players.map((pl, p) => ({
         at: places[p]!,
         active: !over && p === turn,
@@ -49,7 +51,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
             <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {pl.points} điểm{winners.includes(p) && ' · Thắng!'}</p>
             <p className="hint">Đá: {GEMS.map((g, c) => (pl.gems[c] ? `${pl.gems[c]}${g} ` : ''))}</p>
             <p className="hint">Thẻ: {bonus(pl).map((n, c) => (n ? `${n}${GEMS[c]} ` : ''))}</p>
-            {pl.held.length > 0 && <div className="face-row">{pl.held.map((id) => (p === turn && human ? view(id) : <Face key={id} icon="🂠" />))}</div>}
+            {pl.held.length > 0 && <div className="face-row">{pl.held.map((id) => ((seatHere === null ? p === turn && human : p === seatHere) ? view(id) : <Face key={id} icon="🂠" />))}</div>}
             {human && p === turn && returning && (
               <>
                 <p className="hint">Quá 10 đá, chạm để trả</p>
@@ -59,12 +61,12 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
             {human && p === turn && !returning && (
               <div className="row">
                 {gems.length > 0 && <button className="big small primary" onClick={() => { moves.take!(gems); setGems([]); }}>Lấy {gems.map((c) => GEMS[c]).join('')}</button>}
-                {card !== null && price(me, card) && <button className="big small primary" onClick={() => moves.buy!(card)}>Mua</button>}
-                {card !== null && !me.held.includes(card) && me.held.length < 3 && <button className="big small" onClick={() => moves.reserve!(card)}>Giữ</button>}
+                {card !== null && price(mover, card) && <button className="big small primary" onClick={() => moves.buy!(card)}>Mua</button>}
+                {card !== null && !mover.held.includes(card) && mover.held.length < 3 && <button className="big small" onClick={() => moves.reserve!(card)}>Giữ</button>}
                 {pass(state) !== state && <button className="link" onClick={() => moves.pass!()}>Hết cách, bỏ lượt</button>}
               </div>
             )}
-            {over && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Ván mới</button>}
           </>
         ),
       }))}>
@@ -74,7 +76,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
       {[2, 1, 0].map((tier) => (
         <div key={tier} className="face-row">
           <Face icon="🂠" title={`Hạng ${tier + 1}: ${decks[tier]!.length}`}
-            onClick={human && !returning && me.held.length < 3 ? () => moves.reserve!(-1 - tier) : undefined} />
+            onClick={human && !returning && mover.held.length < 3 ? () => moves.reserve!(-1 - tier) : undefined} />
           {shown[tier]!.map(view)}
         </div>
       ))}
@@ -92,8 +94,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={ThoNgoc} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={ThoNgoc} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

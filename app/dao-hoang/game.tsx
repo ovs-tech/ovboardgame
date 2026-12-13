@@ -39,7 +39,9 @@ function Picker({ value, max, onChange }: { value: number[]; max: number[]; onCh
 
 type Tool = 'road' | 'village' | 'city' | 'trade' | null;
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
+  /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
+  const own = (p: number) => (seatHere === null ? !isBot(p) : p === seatHere);
   const { turn, phase, players, over, winner, dice, log, offer, robber } = state;
   const [tool, setTool] = useState<Tool>(null);
   const [give, setGive] = useState(zero);
@@ -47,14 +49,17 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   const [hex, setHex] = useState<number | null>(null);
   const who = actor(state);
   const places = spots(players.length);
-  useEffect(() => { setTool(null); setHex(null); setGive(zero()); setWant(zero()); }, [turn, phase, who]);
+  // Trong phòng nhiều người bỏ bài cùng lúc: người khác bỏ xong không xoá lựa chọn của mình.
+  const chooser = seatHere === null ? who : 0;
+  useEffect(() => { setTool(null); setHex(null); setGive(zero()); setWant(zero()); }, [turn, phase, chooser]);
   useEffect(() => { if (log) feedback(over ? 'win' : 'step'); }, [log, over]);
   useBot(!over && isBot(who), () => {
     const [move, ...args] = bot(state);
     moves[move]!(...args);
   }, state);
 
-  const human = !over && !isBot(who);
+  const human = !over && !isBot(who) && own(who);
+  const acting = (p: number) => (seatHere !== null && phase === 'discard' ? players[p]!.discard > 0 : p === who);
   const roadMode = human && (phase === 'setup-road' || (phase === 'main' && (tool === 'road' || state.freeRoads > 0)));
   const villageMode = human && (phase === 'setup-village' || (phase === 'main' && tool === 'village'));
   const pickHex = (i: number) => {
@@ -64,17 +69,17 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   };
 
   const panel = (p: number) => {
-    const me = players[p]!;
+    const pl = players[p]!;
     if (phase === 'discard') {
       return (
         <>
-          <p className="hint">Bỏ {me.discard} thẻ</p>
-          <Picker value={give} max={me.res} onChange={setGive} />
-          <button className="big small primary" disabled={give.reduce((a, b) => a + b, 0) !== me.discard} onClick={() => moves.discard!(p, give)}>Bỏ {show(give)}</button>
+          <p className="hint">Bỏ {pl.discard} thẻ</p>
+          <Picker value={give} max={pl.res} onChange={setGive} />
+          <button className="big small primary" disabled={give.reduce((a, b) => a + b, 0) !== pl.discard} onClick={() => moves.discard!(p, give)}>Bỏ {show(give)}</button>
         </>
       );
     }
-    const usable = me.devs.filter((d) => d !== 'diem');
+    const usable = pl.devs.filter((d) => d !== 'diem');
     const dev = (d: Dev) => moves.useDev!(d, want.findIndex((n) => n > 0), want.findIndex((n, i) => n > 1 || (n > 0 && i !== want.findIndex((m) => m > 0))));
     return (
       <>
@@ -113,7 +118,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
         {tool === 'trade' && phase === 'main' && (
           <>
             <p className="hint">Mình đưa</p>
-            <Picker value={give} max={me.res} onChange={setGive} />
+            <Picker value={give} max={pl.res} onChange={setGive} />
             <p className="hint">Mình nhận</p>
             <Picker value={want} max={[9, 9, 9, 9, 9]} onChange={setWant} />
             <div className="row">
@@ -133,7 +138,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   };
 
   return (
-    <Table
+    <Table me={seatHere}
       seats={players.map((pl, p) => ({
         at: places[p]!,
         color: PAINT[p],
@@ -144,10 +149,10 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
               Người {p + 1}{isBot(p) && ' (máy)'} · {points(state, p, over)} điểm{state.longest === p && ' 🛤️'}{state.army === p && ' 💂'}{winner === p && ' · Thắng!'}
             </p>
             <p className="hint">{pl.res.reduce((a, b) => a + b, 0)} thẻ · {pl.devs.length + pl.fresh.length} phát triển · {pl.knights} lính</p>
-            {!over && !isBot(p) && (
-              <Peek turnKey={who} label={p === who ? 'Chạm để xem bài và đi' : 'Xem bài của tôi'}>
+            {!over && own(p) && (
+              <Peek turnKey={who} label={acting(p) ? 'Chạm để xem bài và đi' : 'Xem bài của tôi'}>
                 <p className="hint">{show(pl.res)} {pl.devs.map((d) => DEVS[d].icon)}{pl.fresh.length > 0 && ` (mới: ${pl.fresh.map((d) => DEVS[d].icon).join('')})`}</p>
-                {p === who && panel(p)}
+                {acting(p) && panel(p)}
                 {offer && p !== turn && (
                   <button className="chip-btn" disabled={!afford(state, p, offer.want)} onClick={() => moves.accept!(p)}>
                     Đổi: đưa {show(offer.want)}, nhận {show(offer.give)}
@@ -155,7 +160,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
                 )}
               </Peek>
             )}
-            {over && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Ván mới</button>}
           </>
         ),
       }))}>
@@ -215,8 +220,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={DaoHoang} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={DaoHoang} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

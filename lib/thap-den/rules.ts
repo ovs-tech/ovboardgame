@@ -1,4 +1,5 @@
 // Thắp đèn: đoán trước mình ăn mấy nước, ăn đúng thì đèn sáng. 7 đêm, đêm n chia n lá.
+import { hide } from '../cards.ts';
 export const SUITS = [
   { name: 'Đỏ', color: '#f0898a' },
   { name: 'Vàng', color: '#f5d372' },
@@ -86,3 +87,7 @@ export function play(s: State, shuffle: Shuffle, card: number): State {
   const top = Math.max(...scores);
   return { ...next, scores, over: true, winners: scores.flatMap((v, p) => (v === top ? [p] : [])) };
 }
+
+/** Bài người khác bị che. */
+export const view = (s: State, seat: number | null): State =>
+  s.over ? s : { ...s, hands: s.hands.map((h, p) => (p === seat ? h : hide(h))) };

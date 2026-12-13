@@ -12,7 +12,7 @@ import { useSay } from './say';
 
 const DEBATE = 180; // giây tranh luận
 
-const WINNERS: Record<Winner, string> = {
+export const WINNERS: Record<Winner, string> = {
   village: 'Dân làng thắng',
   wolf: 'Sói thắng',
   lovers: 'Cặp đôi thắng',
@@ -35,11 +35,11 @@ function Clock() {
 }
 
 /** Ai vừa bị loại và những điều cả làng được biết. */
-function News({ state, when }: { state: State; when: string }) {
+export function News({ state, when, quiet }: { state: State; when: string; quiet?: boolean }) {
   const names = state.deaths.map((i) =>
     `Người ${i + 1}${state.config.reveal ? ` (${ROLES[state.roles[i]!].name})` : ''}`);
   const line = names.length ? `${when} làng mất ${names.join(', ')}.` : `${when} không ai bị loại.`;
-  useSay([line, ...state.notes].join(' '));
+  useSay(quiet ? '' : [line, ...state.notes].join(' '));
   return (
     <>
       <p><strong>{line}</strong></p>

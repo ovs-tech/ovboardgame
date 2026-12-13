@@ -16,6 +16,9 @@ export const spots = (count: number): Spot[] =>
   (({ 2: ['b', 't'], 3: ['bl', 'tl', 'tr'], 4: ['bl', 'tl', 'tr', 'br'], 5: ['bl', 'tl', 'tr', 'mr', 'br'] }) as Record<number, Spot[]>)[count]
   ?? (count === 7 ? ['bl', 'ml', 'tl', 't', 'tr', 'mr', 'br'] : ['bl', 'ml', 'tl', 'tr', 'mr', 'br']);
 
+/** Đang ở chỗ ngồi của chính máy này (trong phòng): bài riêng mở sẵn, không cần úp. */
+export const Private = createContext(false);
+
 export interface SeatSpec {
   at: Spot;
   color?: string;
@@ -24,7 +27,29 @@ export interface SeatSpec {
   content: ReactNode;
 }
 
-export function Table({ seats, children, className = '' }: { seats: SeatSpec[]; children?: ReactNode; className?: string }) {
+/** Chỗ ngồi của từng ghế; trong phòng thì ghế của máy này ở dưới, người khác ở trên. */
+export const seating = (count: number, me: number | null): Spot[] =>
+  me === null ? spots(count) : Array.from({ length: count }, (_, p) => (p === me ? 'b' : 't'));
+
+/** `me`: trong phòng, máy này ngồi ghế nào; `seats` xếp theo số ghế và không xoay. */
+export function Table({ seats, children, className = '', me = null }: {
+  seats: SeatSpec[]; children?: ReactNode; className?: string; me?: number | null;
+}) {
+  if (me !== null) {
+    const box = (s: SeatSpec, p: number, kind: string) => (
+      <section key={p} className={`seat ${kind}${s.active ? ' active' : ''}`} style={{ '--seat': s.color ?? '#f5d90a' } as React.CSSProperties}>
+        <div className="seat-box">{s.content}</div>
+      </section>
+    );
+    const others = seats.map((_, i) => (me + 1 + i) % seats.length).slice(0, -1);
+    return (
+      <div className={`table ${className}`}>
+        <div className="peers">{others.map((p) => box(seats[p]!, p, 'peer'))}</div>
+        <div className="table-mid"><div className="center">{children}</div></div>
+        <div className="seat-row"><Private.Provider value>{box(seats[me]!, me, 'wide')}</Private.Provider></div>
+      </div>
+    );
+  }
   const seat = (at: Spot) => {
     const s = seats.find((x) => x.at === at);
     if (!s) return null;

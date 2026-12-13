@@ -33,9 +33,9 @@ const background = (
 
 export function Game() {
   return (
-    <Shell game={CoTuong} players={[2]} rules={RULES}>
-      {(state, moves, rematch, isBot) => (
-        <GridGame isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={['Đỏ', 'Đen']}
+    <Shell game={CoTuong} players={[2]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => (
+        <GridGame me={me} isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={['Đỏ', 'Đen']}
           legal={legalMoves(state)} check={inCheck(state.board, state.turn)}
           cols={9} rows={10} initial={newGame().board} background={background}
           piece={(p) => (

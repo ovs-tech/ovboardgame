@@ -6,9 +6,10 @@ import { ROLES } from '../../lib/ma-soi/roles';
 import type { Moves } from '../shell';
 import { Ring } from './ring';
 import { useSay } from './say';
+import type { You } from '../../lib/ma-soi/room';
 
 /** [lời gọi, việc cần làm, nút kết thúc lượt] */
-const CALLS: Record<Step, [string, string, string]> = {
+export const CALLS: Record<Step, [string, string, string]> = {
   thief: ['Ăn trộm dậy đi', 'Chọn một lá dư để đổi, hoặc giữ lá cũ.', 'Giữ lá cũ'],
   cupid: ['Thần tình yêu dậy đi', 'Chạm hai người để ghép đôi.', 'Ghép đôi'],
   lovers: ['Cặp đôi mở mắt', 'Hai người được tô nhận ra nhau.', 'Cặp đôi ngủ đi'],
@@ -40,14 +41,20 @@ function marked(state: State, step: Step): number[] {
   return [];
 }
 
-export function Night({ state, moves }: { state: State; moves: Moves }) {
+export function Night({ state, moves, you }: {
+  state: State;
+  moves: Moves;
+  /** Trong phòng: máy này chỉ có phần của mình, những gì cần tính từ cả bàn đã tính sẵn. */
+  you?: You;
+}) {
   const step = state.steps[0]!;
   const [title, hint, done] = CALLS[step];
-  const able = canAct(state, step);
-  const [picked, setPicked] = useState<number[]>([]);
-  const [checked, setChecked] = useState(false); // tiên tri, cáo: đã xem kết quả
+  const able = you ? you.acting : canAct(state, step);
+  const [picked, setPicked] = useState<number[]>(you && you.probed !== null ? [you.probed] : []);
+  const [looked, setChecked] = useState(false); // tiên tri, cáo: đã xem kết quả
+  const checked = you ? you.found !== null : looked;
   const [heal, setHeal] = useState(false);
-  useSay(title);
+  useSay(you ? '' : title); // máy riêng mà đọc lên thì lộ vai
 
   // Không ai làm được gì: chờ một lúc như người thật rồi qua.
   const act = useRef(moves.act!);
@@ -58,20 +65,20 @@ export function Night({ state, moves }: { state: State; moves: Moves }) {
     return () => clearTimeout(timer);
   }, [able]);
 
-  const count = step === 'witch' ? 1 : picks(state, step);
-  const allowed = !able || checked || (step === 'witch' && !state.potions.poison) ? [] : targets(state, step);
+  const count = you ? you.count : step === 'witch' ? 1 : picks(state, step);
+  const allowed = !able || checked ? [] : you ? you.allowed : step === 'witch' && !state.potions.poison ? [] : targets(state, step);
   const toggle = (i: number) => setPicked((now) =>
     now.includes(i) ? now.filter((x) => x !== i) : [...now, i].slice(-count));
   const submit = (args: number[]) => moves.act!(args);
   const reveals = step === 'seer' || step === 'fox';
   const found = reveals && checked
-    ? (step === 'seer' ? picked : neighbours(state, picked[0]!)).some((i) => state.wolf[i])
+    ? you ? you.found! : (step === 'seer' ? picked : neighbours(state, picked[0]!)).some((i) => state.wolf[i])
     : false;
   const victim = state.tonight.wolf;
   const ready = picked.length === count;
 
   return (
-    <Ring state={state} picked={able ? (picked.length ? picked : marked(state, step)) : []} allowed={allowed}
+    <Ring state={state} picked={able ? (picked.length ? picked : you ? you.marked : marked(state, step)) : []} allowed={allowed}
       onPick={allowed.length ? toggle : undefined}>
       <span aria-hidden style={{ fontSize: 40 }}>🌙</span>
       <h2>{title}</h2>
@@ -115,7 +122,7 @@ export function Night({ state, moves }: { state: State; moves: Moves }) {
           </>
         ) : reveals && !checked ? (
           <>
-            <button className="ms-button gold" disabled={!ready} onClick={() => setChecked(true)}>
+            <button className="ms-button gold" disabled={!ready} onClick={() => (you ? moves.probe!(picked[0]) : setChecked(true))}>
               {step === 'seer' ? 'Soi' : 'Đánh hơi'}
             </button>
             {step === 'fox' && <button className="ms-button" onClick={() => submit([])}>Bỏ qua</button>}

@@ -6,16 +6,21 @@ import { ROLES } from '../../lib/ma-soi/roles';
 import type { State } from '../../lib/ma-soi/rules';
 import type { Moves } from '../shell';
 
-export function Deal({ state, moves }: { state: State; moves: Moves }) {
+export function Deal({ state, moves, seat }: {
+  state: State;
+  moves: Moves;
+  seat?: number; // trong phòng: máy này của ai
+}) {
   const [held, setHeld] = useState(false);
   const [looked, setLooked] = useState(false);
-  const role = ROLES[state.roles[state.viewing]!];
+  const viewer = seat ?? state.viewing;
+  const role = ROLES[state.roles[viewer]!];
   const show = () => { unlockAudio(); setHeld(true); setLooked(true); };
   const hide = () => setHeld(false);
   return (
     <div className="ms">
-      <p className="ms-gold">Chia vai · người {state.viewing + 1} trong {state.players}</p>
-      <h2>Đưa máy cho Người {state.viewing + 1}</h2>
+      <p className="ms-gold">{seat === undefined ? `Chia vai · người ${viewer + 1} trong ${state.players}` : `Đã xem ${state.viewing}/${state.players}`}</p>
+      <h2>{seat === undefined ? `Đưa máy cho Người ${viewer + 1}` : `Bạn là Người ${viewer + 1}`}</h2>
       <div className="ms-card">
         {held ? (
           <>
@@ -29,7 +34,7 @@ export function Deal({ state, moves }: { state: State; moves: Moves }) {
         onContextMenu={(e) => e.preventDefault()}>
         Giữ để xem vai
       </button>
-      <button className="ms-button" disabled={!looked} onClick={() => moves.seen!()}>Xong, úp lại</button>
+      <button className="ms-button" disabled={!looked} onClick={() => (seat === undefined ? moves.seen!() : moves.ready!(seat))}>Xong, úp lại</button>
     </div>
   );
 }

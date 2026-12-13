@@ -34,7 +34,7 @@ const art = (x: number, y: number, tile: number, rot: number) => (
   <g transform={`translate(${x * 100} ${y * 100}) rotate(${rot * 90} 50 50)`}><TileArt tile={tile} /></g>
 );
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   const { board, tile, turn, over, winners, scores, supply, meeples, bag, log } = state;
   const [rot, setRot] = useState(0);
   const [spot, setSpot] = useState<{ x: number; y: number } | null>(null);
@@ -46,7 +46,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
     moves[move]!(...args);
   }, state);
 
-  const human = !over && !isBot(turn) && tile !== null;
+  const human = !over && !isBot(turn) && (me === null || me === turn) && tile !== null;
   const legal = human ? spots(board, tile) : [];
   const places = seatSpots(scores.length);
   const options = spot && tile !== null ? claims(state, spot.x, spot.y, rot) : [];
@@ -70,7 +70,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   };
 
   return (
-    <Table
+    <Table me={me}
       seats={scores.map((score, p) => ({
         at: places[p]!,
         color: PAINT[p],
@@ -97,7 +97,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
                 )}
               </>
             )}
-            {over && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+            {over && p === 0 && !me && <button className="big small" onClick={rematch}>Ván mới</button>}
           </>
         ),
       }))}>
@@ -131,8 +131,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={GhepDat} players={[2, 3, 4, 5]} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={GhepDat} players={[2, 3, 4, 5]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

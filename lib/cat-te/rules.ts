@@ -1,4 +1,5 @@
 // Luật cát tê (catte): hàm thuần. 6 vòng, ăn vòng cuối là thắng.
+import { hide } from '../cards.ts';
 import { DECK, num } from '../cards.ts';
 
 export interface Play { seat: number; card: number; up: boolean }
@@ -60,4 +61,15 @@ export function play(s: State, card: number, up: boolean): State {
   if (s.trick < 4) return { ...state, tung, trick: s.trick + 1 };
   const after = { ...state, tung, dead: tung.map((v) => !v), trick: 5 };
   return tung.filter(Boolean).length === 1 ? finish(after, by) : after;
+}
+
+/** Lá úp bỏ không ai được xem, kể cả sau đó; khoá giả giữ nguyên từ lúc đánh tới hết vòng sau. */
+export function view(s: State, seat: number | null): State {
+  const veil = (plays: Play[], trick: number) => plays.map((p) => (p.up ? p : { ...p, card: -(trick * 10 + p.seat + 1) }));
+  return {
+    ...s,
+    hands: s.over ? s.hands : s.hands.map((h, p) => (p === seat ? h : hide(h))),
+    plays: veil(s.plays, s.trick),
+    last: veil(s.last, s.over ? s.trick : s.trick - 1),
+  };
 }

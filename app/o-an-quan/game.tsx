@@ -22,7 +22,7 @@ const RULES = [
 const spot = (i: number) =>
   i === 0 ? [0, 0] : i === 6 ? [6, 0] : i < 6 ? [i, 1] : [12 - i, 0];
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   const { dan, quan, score, turn, over, winner, path } = state;
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => setPicked(null), [turn]);
@@ -31,6 +31,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
     const [move, ...args] = bot(state);
     moves[move]!(...args);
   }, state);
+
+  const playable = !over && !isBot(turn) && (me === null || me === turn);
 
   const seat = (p: number) => ({
     at: p === 0 ? ('b' as const) : ('t' as const),
@@ -41,24 +43,26 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
           Người {p + 1}{isBot(p) && ' (máy)'} · {score[p]} điểm
           {over && (winner === null ? ' · Hoà' : winner === p ? ' · Thắng!' : '')}
         </p>
-        {!over && turn === p && !isBot(p) && (picked === null ? <p className="hint">Chạm một ô của bạn</p> : (
+        {playable && turn === p && (picked === null ? <p className="hint">Chạm một ô của bạn</p> : (
           <div className="row">
             {/* Người ngồi trên nhìn bàn lộn ngược nên trái/phải đổi chiều rải. */}
             <button className="big small" onClick={() => moves.move!(picked, -1)}>← Rải trái</button>
             <button className="big small" onClick={() => moves.move!(picked, 1)}>Rải phải →</button>
           </div>
         ))}
-        {over && p === 0 && <button className="big small" onClick={rematch}>Chơi lại</button>}
+        {over && p === 0 && !me && <button className="big small" onClick={rematch}>Chơi lại</button>}
       </>
     ),
   });
 
   return (
-    <Table seats={[seat(0), seat(1)]}>
+    <Table me={me} seats={[seat(0), seat(1)]}>
       <svg viewBox="0 0 7 2" className="board grid-board" role="img" aria-label="Bàn ô ăn quan">
         {dan.map((n, i) => {
-          const [x, y] = spot(i) as [number, number];
-          const mine = !over && !isBot(turn) && squaresOf(turn).includes(i) && n > 0;
+          // Trong phòng, người thứ hai thấy hàng của mình ở dưới.
+          const [sx, sy] = spot(i) as [number, number];
+          const [x, y] = me === 1 ? [6 - sx, isQuan(i) ? 0 : 1 - sy] : [sx, sy];
+          const mine = playable && squaresOf(turn).includes(i) && n > 0;
           return (
             <g key={i} transform={`translate(${x} ${y})`} onClick={mine ? () => setPicked(i) : undefined}>
               <rect width={1} height={isQuan(i) ? 2 : 1} rx={isQuan(i) ? 0.4 : 0.05}
@@ -78,8 +82,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={OAnQuan} players={[2]} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={OAnQuan} players={[2]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

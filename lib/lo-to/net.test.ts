@@ -30,7 +30,7 @@ test('máy khách không biết số sắp xổ, chạm đúng lúc số mới v
     await sleep();
   }
   assert.ok(G().called.every((n) => n > 0));
-  const moves = roomMoves(guest, LoTo.seats!.seated); // gọi kèm ghế như giao diện
+  const moves = roomMoves(guest, LoTo.seats); // gọi kèm ghế như giao diện
   // Nước của máy khách đi chậm một nhịp, tới sau khi máy chủ phòng đã xổ thêm số.
   const link = (guest as unknown as { transport: { sendAction: (...args: unknown[]) => void } }).transport;
   const send = link.sendAction.bind(link);

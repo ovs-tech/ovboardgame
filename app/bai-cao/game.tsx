@@ -8,7 +8,7 @@ import { threeName } from '../../lib/three';
 import { useBot } from '../bot';
 import { Card, Squeeze } from '../cards';
 import { Shell, type Moves } from '../shell';
-import { spots, Table } from '../table';
+import { seating, Table } from '../table';
 
 const RULES = [
   'Mỗi người 3 lá. Kéo lưng bài từ từ để nặn, kéo quá nửa thì lá lật ra.',
@@ -18,11 +18,11 @@ const RULES = [
   'Cao nhất được 1 điểm, bằng nhau thì cùng được. Không đặt tiền.',
 ];
 
-function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBot: (seat: number) => boolean; seat: number | null }) {
   const { hands, shown, scores, over } = state;
   const [opened, setOpened] = useState<number[]>([]);
   const best = over ? winners(hands) : [];
-  const places = spots(hands.length);
+  const places = seating(hands.length, seat);
   const dealAt = best[0] !== undefined && !isBot(best[0]) ? best[0] : 0;
   const next = bot(state, isBot);
   useBot(next !== null, () => moves[next![0]]!(...next!.slice(1)), state);
@@ -34,7 +34,7 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
   };
 
   return (
-    <Table
+    <Table me={seat}
       seats={hands.map((hand, p) => ({
         at: places[p]!,
         active: best.includes(p),
@@ -46,10 +46,10 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
             <div className="fan">
               {hand.map((c) => (shown[p] || opened.includes(c)
                 ? <Card key={c} card={c} />
-                : isBot(p) ? <Card key={c} card={null} />
+                : isBot(p) || (seat !== null && p !== seat) ? <Card key={c} card={null} />
                 : <Squeeze key={c} card={c} onOpen={() => open(p, c)} />))}
             </div>
-            {over && p === dealAt && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
+            {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
           </>
         ),
       }))}>
@@ -60,9 +60,9 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
 
 export function Game() {
   return (
-    <Shell game={BaiCao} players={[2, 3, 4, 5, 6]} rules={RULES}>
+    <Shell game={BaiCao} players={[2, 3, 4, 5, 6]} rules={RULES} rooms>
       {/* key theo bộ bài: chia ván mới thì quên những lá đã nặn. */}
-      {(state, moves, _, isBot) => <Round key={state.hands.flat().join()} state={state} moves={moves} isBot={isBot} />}
+      {(state, moves, _, isBot, seat) => <Round key={(seat === null ? state.hands.flat() : state.hands[seat]!).join()} state={state} moves={moves} isBot={isBot} seat={seat} />}
     </Shell>
   );
 }

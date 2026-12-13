@@ -50,7 +50,7 @@ export function KickSplash({ kick, replay, again, close }: ReturnType<typeof use
   );
 }
 
-export function GameReport({ state, onRematch, onClose }: { state: State; onRematch: () => void; onClose: () => void }) {
+export function GameReport({ state, onRematch, onClose }: { state: State; onRematch?: () => void; onClose: () => void }) {
   const winner = NAMES[state.winner!];
   const rows = awards(state);
   const url = appUrl();
@@ -75,7 +75,7 @@ export function GameReport({ state, onRematch, onClose }: { state: State; onRema
       </div>
       <SendButton label="Gửi vào nhóm chat" text={text} url={url} />
       <div className="report-actions">
-        <button className="primary-btn" autoFocus onClick={onRematch}>Chơi lại</button>
+        {onRematch && <button className="primary-btn" autoFocus onClick={onRematch}>Chơi lại</button>}
         <Link href="/" className="gold-btn">Cất hộp</Link>
       </div>
     </Paper>

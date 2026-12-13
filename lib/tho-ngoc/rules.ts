@@ -1,4 +1,5 @@
 // Thợ ngọc: gom đá, mua thẻ để được giảm giá, hút khách quý. Đủ 15 điểm thì vào vòng cuối.
+import { hide } from '../cards.ts';
 export const GEMS = ['💎', '🔷', '🟢', '🔴', '⚫', '🟡']; // 5 màu + vàng (đá đa năng)
 export const GOLD = 5;
 
@@ -149,3 +150,10 @@ export function pass(s: State): State {
     && ![...me.held, ...s.shown.flat()].some((id) => price(me, id));
   return stuck ? finish(s) : s;
 }
+
+/** Chồng bài úp và thẻ người khác đang giữ bị che. */
+export const view = (s: State, seat: number | null): State =>
+  s.over ? s : {
+    ...s, decks: s.decks.map(hide),
+    players: s.players.map((pl, p) => (p === seat ? pl : { ...pl, held: hide(pl.held) })),
+  };

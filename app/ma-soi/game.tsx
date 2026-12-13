@@ -1,8 +1,11 @@
 'use client';
 // Ma sói, máy làm quản trò: chọn vai, chuyền máy xem vai, đêm gọi từng vai, ngày cả làng chỉ tay.
 import { MaSoi } from '../../lib/ma-soi/game';
+import { MaSoiRoom } from '../../lib/ma-soi/room';
 import { PLAYERS } from '../../lib/ma-soi/rules';
+import { RoomScreen, useRoom } from '../net';
 import { Shell } from '../shell';
+import { RoomTable } from './room';
 import { Deal } from './deal';
 import { Setup } from './setup';
 import { Village } from './village';
@@ -19,8 +22,21 @@ const RULES = [
 ];
 
 export function Game() {
+  const { room, open, leave } = useRoom('ma-soi');
+  if (room === undefined) return null;
+  if (room) {
+    return (
+      <RoomScreen game={MaSoiRoom} room={room} leave={leave}
+        guests={Array.from({ length: room.devices - 1 }, (_, i) => `Người ${i + 2}`)}>
+        {(state, moves) => <RoomTable state={state} moves={moves} seat={room.seat} />}
+      </RoomScreen>
+    );
+  }
   return (
-    <Shell game={MaSoi} players={PLAYERS} rules={RULES}>
+    <Shell game={MaSoi} players={PLAYERS} rules={RULES}
+      extra={(humans, count) => humans === count && (
+        <button className="link" onClick={() => open(count)}>Chơi nhiều máy: {count} người, mỗi người một máy</button>
+      )}>
       {(state, moves) => (
         <>
           <div className={`ms-bg ${state.phase}`} />

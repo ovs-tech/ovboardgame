@@ -1,4 +1,5 @@
 // Luật bài cào 3 lá: hàm thuần. Không đặt tiền, ai cao nhất được 1 điểm.
+import { hide } from '../cards.ts';
 import { DECK } from '../cards.ts';
 import { compareKeys } from '../poker.ts';
 import { three } from '../three.ts';
@@ -29,3 +30,6 @@ export function reveal(s: State, seat: number): State {
   const best = winners(s.hands);
   return { ...s, shown, over: true, scores: s.scores.map((n, p) => (best.includes(p) ? n + 1 : n)) };
 }
+
+export const view = (s: State, seat: number | null): State =>
+  s.over ? s : { ...s, hands: s.hands.map((h, p) => (p === seat || s.shown[p] ? h : hide(h))) };

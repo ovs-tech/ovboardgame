@@ -1,4 +1,5 @@
 // Luật xì lát (xì dách): hàm thuần. Một nhà cái, không đặt tiền, chỉ tính điểm thắng thua.
+import { hide } from '../cards.ts';
 import { DECK, rankOf } from '../cards.ts';
 
 export type State = {
@@ -83,3 +84,9 @@ export function stand(s: State): State {
   if (s.over || points(s.hands[s.turn]!) < minimum(s)) return s;
   return pass(s, s.turn);
 }
+
+export const view = (s: State, seat: number | null): State => ({
+  ...s,
+  deck: hide(s.deck),
+  hands: s.over ? s.hands : s.hands.map((h, p) => (p === seat ? h : hide(h))),
+});

@@ -354,3 +354,14 @@ export function heal(state: State, shuffle: Shuffle, drop: Kind[]): State {
   refill(s, shuffle);
   return s;
 }
+
+/** Bài người khác và nọc bị che; vai chỉ lộ với cảnh trưởng, người đã gục và khi hết ván. */
+export function view(s: State, seat: number | null): State {
+  const blank = (list: Kind[]) => list.map(() => 'an' as Kind);
+  return {
+    ...s, deck: blank(s.deck),
+    players: s.players.map((pl, p) => (p === seat || s.over ? pl : {
+      ...pl, hand: blank(pl.hand), role: pl.role === 'canhsat' || !pl.life ? pl.role : ('an' as Role),
+    })),
+  };
+}

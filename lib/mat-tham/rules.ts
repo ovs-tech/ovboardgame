@@ -62,3 +62,15 @@ export function guess(s: State, target: number, at: number, number: number): Sta
 }
 
 export const stop = (s: State): State => (s.over || !s.hit ? s : pass(s, false));
+
+/** Thẻ kín của người khác, thẻ vừa rút và nọc chỉ còn màu (mã từ 1000, không phải số thật). */
+export function view(s: State, seat: number | null): State {
+  if (s.over) return s;
+  const veil = (card: number, id: number) => 1000 + id * 2 + Number(isWhite(card));
+  return {
+    ...s,
+    deck: s.deck.map(() => 0),
+    drawn: s.drawn === null || seat === s.turn ? s.drawn : veil(s.drawn, 0),
+    hands: s.hands.map((h, p) => (p === seat ? h : h.map((t, i) => (t.shown ? t : { ...t, card: veil(t.card, p * 50 + i + 1) })))),
+  };
+}

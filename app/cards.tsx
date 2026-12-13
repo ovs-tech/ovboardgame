@@ -11,7 +11,7 @@ export function Card({ card, selected, onClick, style }: {
   onClick?: () => void;
   style?: CSSProperties;
 }) {
-  if (card === null) return <span className="playing-card back-side" style={style} aria-label="Lá úp" />;
+  if (card === null || card < 0) return <span className="playing-card back-side" style={style} aria-label="Lá úp" />;
   const className = `playing-card${(card & 3) >= 2 ? ' red' : ''}${selected ? ' selected' : ''}`;
   // Chỉ số ở góc trên trái để nặn hé ra là đọc được.
   const face = (

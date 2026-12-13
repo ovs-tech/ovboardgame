@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { LoTo } from '../../lib/lo-to/game';
 import { hasKinh, type State } from '../../lib/lo-to/rules';
-import { RoomScreen, useRoom } from '../net';
 import { usePaused } from '../pause';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
@@ -77,21 +76,9 @@ function Round({ state, moves, rematch, isBot = () => false, seat = null }: {
 }
 
 export function Game() {
-  const { room, open, leave } = useRoom('lo-to');
-  if (room === undefined) return null;
-  if (room) {
-    return (
-      <RoomScreen game={LoTo} room={room} leave={leave} guests={Array.from({ length: room.devices - 1 }, (_, i) => `Người ${i + 2}`)}>
-        {(state, moves) => <Round state={state} moves={moves} seat={room.seat} rematch={() => moves.redeal!()} />}
-      </RoomScreen>
-    );
-  }
   return (
-    <Shell game={LoTo} players={[2, 3, 4, 5, 6]} rules={RULES}
-      extra={(humans, count) => humans === count && (
-        <button className="link" onClick={() => open(count)}>Chơi nhiều máy: {count} người, mỗi người một máy</button>
-      )}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={LoTo} players={[2, 3, 4, 5, 6]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, seat) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} seat={seat} />}
     </Shell>
   );
 }

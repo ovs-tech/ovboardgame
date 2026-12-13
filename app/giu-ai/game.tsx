@@ -20,7 +20,9 @@ const card = (c: number, onClick?: () => void, picked?: boolean) => (
   <Face key={c} icon={<span style={{ color: ARMS[armOf(c)] }}>{power(c)}</span>} title="⚔️" onClick={onClick} picked={picked} />
 );
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
+  /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
+  const own = (p: number) => (seatHere === null ? !isBot(p) : p === seatHere);
   const { hands, sides, owner, turn, over, winner, deck } = state;
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => { setPicked(null); feedback(over ? 'win' : 'step'); }, [turn, deck.length, over]);
@@ -35,28 +37,29 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
     content: (
       <>
         <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {owner.filter((o) => o === p).length} ải{over && (winner === p ? ' · Thắng!' : winner === null ? ' · Hoà' : '')}</p>
-        {!over && !isBot(p) && p === turn && (
+        {!over && own(p) && (seatHere !== null || p === turn) && (
           <Peek turnKey={turn}>
-            <div className="face-row">{hands[p]!.map((c) => card(c, () => setPicked(c), picked === c))}</div>
-            <p className="hint">{picked === null ? 'Chọn một lá' : 'Chạm một cửa ải'}</p>
+            <div className="face-row">{hands[p]!.map((c) => card(c, p === turn ? () => setPicked(c) : undefined, picked === c))}</div>
+            {p === turn && <p className="hint">{picked === null ? 'Chọn một lá' : 'Chạm một cửa ải'}</p>}
           </Peek>
         )}
-        {over && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+        {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Ván mới</button>}
       </>
     ),
   });
+  const low = seatHere ?? 0; // bên nằm phía dưới bàn
   const stack = (list: number[]) => (
     <span className="ai-side">{list.map((c) => <i key={c} style={{ background: ARMS[armOf(c)] }}>{power(c)}</i>)}</span>
   );
 
   return (
-    <Table seats={[seat(0), seat(1)]}>
+    <Table me={seatHere} seats={[seat(0), seat(1)]}>
       <div className="ai-row">
         {sides.map((pair, at) => (
           <button key={at} className="ai" disabled={picked === null || !open(state, at)} onClick={() => moves.play!(picked, at)}>
-            {stack(pair[1]!)}
-            <b>{owner[at] === null ? '🏯' : owner[at] === 0 ? '⬇️' : '⬆️'}</b>
-            {stack(pair[0]!)}
+            {stack(pair[1 - low]!)}
+            <b>{owner[at] === null ? '🏯' : owner[at] === low ? '⬇️' : '⬆️'}</b>
+            {stack(pair[low]!)}
           </button>
         ))}
       </div>
@@ -67,8 +70,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={GiuAi} players={[2]} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={GiuAi} players={[2]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

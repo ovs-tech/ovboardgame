@@ -1,4 +1,5 @@
 // Giữ ải: hai bên điều quân giành 7 cửa ải, mỗi bên 3 lá một ải.
+import { hide } from '../cards.ts';
 export const ARMS = ['#d64545', '#3d7ec9', '#2f9e56', '#b7791f', '#7a4a86', '#27737a'];
 export const PASSES = 7;
 /** Lá = binh chủng (0..5) × 9 sức mạnh (1..9). */
@@ -71,3 +72,7 @@ export function play(s: State, card: number, at: number): State {
   const winner = held(0) === held(1) ? null : held(0) > held(1) ? 0 : 1;
   return { ...next, over: true, winner };
 }
+
+/** Bài đối thủ và nọc bị che. */
+export const view = (s: State, seat: number | null): State =>
+  s.over ? s : { ...s, deck: hide(s.deck), hands: s.hands.map((h, p) => (p === seat ? h : hide(h))) };
