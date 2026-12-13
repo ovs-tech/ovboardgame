@@ -8,4 +8,4 @@ export const Lieng = turnGame<State>('lieng', (n, random) => rules.deal(n, rando
   fold: (s) => rules.fold(s),
   again: (s, random) =>
     s.over ? rules.deal(s.hands.length, random.Shuffle(variant.deck), s.winners[0]!, s.scores) : s,
-});
+}, { anyone: ['again'] });

@@ -7,4 +7,4 @@ export const SacMau = turnGame<State>('sac-mau', (n, random) => deal(n, random.S
   keep: (s) => keep(s),
   shout: (s, _, seat: number) => shout(s, seat),
   catchOut: (s, random) => catchOut(s, random.Shuffle),
-});
+}, { seated: ['shout'], anyone: ['catchOut'] });

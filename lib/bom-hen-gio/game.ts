@@ -9,4 +9,4 @@ export const BomHenGio = turnGame<State>('bom-hen-gio', (n, random) => deal(n, r
   draw: (s) => draw(s),
   // Không chọn chỗ thì giấu ngẫu nhiên.
   place: (s, random, at?: number) => place(s, at ?? random.Shuffle(Array.from({ length: s.deck.length + 1 }, (_, i) => i))[0]!),
-});
+}, { seated: ['nope'], anyone: ['resolve'], actor: (s) => s.favor ?? s.turn });

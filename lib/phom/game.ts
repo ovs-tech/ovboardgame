@@ -7,4 +7,4 @@ export const Phom = turnGame<State>('phom', (n, random) => deal(n, random.Shuffl
   eat: (s) => eat(s),
   discard: (s, _, card: number) => discard(s, card),
   again: (s, random) => (s.over ? deal(s.hands.length, random.Shuffle(DECK), s.result!.winner, s.scores) : s),
-});
+}, { anyone: ['again'] });
