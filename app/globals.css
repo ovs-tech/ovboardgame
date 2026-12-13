@@ -299,3 +299,85 @@ button:disabled { cursor: default; }
 .ms-deal { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 0; background: #2a1d16; }
 .ms-deal p { width: 100%; text-align: center; }
 .ms-deal .ms-button { min-width: 140px; }
+
+/* Ô ăn quan, lô tô, rút gỗ */
+.count { font-size: .22px; font-weight: 700; text-anchor: middle; fill: #2a1d16; }
+.loto { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 2px; width: min(100%, 360px); }
+.loto button { padding: 0; height: 30px; border: 0; border-radius: 4px; background: #fff; color: var(--ink); font-weight: 700; font-size: 13px; }
+.loto button[aria-pressed='true'] { background: var(--accent); color: #fff; }
+.loto span { background: #ffffff14; border-radius: 4px; }
+.called { margin: 0; font: 800 72px/1 var(--display); color: var(--gold); }
+.tower { height: min(56dvh, 520px); max-width: 100%; touch-action: none; }
+.tower.shaky { animation: sway 1.2s ease-in-out infinite; transform-origin: bottom; }
+.tower.fallen { animation: none; rotate: 24deg; opacity: .6; transition: rotate .6s ease-in; }
+@keyframes sway { 25% { transform: rotate(.6deg); } 75% { transform: rotate(-.6deg); } }
+
+/* Lá bài tự làm */
+.face-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; max-width: 100%; max-height: 190px; overflow: auto; padding: 4px; }
+.face-card { flex: none; width: 58px; min-height: 76px; padding: 3px; border: 2px solid #0003; border-radius: 8px; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; line-height: 1.15; }
+.face-card b { font-size: 24px; }
+.face-card span { font-size: 10px; font-weight: 700; }
+.face-card[aria-pressed='true'] { outline: 3px solid #f5d90a; translate: 0 -4px; }
+.face-card:disabled { opacity: 1; cursor: default; }
+
+/* Lát gạch */
+.dishes { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.dish { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 2px; min-width: 58px; min-height: 58px; max-width: 200px; padding: 3px; border-radius: 16px; background: #ffffff18; }
+.tile-btn { width: 25px; height: 25px; padding: 0; border: 1px solid #fff8; border-radius: 4px; font-weight: 800; }
+.tile-btn[aria-pressed='true'] { outline: 3px solid #fff; }
+.azu { display: flex; flex-direction: column; gap: 2px; }
+.azu-row { display: flex; align-items: center; gap: 2px; }
+.azu i { width: 15px; height: 15px; border-radius: 2px; background: #ffffff22; }
+.azu-line { display: flex; flex-direction: row-reverse; gap: 2px; width: 84px; margin-right: 6px; padding: 0; border: 0; background: none; }
+.azu-line:not(:disabled) i { outline: 1px solid var(--gold); }
+
+/* Thợ ngọc */
+.noble { display: flex; flex-direction: column; align-items: center; padding: 3px 6px; border-radius: 8px; background: var(--paper); color: var(--ink); font-weight: 800; font-size: 13px; }
+.noble small { font-size: 10px; font-weight: 400; }
+
+/* Mật danh, tranh mộng */
+.words { width: min(100%, 700px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+.words button { min-height: 56px; padding: 2px; border: 0; border-radius: 8px; background: var(--paper); color: var(--ink); font-weight: 800; font-size: clamp(12px, 3vw, 18px); }
+.words button.open { opacity: .65; }
+.clue input, .clue select, .clue-input { min-height: 44px; min-width: 0; padding: 0 12px; border-radius: 10px; border: 0; font: inherit; user-select: text; }
+.clue-input { width: min(100%, 420px); }
+.gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.gallery figure { margin: 0; width: clamp(96px, 28vw, 150px); text-align: center; font-size: 12px; }
+.gallery button { display: block; width: 100%; padding: 0; border: 3px solid var(--paper); border-radius: 12px; overflow: hidden; background: none; }
+.gallery button[aria-pressed='true'] { outline: 4px solid #f5d90a; }
+.gallery svg { display: block; width: 100%; }
+
+/* Ghép đất, đảo */
+.map { width: 100%; height: min(58dvh, 560px); overflow: auto; border-radius: 12px; background: #3d4a2a; }
+.map svg { display: block; }
+.held-tile { width: 64px; height: 64px; border-radius: 6px; overflow: hidden; }
+.chip-btn { min-height: 36px; padding: 0 10px; border-radius: 10px; border: 2px solid var(--gold); background: none; font-size: 13px; font-weight: 700; }
+.chip-btn[aria-pressed='true'] { background: var(--gold); color: var(--ink); }
+.island { width: min(100%, 640px); max-height: 58dvh; }
+.hex-icon, .hex-num, .port { text-anchor: middle; dominant-baseline: central; }
+.hex-icon { font-size: .42px; }
+.hex-num { font-size: .36px; font-weight: 800; }
+.port { font-size: .3px; font-weight: 700; fill: #f8efe0; }
+.chip-btn:disabled { opacity: .35; }
+.built { max-height: 34px; overflow: auto; }
+.face-card.order { width: 96px; background: var(--paper); } .face-card.order span { font-size: 13px; } .face-card.order:not(:disabled) { outline: 3px solid #2f7d55; }
+
+/* Giữ ải */
+.ai-row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; width: min(100%, 520px); }
+.ai { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; border: 2px solid #ffffff22; border-radius: 8px; background: #ffffff0f; }
+.ai:not(:disabled) { border-color: var(--gold); }
+.ai b { font-size: 22px; }
+.ai-side { display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 70px; }
+.ai-side i { width: 30px; height: 21px; border-radius: 4px; color: #fff; font-style: normal; font-weight: 800; display: grid; place-items: center; }
+
+/* Mật thám */
+.spies { gap: 3px; flex-wrap: wrap; justify-content: center; }
+.spies button { padding: 0; border: 0; border-radius: 6px; background: none; }
+.spies button[aria-pressed='true'] { outline: 3px solid #f5d90a; }
+.spies button:disabled { cursor: default; }
+.spy { display: inline-grid; place-items: center; width: 28px; height: 40px; border: 2px solid #888; border-radius: 6px; background: #1d1d24; color: #fff; font-style: normal; font-weight: 800; }
+.spy.white { background: #fff; color: #1d1d24; }
+/* Ghế đang mở bài nở hết cạnh, người cùng cạnh xuống hàng. */
+.seat-row:has(.face-row, .azu) { flex-wrap: wrap; }
+.seat.corner:has(.face-row) { width: 100%; }
+.seat.corner .face-row { max-width: 100%; max-height: 176px; }

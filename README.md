@@ -1,6 +1,6 @@
 # OV Board Game
 
-Cả tủ board game trong một chiếc máy, không cần backend: cờ cá ngựa, cờ tỉ phú, cờ vua, cờ tướng, tiến lên, xì lát (xì dách), bài cào, phỏm, mậu binh, cát tê, liêng, xì tố, ma sói. Luật của từng game hiện ở mục "Luật đang dùng" trong game.
+Cả tủ board game trong một chiếc máy, không cần backend: cờ cá ngựa, cờ tỉ phú, cờ vua, cờ tướng, tiến lên, xì lát (xì dách), bài cào, phỏm, mậu binh, cát tê, liêng, xì tố, ma sói, ô ăn quan, lô tô, rút gỗ, bài sắc màu, bom hẹn giờ, đấu súng miền biên, lát gạch, thợ ngọc, mật danh, tranh mộng, ghép đất, đảo khai hoang, kỳ quan, mâm cơm nhà, phố chợ, giữ ải, mật thám, thắp đèn. Luật của từng game hiện ở mục "Luật đang dùng" trong game.
 
 ## Chạy
 
@@ -28,6 +28,7 @@ Deploy `out/` lên bất kỳ hosting tĩnh nào (S3 + CloudFront, Vercel...). C
 - `lib/turn-game.ts`, `app/shell.tsx`: khung chung cho các game ngoài cá ngựa
 - `app/grid-game.tsx` (cờ vua, cờ tướng)
 - `app/hand.tsx` (bài cầm tay), `app/betting-game.tsx` và `lib/betting.ts` (tố điểm cho liêng, xì tố), `lib/poker.ts`, `lib/three.ts` (so bộ bài)
+- `app/peek.tsx` (bài riêng úp/mở và lá bài chữ cho các game tự làm)
 - `app/table.tsx` (chỗ ngồi từng góc), `app/dice.tsx` (xúc xắc 3D), `app/drag.ts` (kéo quân), `app/cards.tsx` (nặn bài)
 
 ## Luật mặc định cờ cá ngựa
