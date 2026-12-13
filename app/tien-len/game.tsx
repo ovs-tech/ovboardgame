@@ -1,14 +1,15 @@
 'use client';
 
-import { useContext, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { bot } from '../../lib/tien-len/bot';
 import { TienLen } from '../../lib/tien-len/game';
 import { play, type State } from '../../lib/tien-len/rules';
 import { feedback } from '../../lib/feedback';
 import { useBot } from '../bot';
 import { Card } from '../cards';
+import { Hand, widen } from '../hand';
 import { Shell, type Moves } from '../shell';
-import { Rotation, spots, Table, toLocal, type Spot } from '../table';
+import { spots, Table, type Spot } from '../table';
 
 const RULES = [
   'Tiến lên miền Nam, mỗi người 13 lá. Người giữ lá nhỏ nhất đi trước và phải đánh kèm lá đó.',
@@ -23,28 +24,6 @@ const name = (seat: number) => `Người ${seat + 1}`;
 const FROM: Partial<Record<Spot, [string, string]>> = {
   b: ['0', '180px'], t: ['0', '-180px'], bl: ['-120px', '180px'], br: ['120px', '180px'], tl: ['-120px', '-180px'], tr: ['120px', '-180px'],
 };
-
-/** Bài đang cầm trên tay: chạm để chọn, vuốt về giữa bàn để đánh. */
-function Hand({ cards, picked, onPick, onThrow }: {
-  cards: number[];
-  picked: number[];
-  onPick: (card: number) => void;
-  onThrow: () => void;
-}) {
-  const rotation = useContext(Rotation);
-  const start = useRef<[number, number] | null>(null);
-  return (
-    <div className="fan tight hand"
-      onPointerDown={(e) => { start.current = [e.clientX, e.clientY]; }}
-      onPointerUp={(e) => {
-        const from = start.current;
-        start.current = null;
-        if (from && toLocal(rotation, e.clientX - from[0], e.clientY - from[1])[1] < -40) onThrow();
-      }}>
-      {cards.map((c) => <Card key={c} card={c} selected={picked.includes(c)} onClick={() => onPick(c)} />)}
-    </div>
-  );
-}
 
 function Round({ state, moves, rematch, isBot }: {
   state: State;
@@ -72,14 +51,6 @@ function Round({ state, moves, rematch, isBot }: {
   // Nút chia bài nằm trước người thắng, máy thắng thì đưa cho Người 1.
   const dealAt = ranking[0] !== undefined && !isBot(ranking[0]) ? ranking[0] : 0;
 
-  // Ghế đang đánh nở hết cạnh để đủ chỗ xoè bài, người cùng cạnh dạt sang bên.
-  const spotOf = (p: number): Spot => {
-    const at = places[p]!;
-    if (over || at.length === 1) return at;
-    const active = places[turn]!;
-    if (p === turn) return active[0] as Spot;
-    return at[0] === active[0] ? (at[1] === 'l' ? 'ml' : 'mr') : at;
-  };
   const ready = !over && play(state, picked) !== state;
   const throwPicked = () => { if (ready) moves.play!(picked); };
 
@@ -89,7 +60,7 @@ function Round({ state, moves, rematch, isBot }: {
         const mine = !over && p === turn;
         const place = ranking.indexOf(p);
         return {
-          at: spotOf(p),
+          at: over ? places[p]! : widen(places, p, turn),
           active: mine,
           content: (
             <>

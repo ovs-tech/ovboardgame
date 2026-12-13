@@ -8,7 +8,12 @@ const GAMES = [
   { slug: 'co-tuong', name: 'Cờ tướng', info: '2 người', icon: '🀄' },
   { slug: 'tien-len', name: 'Tiến lên', info: '2–4 người', icon: '🃏' },
   { slug: 'bai-cao', name: 'Bài cào', info: '2–6 người · 3 lá', icon: '🎴' },
-  { slug: 'xi-lat', name: 'Xì lát', info: '2–4 người · nặn bài', icon: '♠️' },
+  { slug: 'xi-lat', name: 'Xì lát (xì dách)', info: '2–4 người · nặn bài', icon: '♠️' },
+  { slug: 'phom', name: 'Phỏm (tá lả)', info: '2–4 người · ghép bộ', icon: '♣️' },
+  { slug: 'mau-binh', name: 'Mậu binh', info: '2–4 người · xếp 3 chi', icon: '♦️' },
+  { slug: 'cat-te', name: 'Cát tê', info: '2–6 người · 6 lá', icon: '♥️' },
+  { slug: 'lieng', name: 'Liêng', info: '2–6 người · 3 lá, tố điểm', icon: '🎲' },
+  { slug: 'xi-to', name: 'Xì tố', info: '2–6 người · tố điểm', icon: '🂠' },
 ];
 
 export default function Home() {

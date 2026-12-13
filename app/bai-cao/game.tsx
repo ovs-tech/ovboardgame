@@ -3,7 +3,8 @@
 import { useState } from 'react';
 import { bot } from '../../lib/bai-cao/bot';
 import { BaiCao } from '../../lib/bai-cao/game';
-import { points, winners, type State } from '../../lib/bai-cao/rules';
+import { winners, type State } from '../../lib/bai-cao/rules';
+import { threeName } from '../../lib/three';
 import { useBot } from '../bot';
 import { Card, Squeeze } from '../cards';
 import { Shell, type Moves } from '../shell';
@@ -12,10 +13,10 @@ import { spots, Table } from '../table';
 const RULES = [
   'Mỗi người 3 lá. Kéo lưng bài từ từ để nặn, kéo quá nửa thì lá lật ra.',
   'Cộng điểm ba lá, lấy hàng đơn vị: A = 1, 10/J/Q/K tính như 10.',
-  'Ba tây (3 lá đều là J, Q, K) lớn nhất.',
+  'Sáp (3 lá cùng số) > liêng (3 lá liền nhau, A-2-3 tới Q-K-A) > ba tây (J, Q, K) > số nút.',
+  'Sáp và liêng cùng loại thì so số; ba tây và nút bằng nhau thì hoà.',
   'Cao nhất được 1 điểm, bằng nhau thì cùng được. Không đặt tiền.',
 ];
-const label = (hand: number[]) => (points(hand) === 10 ? 'Ba tây' : `${points(hand)} nút`);
 
 function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (seat: number) => boolean }) {
   const { hands, shown, scores, over } = state;
@@ -40,7 +41,7 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
         content: (
           <>
             <p className="name">
-              Người {p + 1}{isBot(p) && ' (máy)'}{shown[p] && `: ${label(hand)}`}{best.includes(p) && ' · Thắng'} · {scores[p]} điểm
+              Người {p + 1}{isBot(p) && ' (máy)'}{shown[p] && `: ${threeName(hand)}`}{best.includes(p) && ' · Thắng'} · {scores[p]} điểm
             </p>
             <div className="fan">
               {hand.map((c) => (shown[p] || opened.includes(c)
