@@ -14,7 +14,7 @@ const ANGLE: Record<Spot, number> = { tl: 180, t: 180, tr: 180, ml: 90, mr: -90,
 /** Chỗ ngồi theo số người, xếp theo chiều kim đồng hồ. */
 export const spots = (count: number): Spot[] =>
   (({ 2: ['b', 't'], 3: ['bl', 'tl', 'tr'], 4: ['bl', 'tl', 'tr', 'br'], 5: ['bl', 'tl', 'tr', 'mr', 'br'] }) as Record<number, Spot[]>)[count]
-  ?? ['bl', 'ml', 'tl', 'tr', 'mr', 'br'];
+  ?? (count === 7 ? ['bl', 'ml', 'tl', 't', 'tr', 'mr', 'br'] : ['bl', 'ml', 'tl', 'tr', 'mr', 'br']);
 
 export interface SeatSpec {
   at: Spot;

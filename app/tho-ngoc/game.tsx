@@ -1,0 +1,99 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { feedback } from '../../lib/feedback';
+import { bot } from '../../lib/tho-ngoc/bot';
+import { ThoNgoc } from '../../lib/tho-ngoc/game';
+import { bonus, CARDS, GEMS, GOLD, NOBLES, pass, price, type State } from '../../lib/tho-ngoc/rules';
+import { useBot } from '../bot';
+import { Face } from '../peek';
+import { Shell, type Moves } from '../shell';
+import { spots, Table } from '../table';
+
+const RULES = [
+  'Mỗi lượt chọn một việc: lấy 3 đá khác màu; lấy 2 đá cùng màu (khi còn từ 4); giữ 1 thẻ và được 1 đá vàng; hoặc mua 1 thẻ.',
+  'Thẻ đã mua giảm giá mãi 1 đá cùng màu. Đá vàng thay được mọi màu. Giữ tối đa 3 thẻ, 10 đá.',
+  'Đủ số thẻ màu thì khách quý tự ghé, thêm 3 điểm.',
+  'Có người đạt 15 điểm thì chơi hết vòng, điểm cao nhất thắng; bằng điểm thì ai ít thẻ hơn.',
+];
+const TINT = ['#eef2f7', '#bcd7f5', '#bfe6c6', '#f5c1c1', '#c9c4cf'];
+const cost = (list: number[]) => list.map((n, c) => (n ? `${n}${GEMS[c]}` : '')).join(' ');
+
+function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+  const { players, turn, bank, shown, decks, nobles, over, winners, returning } = state;
+  const [gems, setGems] = useState<number[]>([]);
+  const [card, setCard] = useState<number | null>(null);
+  const places = spots(players.length);
+  useEffect(() => { setGems([]); setCard(null); }, [turn, returning]);
+  useEffect(() => { feedback(over ? 'win' : 'step'); }, [turn, over]);
+  useBot(!over && isBot(turn), () => {
+    const [move, ...args] = bot(state);
+    moves[move]!(...args);
+  }, state);
+
+  const human = !over && !isBot(turn);
+  const me = players[turn]!;
+  const view = (id: number) => (
+    <Face key={id} color={TINT[CARDS[id]!.color]} picked={card === id}
+      icon={<>{CARDS[id]!.points || ''}{GEMS[CARDS[id]!.color]}</>} title={cost(CARDS[id]!.cost)}
+      onClick={human && !returning ? () => setCard(card === id ? null : id) : undefined} />
+  );
+
+  return (
+    <Table
+      seats={players.map((pl, p) => ({
+        at: places[p]!,
+        active: !over && p === turn,
+        content: (
+          <>
+            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {pl.points} điểm{winners.includes(p) && ' · Thắng!'}</p>
+            <p className="hint">Đá: {GEMS.map((g, c) => (pl.gems[c] ? `${pl.gems[c]}${g} ` : ''))}</p>
+            <p className="hint">Thẻ: {bonus(pl).map((n, c) => (n ? `${n}${GEMS[c]} ` : ''))}</p>
+            {pl.held.length > 0 && <div className="face-row">{pl.held.map((id) => (p === turn && human ? view(id) : <Face key={id} icon="🂠" />))}</div>}
+            {human && p === turn && returning && (
+              <>
+                <p className="hint">Quá 10 đá, chạm để trả</p>
+                <div className="row">{GEMS.map((g, c) => pl.gems[c]! > 0 && <button key={c} className="big small" onClick={() => moves.give!(c)}>{g}</button>)}</div>
+              </>
+            )}
+            {human && p === turn && !returning && (
+              <div className="row">
+                {gems.length > 0 && <button className="big small primary" onClick={() => { moves.take!(gems); setGems([]); }}>Lấy {gems.map((c) => GEMS[c]).join('')}</button>}
+                {card !== null && price(me, card) && <button className="big small primary" onClick={() => moves.buy!(card)}>Mua</button>}
+                {card !== null && !me.held.includes(card) && me.held.length < 3 && <button className="big small" onClick={() => moves.reserve!(card)}>Giữ</button>}
+                {pass(state) !== state && <button className="link" onClick={() => moves.pass!()}>Hết cách, bỏ lượt</button>}
+              </div>
+            )}
+            {over && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+          </>
+        ),
+      }))}>
+      <div className="row">
+        {nobles.map((n) => <span key={n} className="noble">👑3<small>{cost(NOBLES[n]!.need)}</small></span>)}
+      </div>
+      {[2, 1, 0].map((tier) => (
+        <div key={tier} className="face-row">
+          <Face icon="🂠" title={`Hạng ${tier + 1}: ${decks[tier]!.length}`}
+            onClick={human && !returning && me.held.length < 3 ? () => moves.reserve!(-1 - tier) : undefined} />
+          {shown[tier]!.map(view)}
+        </div>
+      ))}
+      <div className="row bets">
+        {GEMS.map((g, c) => (
+          <button key={c} className="big small" disabled={!human || returning || c === GOLD || !bank[c]}
+            onClick={() => setGems((l) => (l.length === 2 && l[0] === l[1] ? [c] : l.filter((x) => x === c).length === 2 ? [] : l.length >= 3 ? [c] : [...l, c]))}>
+            {g} {bank[c]}
+          </button>
+        ))}
+      </div>
+    </Table>
+  );
+}
+
+export function Game() {
+  return (
+    <Shell game={ThoNgoc} rules={RULES}>
+      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    </Shell>
+  );
+}

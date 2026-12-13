@@ -1,0 +1,77 @@
+'use client';
+
+import { useEffect } from 'react';
+import { feedback } from '../../lib/feedback';
+import { bot } from '../../lib/pho-cho/bot';
+import { PhoCho } from '../../lib/pho-cho/game';
+import { canFill, DAYS, GOODS, ROOM, type State } from '../../lib/pho-cho/rules';
+import { useBot } from '../bot';
+import { Shell, type Moves } from '../shell';
+import { spots, Table } from '../table';
+
+const RULES = [
+  'Buôn bán 10 ngày. Mỗi lượt làm tối đa 3 việc: mua, bán, hoặc giao một đơn hàng.',
+  'Mua theo giá chợ, mua xong giá lên 1. Bán được giá chợ trừ 1, bán xong giá tụt 1. Kho chứa 6 món.',
+  'Giao đơn: đủ đúng các món trên phiếu thì nhận tiền công, đơn mới treo lên.',
+  'Qua ngày, một món hút khách tăng giá, một món ế giảm giá.',
+  'Hết 10 ngày, hàng tồn bán xổ nửa giá. Ai nhiều tiền nhất thắng.',
+];
+const bundle = (need: number[]) => need.map((n, g) => GOODS[g]!.icon.repeat(n)).join('');
+
+function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+  const { prices, stock, coins, orders, day, acts, news, turn, over, winners } = state;
+  const places = spots(coins.length);
+  useEffect(() => { feedback(over ? 'win' : 'step'); }, [turn, acts, over]);
+  useBot(!over && isBot(turn), () => {
+    const [move, ...args] = bot(state);
+    moves[move]!(...args);
+  }, state);
+  const human = !over && !isBot(turn);
+
+  return (
+    <Table
+      seats={coins.map((money, p) => ({
+        at: places[p]!,
+        active: !over && p === turn,
+        content: (
+          <>
+            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {money} xu{winners.includes(p) && ' · Thắng!'}</p>
+            <p className="hint">Kho {stock[p]!.reduce((a, b) => a + b, 0)}/{ROOM}: {bundle(stock[p]!) || 'trống'}</p>
+            {human && p === turn && (
+              <>
+                <div className="row bets">
+                  {GOODS.map((g, i) => <button key={i} className="chip-btn" disabled={!acts || money < prices[i]!} onClick={() => moves.buy!(i)}>Mua {g.icon}</button>)}
+                </div>
+                <div className="row bets">
+                  {GOODS.map((g, i) => <button key={i} className="chip-btn" disabled={!acts || !stock[p]![i]} onClick={() => moves.sell!(i)}>Bán {g.icon}</button>)}
+                </div>
+                <button className="big small primary" onClick={() => moves.end!()}>Hết lượt (còn {acts} việc)</button>
+              </>
+            )}
+            {over && p === 0 && <button className="big small" onClick={rematch}>Chợ mới</button>}
+          </>
+        ),
+      }))}>
+      <p className="status">Ngày {day}/{DAYS}</p>
+      <p className="hint">{news}</p>
+      <div className="face-row">
+        {GOODS.map((g, i) => <span key={i} className="noble">{g.icon} {prices[i]} xu<small>{g.name}</small></span>)}
+      </div>
+      <div className="face-row">
+        {orders.map((o, i) => (
+          <button key={i} className="face-card order" disabled={!human || !acts || !canFill(state, i)} onClick={() => moves.fill!(i)}>
+            <span>{bundle(o.need)}</span><b>{o.pay}</b><span>xu</span>
+          </button>
+        ))}
+      </div>
+    </Table>
+  );
+}
+
+export function Game() {
+  return (
+    <Shell game={PhoCho} rules={RULES}>
+      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    </Shell>
+  );
+}

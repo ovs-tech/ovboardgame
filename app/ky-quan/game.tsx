@@ -1,0 +1,113 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { feedback } from '../../lib/feedback';
+import { bot } from '../../lib/ky-quan/bot';
+import { CARDS, RES, TYPES, WONDERS, type Card, type Gain } from '../../lib/ky-quan/cards';
+import { KyQuan } from '../../lib/ky-quan/game';
+import { quote, score, type Action, type State } from '../../lib/ky-quan/rules';
+import { useBot } from '../bot';
+import { Face, Peek } from '../peek';
+import { Shell, type Moves } from '../shell';
+import { spots, Table } from '../table';
+
+const RULES = [
+  'Ba thời đại, mỗi thời đại mỗi người 7 lá. Mỗi lượt chọn kín một lá, cùng lật, rồi chuyền phần còn lại cho hàng xóm.',
+  'Với lá đã chọn: xây nó, úp nó làm một tầng kỳ quan, hoặc bán lấy 3 xu.',
+  'Thiếu tài nguyên thì mua của hai hàng xóm, 2 xu một món (lá buôn bán giảm còn 1). Có lá tiền đề thì xây miễn phí.',
+  'Hết thời đại, so khiên với hai hàng xóm: thắng được 1, 3, 5 điểm theo thời đại, thua trừ 1.',
+  'Cuối ván cộng: quân sự, 3 xu 1 điểm, kỳ quan, công trình, phường hội và học thuật (bình phương mỗi loại, đủ bộ ba thêm 7).',
+];
+const SYMBOLS = ['⚕️', '⚙️', '📖', '✳️'];
+const effect = (g: Gain) => [
+  g.make?.map((o) => o.map((r) => RES[r]).join('/')).join(''),
+  g.vp ? `${g.vp}⭐` : '',
+  g.coins ? `${g.coins}💰` : '',
+  g.shields ? '🛡️'.repeat(g.shields) : '',
+  g.science !== undefined ? SYMBOLS[g.science] : '',
+  g.trade ? (g.trade === 'left' ? '⬅️1💰' : g.trade === 'right' ? '➡️1💰' : '↔️ tinh 1💰') : '',
+  g.per ? `mỗi ${g.per.of.map((t) => (t === 'tang' ? 'tầng' : t === 'thua' ? 'trận thua' : TYPES[t].name)).join('+')}` : '',
+].filter(Boolean).join(' ');
+const costText = (c: Card) => (c.price ? `${c.price}💰` : c.cost.map((r) => RES[r]).join('')) || 'miễn phí';
+
+function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+  const { players, hands, turn, age, log, over, winners, choices } = state;
+  const [picked, setPicked] = useState<number | null>(null);
+  const places = spots(players.length);
+  useEffect(() => setPicked(null), [turn, hands[turn]?.length]);
+  useEffect(() => { if (log.length) feedback(over ? 'win' : 'step'); }, [log.join(), over]);
+  useBot(!over && isBot(turn), () => {
+    const [move, ...args] = bot(state);
+    moves[move]!(...args);
+  }, state);
+
+  const panel = (p: number) => {
+    const c = picked === null ? null : CARDS[picked]!;
+    const next = WONDERS[players[p]!.wonder]!.stages[players[p]!.stages];
+    const option = (type: Action['type'], label: string) => {
+      const q = picked === null ? null : quote(state, p, { type, card: picked });
+      const paid = q ? q.left + q.right + q.price : 0;
+      return (
+        <button className="chip-btn" disabled={!q} onClick={() => moves.choose!({ type, card: picked })}>
+          {label}{paid > 0 && ` (${paid}💰)`}
+        </button>
+      );
+    };
+    return (
+      <>
+        <div className="face-row">
+          {hands[p]!.map((id, i) => (
+            <Face key={i} color={TYPES[CARDS[id]!.type].color} picked={picked === id}
+              title={<>{CARDS[id]!.name}<br />{effect(CARDS[id]!)}<br />giá {costText(CARDS[id]!)}</>}
+              onClick={() => setPicked(id)} />
+          ))}
+        </div>
+        {c && (
+          <>
+            {c.from && <p className="hint">Có {c.from} thì xây miễn phí</p>}
+            <div className="row">
+              {option('build', 'Xây')}
+              {next && option('wonder', `Kỳ quan ${next.cost.map((r) => RES[r]).join('')} → ${effect(next)}`)}
+              {option('sell', 'Bán 3💰')}
+            </div>
+          </>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <Table
+      seats={players.map((pl, p) => {
+        const wonder = WONDERS[pl.wonder]!;
+        const points = over ? score(state, p) : null;
+        return {
+          at: places[p]!,
+          active: !over && p === turn,
+          content: (
+            <>
+              <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {wonder.icon} {wonder.name} {pl.stages}/3{winners.includes(p) && ' · Thắng!'}</p>
+              <p className="hint">{pl.coins}💰 · {RES[wonder.res]} · quân {pl.military}{choices[p] && ' · đã chọn'}</p>
+              <p className="hint built">{pl.built.map((id) => effect(CARDS[id]!)).join(' · ')}</p>
+              {points && <p className="status">{points.total}⭐</p>}
+              {points && <p className="hint">quân {points.military} · xu {points.coins} · kỳ quan {points.wonder} · công trình {points.cards} · học {points.learning}</p>}
+              {!over && !isBot(p) && p === turn && <Peek turnKey={`${turn}-${hands[p]!.length}`}>{panel(p)}</Peek>}
+              {over && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+            </>
+          ),
+        };
+      })}>
+      <p className="status">Thời đại {age}</p>
+      <p className="hint">Chuyền bài {age === 2 ? '↺' : '↻'}</p>
+      {log.map((line, i) => <p key={i} className="hint">{line}</p>)}
+    </Table>
+  );
+}
+
+export function Game() {
+  return (
+    <Shell game={KyQuan} players={[3, 4, 5, 6]} rules={RULES}>
+      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    </Shell>
+  );
+}

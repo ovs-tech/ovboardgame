@@ -1,0 +1,119 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { bot } from '../../lib/dau-sung/bot';
+import { CARDS, HEROES, LANG, type Kind } from '../../lib/dau-sung/cards';
+import { DauSung } from '../../lib/dau-sung/game';
+import { actor, answers, canPlay, distance, reach, ROLE_NAMES, type State } from '../../lib/dau-sung/rules';
+import { feedback } from '../../lib/feedback';
+import { useBot } from '../bot';
+import { Face, Peek } from '../peek';
+import { Shell, type Moves } from '../shell';
+import { spots, Table } from '../table';
+
+const RULES = [
+  '4–7 người. Cảnh trưởng lộ mặt, các vai còn lại giấu: Cảnh phó, Cướp, Kẻ hai mang. Mỗi người thêm một nhân vật có tài riêng.',
+  'Cảnh trưởng và phó thắng khi hết Cướp và Kẻ hai mang. Cướp thắng khi Cảnh trưởng gục. Kẻ hai mang thắng khi là người cuối cùng.',
+  'Đầu lượt rút 2 lá, đánh tuỳ ý (Nổ súng 1 phát mỗi lượt), cuối lượt chỉ giữ số lá bằng số máu.',
+  'Chỉ bắn được người trong tầm súng. Khoảng cách tính theo chỗ ngồi, ngựa và ống ngắm làm thay đổi.',
+  'Hạ Cướp được thưởng 3 lá. Cảnh trưởng bắn nhầm phó thì mất hết bài.',
+  'Chạm một lá để xem công dụng rồi chọn người hoặc bấm Dùng.',
+  ...Object.values(CARDS).map((c) => `${c.icon} ${c.name}: ${c.note}`),
+  ...HEROES.map((h) => `${h.name} (${h.life} máu): ${h.note}`),
+];
+const face = (k: Kind, key: number, onClick?: () => void, picked?: boolean) => (
+  <Face key={key} icon={CARDS[k].icon} title={CARDS[k].name} color={CARDS[k].gear ? '#cfe3f5' : '#f7e6c4'} onClick={onClick} picked={picked} />
+);
+
+function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+  const { players, turn, pending, over, winner, log, shop, deck } = state;
+  const [picked, setPicked] = useState<number[]>([]);
+  const who = actor(state);
+  const places = spots(players.length);
+  useEffect(() => setPicked([]), [who, turn, players[turn]!.hand.length]);
+  useEffect(() => { if (log.length) feedback(over ? 'win' : 'step'); }, [log.join(), over]);
+  useBot(!over && isBot(who), () => {
+    const [move, ...args] = bot(state);
+    moves[move]!(...args);
+  }, state);
+
+  const actions = (p: number) => {
+    const me = players[p]!;
+    if (pending) {
+      const list = answers(state);
+      return (
+        <>
+          <p className="hint">{pending.kind === 'chophien' ? 'Chọn một lá ở chợ' : pending.kind === 'ban' ? `Đỡ đạn (cần ${pending.need} Né)` : 'Bỏ một lá Nổ súng'}</p>
+          <div className="face-row">{list.map((k, i) => face(k, i, () => moves.respond!(k)))}</div>
+          {pending.kind !== 'chophien' && <button className="big small" onClick={() => moves.respond!(null)}>Chịu mất máu</button>}
+          <p className="hint">Trên tay: {me.hand.map((k) => CARDS[k].icon).join(' ')}</p>
+        </>
+      );
+    }
+    const chosen = picked.map((i) => me.hand[i]!);
+    const one = chosen.length === 1 ? chosen[0]! : null;
+    const extra = Math.max(0, me.hand.length - me.life);
+    const others = players.map((_, t) => t).filter((t) => t !== p);
+    return (
+      <>
+        <div className="face-row">
+          {me.hand.map((k, i) => face(k, i, () => setPicked((l) => (l.includes(i) ? l.filter((x) => x !== i) : [...l, i])), picked.includes(i)))}
+        </div>
+        {one && <p className="hint">{CARDS[one].note}</p>}
+        <div className="row">
+          {one && canPlay(state, one) && <button className="big small primary" onClick={() => moves.play!(one, -1)}>Dùng</button>}
+          {one && others.filter((t) => canPlay(state, one, t)).map((t) => (one === 'moctui' || one === 'phada') ? (
+            <span key={t} className="row">
+              {players[t]!.hand.length > 0 && <button className="big small" onClick={() => moves.play!(one, t)}>Bài N{t + 1}</button>}
+              {players[t]!.gear.map((g, i) => <button key={i} className="big small" onClick={() => moves.play!(one, t, g)}>{CARDS[g].icon} N{t + 1}</button>)}
+            </span>
+          ) : (
+            <button key={t} className="big small" onClick={() => moves.play!(one, t)}>→ Người {t + 1}</button>
+          ))}
+          {me.hero === LANG && chosen.length === 2 && me.life < me.max && <button className="big small" onClick={() => moves.heal!(chosen)}>Bỏ 2 hồi máu</button>}
+          <button className="big small" disabled={chosen.length !== extra && extra > 0} onClick={() => moves.end!(extra ? chosen : [])}>
+            {extra ? `Bỏ ${extra} lá, hết lượt` : 'Hết lượt'}
+          </button>
+        </div>
+      </>
+    );
+  };
+
+  return (
+    <Table
+      seats={players.map((pl, p) => ({
+        at: places[p]!,
+        active: !over && p === who,
+        content: (
+          <>
+            <p className="name">
+              Người {p + 1}{isBot(p) && ' (máy)'} · {pl.life ? '❤️'.repeat(pl.life) : '💀'} · {pl.hand.length} lá
+              {(pl.role === 'canhsat' || !pl.life || over) && ` · ${ROLE_NAMES[pl.role]}`}
+            </p>
+            <p className="hint">
+              {HEROES[pl.hero]!.name} · tầm {reach(pl)}{p !== who && pl.life > 0 && ` · cách ${distance(state, who, p)}`} {pl.gear.map((g) => CARDS[g].icon).join('')}
+            </p>
+            {!over && !isBot(p) && pl.life > 0 && (
+              <Peek turnKey={who} label={p === who ? 'Chạm để xem bài' : 'Xem vai của tôi'}>
+                <p className="hint">Vai: <b>{ROLE_NAMES[pl.role]}</b> · {HEROES[pl.hero]!.note}</p>
+                {p === who && actions(p)}
+              </Peek>
+            )}
+            {over && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+          </>
+        ),
+      }))}>
+      {winner ? <p className="status">{winner} thắng!</p> : <p className="hint">Lượt Người {turn + 1} · nọc {deck.length}</p>}
+      {shop.length > 0 && <div className="face-row">{shop.map((k, i) => face(k, i))}</div>}
+      {log.map((line, i) => <p key={i} className="hint">{line}</p>)}
+    </Table>
+  );
+}
+
+export function Game() {
+  return (
+    <Shell game={DauSung} players={[4, 5, 6, 7]} rules={RULES}>
+      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    </Shell>
+  );
+}

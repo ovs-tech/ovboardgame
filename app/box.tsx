@@ -73,7 +73,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
   const [count, setCount] = useState(Math.max(Math.min(...players), Math.min(max, 4)));
   const bots = info.bots !== false;
   const [friendBots, setFriendBots] = useState(0);
-  const [soloBots, setSoloBots] = useState(Math.min(max - 1, 3));
+  const [soloBots, setSoloBots] = useState(Math.max(Math.min(max - 1, 3), Math.min(...players) - 1));
   const [guide, setGuide] = useState(false);
 
   // Lấy sẵn số người đã chọn ngoài kệ.
@@ -104,7 +104,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
           onChange={(n) => { setSolo(n === 1); if (n > 1) setCount(n); }} />
         {solo ? (max > 2 && (
           <Chips label="Mấy máy cùng chơi?" value={soloBots}
-            options={Array.from({ length: max - 1 }, (_, i): [string, number] => [String(i + 1), i + 1])}
+            options={Array.from({ length: max - 1 }, (_, i): [string, number] => [String(i + 1), i + 1]).filter(([, n]) => n + 1 >= Math.min(...players))}
             onChange={setSoloBots} />
         )) : bots && (
           <Chips label="Máy chơi thay mấy người?" value={seating.bots}
