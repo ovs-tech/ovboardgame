@@ -1,9 +1,10 @@
 'use client';
 // Giao diện chung cho liêng và xì tố: nặn bài úp, tố bằng điểm ảo.
-import type { Game } from 'boardgame.io';
+
 import { useEffect } from 'react';
 import { MAX_RAISES, RAISES, toCall, type State } from '../lib/betting';
 import type { BotMove } from '../lib/bot';
+import type { TurnGame } from '../lib/turn-game';
 import { feedback } from '../lib/feedback';
 import { useBot } from './bot';
 import { Card, Squeeze } from './cards';
@@ -76,7 +77,7 @@ function Round({ state, moves, isBot, bot, faceUp, label }: Props & {
   );
 }
 
-export function BettingGame({ game, title, rules, ...props }: Props & { game: Game<State>; title: string; rules: string[] }) {
+export function BettingGame({ game, title, rules, ...props }: Props & { game: TurnGame<State>; title: string; rules: string[] }) {
   return (
     <Shell game={game} players={[2, 3, 4, 5, 6]} rules={rules}>
       {/* key theo lá đầu: chia ván mới thì dựng lại lớp lưng bài. */}

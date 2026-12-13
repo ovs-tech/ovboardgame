@@ -8,4 +8,4 @@ export const XiTo = turnGame<State>('xi-to', (n, random) => rules.deal(n, random
   fold: (s) => rules.fold(s),
   again: (s, random) =>
     s.over ? rules.deal(s.hands.length, random.Shuffle(variant.deck), s.winners[0]!, s.scores) : s,
-});
+}, { anyone: ['again'] });

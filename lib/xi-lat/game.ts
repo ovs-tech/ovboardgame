@@ -7,4 +7,4 @@ export const XiLat = turnGame<State>('xi-lat', (n, random) => deal(n, random.Shu
   stand: (s) => stand(s),
   again: (s, random) =>
     s.over ? deal(s.hands.length, random.Shuffle(DECK), (s.dealer + 1) % s.hands.length, s.scores) : s,
-});
+}, { anyone: ['again'] });
