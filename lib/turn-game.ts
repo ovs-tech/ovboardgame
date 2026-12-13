@@ -24,6 +24,8 @@ export interface Seats<S> {
   anyone?: string[];
   /** Người phải đi khi không phải người tới lượt, ví dụ người đang bị ép. */
   actor?: (state: S) => number;
+  /** Ghế được đi thêm một nước ngoài người đang phải đi, ví dụ đội trưởng gợi ý từ máy riêng. */
+  also?: Record<string, (state: S, seat: number) => boolean>;
   /** Phần bàn mà một ghế được thấy (null: người xem). Chỉ áp dụng khi mỗi người một máy. */
   view?: (state: S, seat: number | null) => S;
 }
@@ -36,9 +38,9 @@ export function turnGame<S extends Base & Record<string, unknown>>(
   actions: Record<string, Action<S>>,
   seats?: Seats<S>,
 ): TurnGame<S> {
-  const { seated = [], anyone = [], actor, view } = seats ?? {};
+  const { seated = [], anyone = [], actor, also, view } = seats ?? {};
   // Mặc định boardgame.io chỉ nhận nước của người tới lượt, nên có ngoại lệ thì phải mở cho mọi ghế rồi tự kiểm.
-  const open = seated.length > 0 || anyone.length > 0 || !!actor;
+  const open = seated.length > 0 || anyone.length > 0 || !!actor || !!also;
   return {
     name,
     seats,
@@ -55,7 +57,7 @@ export function turnGame<S extends Base & Record<string, unknown>>(
         const move = ({ G, playerID, random, events }: any, ...args: unknown[]) => {
           const seat = Number(playerID);
           if (seated.includes(key)) args = [seat, ...args];
-          else if (!anyone.includes(key) && seat !== (actor?.(G) ?? G.turn)) return INVALID_MOVE;
+          else if (!anyone.includes(key) && seat !== (actor?.(G) ?? G.turn) && !also?.[key]?.(G, seat)) return INVALID_MOVE;
           const next = action(G, random, ...args);
           if (next === G) return INVALID_MOVE;
           if (next.turn !== G.turn) events.endTurn({ next: String(next.turn) });
