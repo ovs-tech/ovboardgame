@@ -32,7 +32,9 @@ const effect = (g: Gain) => [
 ].filter(Boolean).join(' ');
 const costText = (c: Card) => (c.price ? `${c.price}💰` : c.cost.map((r) => RES[r]).join('')) || 'miễn phí';
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
+  /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
+  const own = (p: number) => (seatHere === null ? !isBot(p) : p === seatHere);
   const { players, hands, turn, age, log, over, winners, choices } = state;
   const [picked, setPicked] = useState<number | null>(null);
   const places = spots(players.length);
@@ -61,10 +63,10 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
           {hands[p]!.map((id, i) => (
             <Face key={i} color={TYPES[CARDS[id]!.type].color} picked={picked === id}
               title={<>{CARDS[id]!.name}<br />{effect(CARDS[id]!)}<br />giá {costText(CARDS[id]!)}</>}
-              onClick={() => setPicked(id)} />
+              onClick={p === turn ? () => setPicked(id) : undefined} />
           ))}
         </div>
-        {c && (
+        {c && p === turn && (
           <>
             {c.from && <p className="hint">Có {c.from} thì xây miễn phí</p>}
             <div className="row">
@@ -79,7 +81,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   };
 
   return (
-    <Table
+    <Table me={seatHere}
       seats={players.map((pl, p) => {
         const wonder = WONDERS[pl.wonder]!;
         const points = over ? score(state, p) : null;
@@ -93,8 +95,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
               <p className="hint built">{pl.built.map((id) => effect(CARDS[id]!)).join(' · ')}</p>
               {points && <p className="status">{points.total}⭐</p>}
               {points && <p className="hint">quân {points.military} · xu {points.coins} · kỳ quan {points.wonder} · công trình {points.cards} · học {points.learning}</p>}
-              {!over && !isBot(p) && p === turn && <Peek turnKey={`${turn}-${hands[p]!.length}`}>{panel(p)}</Peek>}
-              {over && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+              {!over && own(p) && (seatHere !== null || p === turn) && <Peek turnKey={`${turn}-${hands[p]!.length}`}>{panel(p)}</Peek>}
+              {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Ván mới</button>}
             </>
           ),
         };
@@ -116,8 +118,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={KyQuan} players={[3, 4, 5, 6]} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={KyQuan} players={[3, 4, 5, 6]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

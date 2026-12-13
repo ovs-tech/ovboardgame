@@ -9,8 +9,8 @@ import { appUrl, Paper, Qr, SendButton } from '../report';
 export function VillageReport({ state, title, onAgain, onRoles, onClose }: {
   state: State;
   title: string;
-  onAgain: () => void;
-  onRoles: () => void;
+  onAgain?: () => void; // trong phòng chỉ máy chủ phòng mở ván mới
+  onRoles?: () => void;
   onClose: () => void;
 }) {
   const [actor, setActor] = useState(''); // máy không chấm được diễn xuất, để làng tự bầu
@@ -46,8 +46,8 @@ export function VillageReport({ state, title, onAgain, onRoles, onClose }: {
         <Qr url={url} caption="Rủ làng khác chơi" />
       </div>
       <div className="report-actions">
-        <button className="primary-btn" autoFocus onClick={onAgain}>Chơi lại</button>
-        <button className="gold-btn" onClick={onRoles}>Đổi vai</button>
+        {onAgain && <button className="primary-btn" autoFocus onClick={onAgain}>Chơi lại</button>}
+        {onRoles && <button className="gold-btn" onClick={onRoles}>Đổi vai</button>}
         <Link href="/" className="gold-btn">Cất hộp</Link>
       </div>
     </Paper>

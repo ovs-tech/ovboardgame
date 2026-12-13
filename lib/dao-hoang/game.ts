@@ -15,4 +15,4 @@ export const DaoHoang = turnGame<r.State>('dao-hoang', (n, random) => r.deal(n, 
   cancel: (s) => r.cancel(s),
   accept: (s, _, p: number) => r.accept(s, p),
   end: (s) => r.end(s),
-}, { seated: ['discard', 'accept'] });
+}, { seated: ['discard', 'accept'], stale: ['discard'], view: r.view });

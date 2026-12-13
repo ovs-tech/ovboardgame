@@ -97,3 +97,13 @@ export function betting(v: Variant) {
     fold: (s: State) => (s.over ? s : advance({ ...s, folded: s.folded.map((f, p) => f || p === s.turn) })),
   };
 }
+
+/** Che lá úp của người khác; `down` cho biết lá thứ i có úp không. Chỉ lật khi so bài (còn từ hai người). */
+export function veil(s: State, seat: number | null, down: (index: number) => boolean): State {
+  const showdown = s.over && s.folded.filter((f) => !f).length > 1;
+  return {
+    ...s,
+    deck: s.deck.map((_, i) => -1 - i),
+    hands: s.hands.map((h, p) => (p === seat || (showdown && !s.folded[p]) ? h : h.map((c, i) => (down(i) ? -1 - i : c)))),
+  };
+}

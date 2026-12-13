@@ -16,12 +16,12 @@ const RULES = [
 ];
 const PULL = 1.2; // kéo xa chừng này (đơn vị thanh) là rút ra
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   const { layers, turn, wobble, over, loser, players } = state;
   const [held, setHeld] = useState<{ y: number; x: number; dx: number } | null>(null);
   const grip = useRef<{ from: number; at: number; time: number; speed: number } | null>(null);
   const places = spots(players);
-  const human = !over && !isBot(turn);
+  const human = !over && !isBot(turn) && (me === null || me === turn);
 
   useEffect(() => { if (state.moves) feedback(over ? 'win' : 'step'); }, [state.moves, over]);
   useBot(!over && isBot(turn), () => {
@@ -56,15 +56,15 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
   const n = layers.length;
   return (
-    <Table
+    <Table me={me}
       seats={Array.from({ length: players }, (_, p) => ({
         at: places[p]!,
         active: !over && turn === p,
         content: (
           <>
             <p className="name">Người {p + 1}{isBot(p) && ' (máy)'}</p>
-            <p className="hint">{loser === p ? 'Làm đổ tháp!' : over ? 'Thắng' : turn === p ? 'Kéo một thanh ra' : ''}</p>
-            {over && p === 0 && <button className="big small" onClick={rematch}>Xếp lại</button>}
+            <p className="hint">{loser === p ? 'Làm đổ tháp!' : over ? 'Thắng' : turn === p ? (me === null || me === p ? 'Kéo một thanh ra' : 'Đang rút…') : ''}</p>
+            {over && p === 0 && !me && <button className="big small" onClick={rematch}>Xếp lại</button>}
           </>
         ),
       }))}>
@@ -84,8 +84,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={RutGo} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={RutGo} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

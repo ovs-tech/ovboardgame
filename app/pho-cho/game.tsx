@@ -18,7 +18,7 @@ const RULES = [
 ];
 const bundle = (need: number[]) => need.map((n, g) => GOODS[g]!.icon.repeat(n)).join('');
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   const { prices, stock, coins, orders, day, acts, news, turn, over, winners } = state;
   const places = spots(coins.length);
   useEffect(() => { feedback(over ? 'win' : 'step'); }, [turn, acts, over]);
@@ -26,10 +26,10 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
     const [move, ...args] = bot(state);
     moves[move]!(...args);
   }, state);
-  const human = !over && !isBot(turn);
+  const human = !over && !isBot(turn) && (me === null || me === turn);
 
   return (
-    <Table
+    <Table me={me}
       seats={coins.map((money, p) => ({
         at: places[p]!,
         active: !over && p === turn,
@@ -48,7 +48,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
                 <button className="big small primary" onClick={() => moves.end!()}>Hết lượt (còn {acts} việc)</button>
               </>
             )}
-            {over && p === 0 && <button className="big small" onClick={rematch}>Chợ mới</button>}
+            {over && p === 0 && !me && <button className="big small" onClick={rematch}>Chợ mới</button>}
           </>
         ),
       }))}>
@@ -70,8 +70,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={PhoCho} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={PhoCho} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

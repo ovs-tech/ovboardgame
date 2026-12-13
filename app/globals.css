@@ -59,6 +59,8 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .seat { border-radius: 16px; background: #ffffff0a; border: 2px solid transparent; }
 .seat.active { border-color: var(--seat); background: #ffffff18; }
 .seat.corner { width: calc(50% - 4px); }
+.peers { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.seat.peer { flex: 1 1 calc(50% - 8px); min-width: 0; }
 .seat.wide { width: 100%; }
 .seat.corner:only-child.at-br, .seat.corner:only-child.at-tr { margin-left: auto; }
 .seat.side { position: relative; flex: none; width: 92px; height: 210px; }

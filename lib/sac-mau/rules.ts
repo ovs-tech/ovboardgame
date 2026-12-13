@@ -1,4 +1,5 @@
 // Bài sắc màu: đánh cùng màu hoặc cùng số, ai hết bài trước thì thắng.
+import { hide } from '../cards.ts';
 export type State = {
   hands: number[][];
   deck: number[];
@@ -108,3 +109,10 @@ export function catchOut(s: State, shuffle: Shuffle): State {
   if (s.over || s.exposed === null) return s;
   return { ...give(s, s.exposed, 2, shuffle), exposed: null };
 }
+
+/** Bài người khác và nọc bị che; lá vừa rút chỉ người rút biết. */
+export const view = (s: State, seat: number | null): State =>
+  s.over ? s : {
+    ...s, deck: hide(s.deck), drawn: seat === s.turn ? s.drawn : null,
+    hands: s.hands.map((h, p) => (p === seat ? h : hide(h))),
+  };

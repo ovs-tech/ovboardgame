@@ -24,7 +24,9 @@ const card = (k: Kind, key: number | string, onClick?: () => void, picked?: bool
   <Face key={key} icon={CARDS[k].icon} title={CARDS[k].name} color={CARDS[k].color} onClick={onClick} picked={picked} />
 );
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
+  /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
+  const own = (p: number) => (seatHere === null ? !isBot(p) : p === seatHere);
   const { hands, deck, turn, owed, pending, favor, placing, seen, log, over, winner, alive } = state;
   const [picked, setPicked] = useState<number[]>([]);
   const [target, setTarget] = useState<number | null>(null);
@@ -62,15 +64,18 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   const send = (t: number, want: Kind | null = null) => moves.play!(kind, kinds.length, t, want);
 
   return (
-    <Table
+    <Table me={seatHere}
       seats={hands.map((h, p) => ({
         at: places[p]!,
         active: !over && p === who,
         content: (
           <>
             <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {alive[p] ? `${h.length} lá` : '💥'}{winner === p && ' · Thắng!'}</p>
-            {!over && !isBot(p) && alive[p] && (
+            {!over && own(p) && alive[p] && (
               <>
+                {seatHere !== null && p !== favor && !(p === turn && favor === null && !pending && !placing) && (
+                  <div className="face-row">{h.map((k, i) => card(k, i))}</div>
+                )}
                 {p === turn && favor === null && !pending && !placing && (
                   <Peek turnKey={turn}>
                     {seen && <p className="hint">Ba lá trên cùng, lá đầu rút trước</p>}
@@ -112,7 +117,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
                 {pending && h.includes('chan') && <button className="big small" onClick={() => moves.nope!(p)}>✋ Chặn!</button>}
               </>
             )}
-            {over && p === 0 && <button className="big small" onClick={rematch}>Chơi lại</button>}
+            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Chơi lại</button>}
           </>
         ),
       }))}>
@@ -127,8 +132,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={BomHenGio} players={[2, 3, 4, 5]} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={BomHenGio} players={[2, 3, 4, 5]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

@@ -10,7 +10,7 @@ import { Card } from '../cards';
 import { Hand, widen } from '../hand';
 import { Heap, useLaid } from '../pile';
 import { Shell, type Moves } from '../shell';
-import { spots, Table } from '../table';
+import { seating, Table } from '../table';
 
 const RULES = [
   'Tiến lên miền Nam, mỗi người 13 lá. Người giữ lá nhỏ nhất đi trước và phải đánh kèm lá đó.',
@@ -21,16 +21,17 @@ const RULES = [
   'Bỏ lượt thì nghỉ tới hết vòng. Chưa tính tới trắng và thối heo.',
 ];
 const name = (seat: number) => `Người ${seat + 1}`;
-function Round({ state, moves, rematch, isBot }: {
+function Round({ state, moves, rematch, isBot, seat }: {
   state: State;
   moves: Moves;
   rematch: () => void;
   isBot: (seat: number) => boolean;
+  seat: number | null;
 }) {
   const [held, setHeld] = useState<number | null>(null); // người đang cầm bài lên
   const [picked, setPicked] = useState<number[]>([]);
   const { turn, table, over, ranking, hands, passed } = state;
-  const places = spots(hands.length);
+  const places = seating(hands.length, seat);
 
   useEffect(() => {
     setPicked([]);
@@ -60,10 +61,11 @@ function Round({ state, moves, rematch, isBot }: {
   const throwPicked = () => { if (ready) moves.play!(picked); };
 
   return (
-    <Table
+    <Table me={seat}
       seats={hands.map((hand, p) => {
         const mine = !over && p === turn;
         const place = ranking.indexOf(p);
+        const own = p === seat && !over; // trong phòng: tay của máy này lúc nào cũng cầm trên tay
         return {
           at: over ? places[p]! : widen(places, p, turn),
           active: mine,
@@ -73,9 +75,9 @@ function Round({ state, moves, rematch, isBot }: {
                 {name(p)}{isBot(p) && ' (máy)'} · {place >= 0 ? (place === 0 ? 'Nhất' : `Hạng ${place + 1}`) : `${hand.length} lá`}
                 {passed[p] && ' · bỏ'}
               </p>
-              {!mine || isBot(p) ? (
+              {!own && (seat !== null || !mine || isBot(p)) ? (
                 <div className="fan tiny">{hand.map((c) => <Card key={c} card={null} />)}</div>
-              ) : held !== p ? (
+              ) : !own && held !== p ? (
                 <button className="link" aria-label="Cầm bài lên" onClick={() => setHeld(p)}>
                   <span className="fan tight">{hand.map((c) => <Card key={c} card={null} />)}</span>
                   <span className="hint">Chạm để cầm bài lên</span>
@@ -84,14 +86,16 @@ function Round({ state, moves, rematch, isBot }: {
                 <>
                   <Hand cards={hand} picked={picked} onThrow={throwPicked}
                     onPick={(c) => setPicked((list) => (list.includes(c) ? list.filter((x) => x !== c) : [...list, c]))} />
-                  <div className="row">
-                    <button className="big small" disabled={!table} onClick={() => moves.pass!()}>Bỏ lượt</button>
-                    <button className="big small" onClick={() => setHeld(null)}>Úp bài</button>
-                    <button className="big small primary" disabled={!ready} onClick={throwPicked}>Đánh</button>
-                  </div>
+                  {mine && (
+                    <div className="row">
+                      <button className="big small" disabled={!table} onClick={() => moves.pass!()}>Bỏ lượt</button>
+                      {seat === null && <button className="big small" onClick={() => setHeld(null)}>Úp bài</button>}
+                      <button className="big small primary" disabled={!ready} onClick={throwPicked}>Đánh</button>
+                    </div>
+                  )}
                 </>
               )}
-              {over && p === dealAt && <button className="big small" onClick={rematch}>Chia bài</button>}
+              {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={rematch}>Chia bài</button>}
             </>
           ),
         };
@@ -104,8 +108,8 @@ function Round({ state, moves, rematch, isBot }: {
 
 export function Game() {
   return (
-    <Shell game={TienLen} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={TienLen} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, seat) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} seat={seat} />}
     </Shell>
   );
 }

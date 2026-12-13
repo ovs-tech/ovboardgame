@@ -42,7 +42,7 @@ function Wall({ board, color, onRow }: { board: Board; color: number | null; onR
   );
 }
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   const { boards, turn, factories, center, over, winners, round } = state;
   const [pick, setPick] = useState<[number, number] | null>(null); // [đĩa, màu]
   const places = spots(boards.length);
@@ -54,7 +54,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
     moves[move]!(...args);
   }, state);
 
-  const human = !over && !isBot(turn);
+  const human = !over && !isBot(turn) && (me === null || me === turn);
   const source = (tiles: number[], from: number) => (
     <div key={from} className="dish">
       {[...tiles].sort().map((t, i) => tile(t, i, human && t !== FIRST ? () => setPick([from, t]) : undefined, pick?.[0] === from && pick[1] === t))}
@@ -63,7 +63,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   const put = (row: number) => moves.take!(pick![0], pick![1], row);
 
   return (
-    <Table
+    <Table me={me}
       seats={boards.map((b, p) => ({
         at: places[p]!,
         active: !over && p === turn,
@@ -75,7 +75,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
               <span className="hint">Sàn: {b.floor.length ? b.floor.map((t, i) => (t === FIRST ? <b key={i}>①</b> : <span key={i} style={{ color: COLORS[t] }}>■</span>)) : '—'}</span>
               {human && p === turn && pick && <button className="link" onClick={() => put(-1)}>Bỏ xuống sàn</button>}
             </div>
-            {over && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+            {over && p === 0 && !me && <button className="big small" onClick={rematch}>Ván mới</button>}
           </>
         ),
       }))}>
@@ -88,8 +88,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={LatGach} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={LatGach} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

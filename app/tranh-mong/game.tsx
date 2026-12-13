@@ -16,7 +16,7 @@ const RULES = [
 ];
 const name = (p: number) => `Người ${p + 1}`;
 
-function Round({ state, moves, rematch }: { state: State; moves: Moves; rematch: () => void }) {
+function Round({ state, moves, rematch, me }: { state: State; moves: Moves; rematch: () => void; me: number | null }) {
   const { hands, turn, teller, phase, clue, table, votes, scores, gained, over, winners } = state;
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
@@ -48,11 +48,23 @@ function Round({ state, moves, rematch }: { state: State; moves: Moves; rematch:
         })}
         {scoreboard}
         {over && <p className="status">{winners.map(name).join(', ')} thắng!</p>}
-        <button className="big small primary" onClick={() => (over ? rematch() : moves.proceed!())}>{over ? 'Ván mới' : 'Vòng sau'}</button>
+        {(me === null || me === (over ? 0 : turn)) && (
+          <button className="big small primary" onClick={() => (over ? rematch() : moves.proceed!())}>{over ? 'Ván mới' : 'Vòng sau'}</button>
+        )}
       </div>
     );
   }
-  if (!open) {
+  if (me !== null && me !== turn) {
+    return (
+      <div className="split">
+        {clue && <h2>“{clue}”</h2>}
+        <p className="status">Đang chờ {name(turn)}…</p>
+        {cards(hands[me]!, () => false)}
+        {scoreboard}
+      </div>
+    );
+  }
+  if (me === null && !open) {
     return (
       <div className="split">
         {clue && <h2>“{clue}”</h2>}
@@ -84,8 +96,8 @@ function Round({ state, moves, rematch }: { state: State; moves: Moves; rematch:
 
 export function Game() {
   return (
-    <Shell game={TranhMong} players={[3, 4, 5, 6]} rules={RULES}>
-      {(state, moves, rematch) => <Round state={state} moves={moves} rematch={rematch} />}
+    <Shell game={TranhMong} players={[3, 4, 5, 6]} rules={RULES} rooms>
+      {(state, moves, rematch, _, me) => <Round state={state} moves={moves} rematch={rematch} me={me} />}
     </Shell>
   );
 }

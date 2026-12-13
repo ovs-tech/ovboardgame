@@ -142,3 +142,10 @@ export function place(s: State, at: number): State {
   deck.splice(at, 0, 'bom');
   return endOne({ ...s, deck, placing: false, log: 'Bom đã được giấu lại vào nọc' });
 }
+
+/** Bài người khác, nọc và 3 lá soi được bị che ('an' không phải lá nào). */
+export function view(s: State, seat: number | null): State {
+  if (s.over) return s;
+  const blank = (list: Kind[]) => list.map(() => 'an' as Kind);
+  return { ...s, deck: blank(s.deck), seen: seat === s.turn ? s.seen : null, hands: s.hands.map((h, p) => (p === seat ? h : blank(h))) };
+}

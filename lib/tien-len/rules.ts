@@ -1,4 +1,5 @@
 // Luật tiến lên miền Nam: hàm thuần. Lá lớn hơn là số lớn hơn (xem cards.ts).
+import { hide } from '../cards.ts';
 import { DECK, rankOf } from '../cards.ts';
 
 export type State = {
@@ -95,3 +96,7 @@ export function pass(s: State): State {
   if (s.over || !s.table) return s;
   return next({ ...s, passed: s.passed.map((v, p) => v || p === s.turn) });
 }
+
+/** Bài trên tay chỉ chủ nó thấy; hết ván thì lật. */
+export const view = (s: State, seat: number | null): State =>
+  s.over ? s : { ...s, hands: s.hands.map((h, p) => (p === seat ? h : hide(h))) };

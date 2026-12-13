@@ -1,4 +1,5 @@
 // Kỳ quan: ba thời đại, mỗi lượt chọn kín một lá rồi chuyền phần còn lại.
+import { hide } from '../cards.ts';
 import { CARDS, WONDERS, type Card, type Gain, type Per } from './cards.ts';
 
 export interface Player { wonder: number; stages: number; built: number[]; coins: number; military: number; losses: number }
@@ -198,3 +199,11 @@ export function score(s: State, p: number) {
   const learning = science([0, 1, 2].map((k) => all.filter((g) => g.science === k).length), all.filter((g) => g.science === 3).length);
   return { military, coins, wonder, cards, learning, total: military + coins + wonder + cards + learning };
 }
+
+/** Bài trên tay và lá đã chọn (chưa lật) của người khác bị che. */
+export const view = (s: State, seat: number | null): State =>
+  s.over ? s : {
+    ...s,
+    hands: s.hands.map((h, p) => (p === seat ? h : hide(h))),
+    choices: s.choices.map((c, p) => (p === seat || !c ? c : { type: 'sell', card: -1 })),
+  };

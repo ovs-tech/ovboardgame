@@ -304,3 +304,15 @@ export function end(s: State): State {
   // Người kế đủ điểm sẵn thì thắng ngay đầu lượt.
   return settle({ ...s, players, turn: (s.turn + 1) % s.players.length, phase: 'roll', played: false, freeRoads: 0, offer: null });
 }
+
+/** Người khác chỉ thấy số thẻ, không thấy loại gì; chồng thẻ phát triển bị che. */
+export function view(s: State, seat: number | null): State {
+  if (s.over) return s;
+  const blank = (list: Dev[]) => list.map(() => 'an' as Dev);
+  return {
+    ...s, devs: blank(s.devs),
+    players: s.players.map((pl, p) => (p === seat ? pl : {
+      ...pl, res: [sum(pl.res), 0, 0, 0, 0], devs: blank(pl.devs), fresh: blank(pl.fresh),
+    })),
+  };
+}

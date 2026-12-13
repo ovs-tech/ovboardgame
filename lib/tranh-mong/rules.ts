@@ -1,4 +1,5 @@
 // Tranh mộng: người kể ra một câu cho lá tranh của mình, người khác chọn tranh đánh lạc hướng rồi cả bàn đoán.
+import { hide } from '../cards.ts';
 export const CARD_COUNT = 90;
 export const HAND = 6;
 export const GOAL = 30;
@@ -101,4 +102,15 @@ export function proceed(s: State, shuffle: Shuffle): State {
   });
   const teller = next(s, s.teller);
   return { ...s, hands, deck, discard, teller, turn: teller, clue: '', phase: 'ke', table: [], votes: s.votes.map(() => null), gained: s.gained.map(() => 0) };
+}
+
+/** Trước khi lật: chỉ biết lá mình góp và phiếu của mình; đang góp thì chưa thấy tranh của người khác. */
+export function view(s: State, seat: number | null): State {
+  const shared = { ...s, deck: hide(s.deck), discard: hide(s.discard), hands: s.hands.map((h, p) => (p === seat ? h : hide(h))) };
+  if (s.phase === 'mo') return shared;
+  return {
+    ...shared,
+    table: s.table.map((t, i) => (t.by === seat ? t : { by: -1, card: s.phase === 'gop' ? -1 - i : t.card })),
+    votes: s.votes.map((v, p) => (p === seat || v === null ? v : -1)),
+  };
 }

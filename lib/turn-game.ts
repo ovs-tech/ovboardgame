@@ -32,6 +32,9 @@ export interface Seats<S> {
   view?: (state: S, seat: number | null) => S;
 }
 
+/** `view` cho game bàn mở: ai cũng thấy hết. */
+export const openView = <S>(state: S) => state;
+
 export type TurnGame<S extends Record<string, unknown>> = Game<S> & { seats?: Seats<S> };
 
 export function turnGame<S extends Base & Record<string, unknown>>(

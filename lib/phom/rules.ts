@@ -1,4 +1,5 @@
 // Luật phỏm (tá lả): hàm thuần. A nhỏ nhất, K lớn nhất.
+import { hide } from '../cards.ts';
 import { DECK, rankOf } from '../cards.ts';
 import { subsets } from '../poker.ts';
 
@@ -136,3 +137,10 @@ export function discard(s: State, card: number): State {
   const next: State = { ...s, hands, discards, played, last: seat, turn: (seat + 1) % hands.length, phase: 'take' };
   return played.every((n) => n >= 4) ? showdown(next) : next;
 }
+
+/** Bài rác và cây đã ăn lộ cho cả bàn; bài trên tay và nọc thì không. */
+export const view = (s: State, seat: number | null): State => ({
+  ...s,
+  deck: hide(s.deck),
+  hands: s.over ? s.hands : s.hands.map((h, p) => (p === seat ? h : hide(h))),
+});

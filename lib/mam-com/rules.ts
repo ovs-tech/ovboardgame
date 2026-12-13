@@ -1,4 +1,5 @@
 // Mâm cơm nhà: chọn một món, chuyền phần còn lại. Ba bữa, mâm đủ món mới ngon.
+import { hide } from '../cards.ts';
 export const DISHES = [
   { name: 'Cơm', icon: '🍚', color: '#fff', n: 22 },
   { name: 'Canh', icon: '🍲', color: '#bfe6c6', n: 18 },
@@ -83,3 +84,11 @@ export function pick(s: State, dish: number): State {
   const best = Math.max(...final);
   return { ...next, hands: rest, scores: final, sweets, log, over: true, winners: final.flatMap((v, p) => (v === best ? [p] : [])) };
 }
+
+/** Bài trên tay, túi và món đang chọn của người khác bị che. */
+export const view = (s: State, seat: number | null): State =>
+  s.over ? s : {
+    ...s, bag: hide(s.bag),
+    hands: s.hands.map((h, p) => (p === seat ? h : hide(h))),
+    picks: s.picks.map((d, p) => (p === seat || d === null ? d : -1)),
+  };

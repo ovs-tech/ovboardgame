@@ -19,7 +19,9 @@ const RULES = [
 ];
 const card = (c: number, onClick?: () => void) => <Face key={c} icon={rankOf(c)} title="🏮" color={SUITS[suitOf(c)]!.color} onClick={onClick} />;
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
+  /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
+  const own = (p: number) => (seatHere === null ? !isBot(p) : p === seatHere);
   const { hands, turn, trick, last, trump, bids, won, night, scores, over, winners } = state;
   const places = spots(scores.length);
   useEffect(() => { feedback(over ? 'win' : 'step'); }, [trick.length, night, over]);
@@ -36,7 +38,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   const old = laid.filter((x) => !shown.some((t) => `${t.card}` === x.key));
 
   return (
-    <Table
+    <Table me={seatHere}
       seats={scores.map((score, p) => ({
         at: places[p]!,
         active: !over && p === turn,
@@ -44,12 +46,12 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
           <>
             <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {score} điểm{winners.includes(p) && ' · Thắng!'}</p>
             <p className="hint">Đoán {bids[p] ?? '?'} · đã ăn {won[p]}{bids[p] !== null && won[p] === bids[p] && ' 🏮'}</p>
-            {!over && !isBot(p) && p === turn && (
+            {!over && own(p) && (seatHere !== null || p === turn) && (
               <Peek turnKey={`${turn}-${night}`}>
                 <div className="face-row">
-                  {hands[p]!.map((c) => card(c, canPlay(state, c) ? () => moves.play!(c) : undefined))}
+                  {hands[p]!.map((c) => card(c, p === turn && canPlay(state, c) ? () => moves.play!(c) : undefined))}
                 </div>
-                {bidding(state) && (
+                {p === turn && bidding(state) && (
                   <div className="face-row">
                     {Array.from({ length: night + 1 }, (_, n) => (
                       <button key={n} className="chip-btn" disabled={!canBid(state, n)} onClick={() => moves.bid!(n)}>Ăn {n}</button>
@@ -58,7 +60,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
                 )}
               </Peek>
             )}
-            {over && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Ván mới</button>}
           </>
         ),
       }))}>
@@ -72,8 +74,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={ThapDen} players={[2, 3, 4, 5, 6]} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={ThapDen} players={[2, 3, 4, 5, 6]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }

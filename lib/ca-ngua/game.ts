@@ -1,6 +1,7 @@
 // Định nghĩa cờ cá ngựa cho boardgame.io. Luật đi quân nằm ở rules.ts.
 import type { Ctx, Game } from 'boardgame.io';
 import { INVALID_MOVE } from 'boardgame.io/core';
+import { openView, type TurnGame } from '../turn-game.ts';
 import { legalMoves, newGame, pass, play, roll, type Options, type State, type Stats } from './rules.ts';
 
 export type G = {
@@ -12,6 +13,7 @@ export type G = {
   winner: State['winner'];
   stats?: Stats;
   solo?: boolean; // một người chơi với máy thì được đi lại
+  over?: boolean; // chỉ bản nhiều máy dùng, để biết được chơi ván mới
   undo?: { horses: number[][]; dice: number[]; turn: number; stats?: Stats } | null;
 };
 
@@ -64,4 +66,22 @@ export const CaNgua: Game<G> = {
     },
   },
   endIf: ({ G }) => (G.winner === null ? undefined : { winner: G.winner }),
+};
+
+/**
+ * Bản chơi nhiều máy. Phòng cho mọi ghế gửi nước nên mỗi nước tự kiểm đúng người tới lượt;
+ * không dùng endIf vì ván đã kết thúc thì boardgame.io không nhận nước chơi ván mới.
+ */
+export const CaNguaRoom: TurnGame<G> = {
+  ...CaNgua,
+  endIf: undefined,
+  seats: { view: openView },
+  moves: Object.fromEntries(Object.entries(CaNgua.moves!).map(([name, run]: [string, any]) => [name, {
+    client: false,
+    move: (context: any, ...args: unknown[]) => {
+      if (context.G.winner !== null || context.playerID !== context.ctx.currentPlayer) return INVALID_MOVE;
+      const next = run(context, ...args);
+      return next === INVALID_MOVE ? next : { ...next, over: next.winner !== null };
+    },
+  }])),
 };

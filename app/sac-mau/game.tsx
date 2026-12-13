@@ -24,7 +24,9 @@ const label = (c: number) => {
 };
 const paint = (c: number) => COLORS[colorOf(c) ?? -1] ?? '#d9d2e9';
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
+  /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
+  const own = (p: number) => (seatHere === null ? !isBot(p) : p === seatHere);
   const { hands, pile, turn, over, winner, color, drawn, called, exposed } = state;
   const [wild, setWild] = useState<number | null>(null);
   const places = spots(hands.length);
@@ -39,20 +41,20 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   }, state);
 
   return (
-    <Table
+    <Table me={seatHere}
       seats={hands.map((hand, p) => ({
         at: places[p]!,
         active: !over && p === turn,
         content: (
           <>
             <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {hand.length} lá{called[p] && ' · đã hô'}{winner === p && ' · Thắng!'}</p>
-            {!over && !isBot(p) && p === turn && (
+            {!over && own(p) && (seatHere !== null || p === turn) && (
               <Peek turnKey={turn}>
                 {wild === null ? (
                   <div className="face-row">
                     {[...hand].sort((a, b) => a - b).map((c) => (
                       <Face key={c} icon={label(c)} color={paint(c)} picked={c === drawn}
-                        onClick={playable(state, c) ? () => (valueOf(c) >= WILD ? setWild(c) : moves.play!(c)) : undefined} />
+                        onClick={p === turn && playable(state, c) ? () => (valueOf(c) >= WILD ? setWild(c) : moves.play!(c)) : undefined} />
                     ))}
                   </div>
                 ) : (
@@ -60,20 +62,22 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
                     {COLORS.map((c, i) => <button key={c} className="big small" style={{ background: c }} onClick={() => moves.play!(wild, i)}>{COLOR_NAMES[i]}</button>)}
                   </div>
                 )}
-                <div className="row">
-                  {drawn === null
-                    ? <button className="big small" onClick={() => moves.draw!()}>Rút bài</button>
-                    : <button className="big small" onClick={() => moves.keep!()}>Giữ lại</button>}
-                </div>
+                {p === turn && (
+                  <div className="row">
+                    {drawn === null
+                      ? <button className="big small" onClick={() => moves.draw!()}>Rút bài</button>
+                      : <button className="big small" onClick={() => moves.keep!()}>Giữ lại</button>}
+                  </div>
+                )}
               </Peek>
             )}
-            {!over && !isBot(p) && !called[p] && hand.length <= 2 && (
+            {!over && own(p) && !called[p] && hand.length <= 2 && (
               <button className="big small primary" onClick={() => moves.shout!(p)}>Còn một lá!</button>
             )}
-            {!over && exposed !== null && exposed !== p && !isBot(p) && (
+            {!over && exposed !== null && exposed !== p && own(p) && (
               <button className="link" onClick={() => moves.catchOut!()}>Bắt lỗi Người {exposed + 1}</button>
             )}
-            {over && p === 0 && <button className="big small" onClick={rematch}>Chia bài</button>}
+            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Chia bài</button>}
           </>
         ),
       }))}>
@@ -85,8 +89,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 
 export function Game() {
   return (
-    <Shell game={SacMau} players={[2, 3, 4, 5, 6]} rules={RULES}>
-      {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
+    <Shell game={SacMau} players={[2, 3, 4, 5, 6]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
     </Shell>
   );
 }
