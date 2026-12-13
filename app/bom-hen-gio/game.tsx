@@ -6,6 +6,7 @@ import { BomHenGio } from '../../lib/bom-hen-gio/game';
 import { CARDS, type Kind, type State } from '../../lib/bom-hen-gio/rules';
 import { feedback } from '../../lib/feedback';
 import { useBot } from '../bot';
+import { GameLog } from '../log';
 import { Face, Peek } from '../peek';
 import { Heap, useLaid } from '../pile';
 import { Shell, type Moves } from '../shell';
@@ -117,7 +118,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
       }))}>
       <Face icon="🂠" title={`Nọc ${deck.length}`} />
       {laid.length > 0 && <Heap items={laid} />}
-      <p className="hint" aria-live="polite">{log}</p>
+      <GameLog lines={[log]} />
       <p className="hint">{over ? 'Hết ván' : `Người ${turn + 1}${owed > 1 ? ` còn ${owed} lượt` : ''}`}</p>
       {pending && <button className="big small primary" onClick={() => moves.resolve!()}>{pending.nopes % 2 ? 'Đành chịu' : 'Cho qua'}</button>}
     </Table>

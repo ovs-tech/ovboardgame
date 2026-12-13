@@ -7,6 +7,7 @@ import { DauSung } from '../../lib/dau-sung/game';
 import { actor, answers, canPlay, distance, reach, ROLE_NAMES, type State } from '../../lib/dau-sung/rules';
 import { feedback } from '../../lib/feedback';
 import { useBot } from '../bot';
+import { GameLog } from '../log';
 import { Face, Peek } from '../peek';
 import { Heap } from '../pile';
 import { Shell, type Moves } from '../shell';
@@ -111,7 +112,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
         <Heap items={state.discard.map((k, i) => ({ key: `${i}-${k}`, from: places[mover.current], node: face(k, i) }))} />
       )}
       {shop.length > 0 && <div className="face-row">{shop.map((k, i) => face(k, i))}</div>}
-      {log.map((line, i) => <p key={i} className="hint">{line}</p>)}
+      <GameLog lines={log} />
     </Table>
   );
 }
