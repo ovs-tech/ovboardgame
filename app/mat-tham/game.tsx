@@ -6,6 +6,7 @@ import { bot } from '../../lib/mat-tham/bot';
 import { MatTham } from '../../lib/mat-tham/game';
 import { isWhite, numberOf, type State } from '../../lib/mat-tham/rules';
 import { useBot } from '../bot';
+import { GameLog } from '../log';
 import { Peek } from '../peek';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
@@ -54,7 +55,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
           </>
         ),
       }))}>
-      <p className="hint">{log || 'Chạm một thẻ kín của người khác để đoán'} · nọc {deck.length}</p>
+      <GameLog lines={[log]} />
+      <p className="hint">Chạm một thẻ kín của người khác để đoán · nọc {deck.length}</p>
       {human && aim && (
         <div className="face-row">
           {Array.from({ length: 12 }, (_, n) => (

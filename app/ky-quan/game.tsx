@@ -7,6 +7,7 @@ import { CARDS, RES, TYPES, WONDERS, type Card, type Gain } from '../../lib/ky-q
 import { KyQuan } from '../../lib/ky-quan/game';
 import { quote, score, type Action, type State } from '../../lib/ky-quan/rules';
 import { useBot } from '../bot';
+import { GameLog } from '../log';
 import { Face, Peek } from '../peek';
 import { Heap } from '../pile';
 import { Shell, type Moves } from '../shell';
@@ -108,7 +109,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
           node: a.type === 'build' ? <Face color={TYPES[CARDS[a.card]!.type].color} title={CARDS[a.card]!.name} /> : <Face icon="🂠" />,
         }))} />
       )}
-      {log.map((line, i) => <p key={i} className="hint">{line}</p>)}
+      <GameLog lines={log} />
     </Table>
   );
 }

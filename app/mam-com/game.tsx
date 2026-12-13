@@ -6,6 +6,7 @@ import { bot } from '../../lib/mam-com/bot';
 import { MamCom } from '../../lib/mam-com/game';
 import { DISHES, ROUNDS, trayScore, type State } from '../../lib/mam-com/rules';
 import { useBot } from '../bot';
+import { GameLog } from '../log';
 import { Face, Peek } from '../peek';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
@@ -47,7 +48,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
         ),
       }))}>
       <p className="status">Bữa {round}/{ROUNDS}</p>
-      <p className="hint">{log}</p>
+      <GameLog lines={[log]} />
     </Table>
   );
 }
