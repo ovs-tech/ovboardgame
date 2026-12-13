@@ -8,8 +8,9 @@ import { feedback } from '../../lib/feedback';
 import { useBot } from '../bot';
 import { Card } from '../cards';
 import { Hand, widen } from '../hand';
+import { Heap, useLaid } from '../pile';
 import { Shell, type Moves } from '../shell';
-import { spots, Table, type Spot } from '../table';
+import { spots, Table } from '../table';
 
 const RULES = [
   'Tiến lên miền Nam, mỗi người 13 lá. Người giữ lá nhỏ nhất đi trước và phải đánh kèm lá đó.',
@@ -20,11 +21,6 @@ const RULES = [
   'Bỏ lượt thì nghỉ tới hết vòng. Chưa tính tới trắng và thối heo.',
 ];
 const name = (seat: number) => `Người ${seat + 1}`;
-// Bài bay vào giữa bàn từ phía người đánh.
-const FROM: Partial<Record<Spot, [string, string]>> = {
-  b: ['0', '180px'], t: ['0', '-180px'], bl: ['-120px', '180px'], br: ['120px', '180px'], tl: ['-120px', '-180px'], tr: ['120px', '-180px'],
-};
-
 function Round({ state, moves, rematch, isBot }: {
   state: State;
   moves: Moves;
@@ -50,6 +46,15 @@ function Round({ state, moves, rematch, isBot }: {
   }, state);
   // Nút chia bài nằm trước người thắng, máy thắng thì đưa cho Người 1.
   const dealAt = ranking[0] !== undefined && !isBot(ranking[0]) ? ranking[0] : 0;
+
+  const laid = useLaid(
+    table ? [{
+      key: table.cards.join(),
+      from: places[table.by],
+      node: <div className="fan tight">{table.cards.map((c) => <Card key={c} card={c} />)}</div>,
+    }] : [],
+    !table && hands.every((h) => h.length === 13),
+  );
 
   const ready = !over && play(state, picked) !== state;
   const throwPicked = () => { if (ready) moves.play!(picked); };
@@ -91,12 +96,7 @@ function Round({ state, moves, rematch, isBot }: {
           ),
         };
       })}>
-      {table && !over && (
-        <div className="fan tight pile" key={table.cards.join()}
-          style={{ '--dx': FROM[places[table.by]!]?.[0], '--dy': FROM[places[table.by]!]?.[1] } as React.CSSProperties}>
-          {table.cards.map((c) => <Card key={c} card={c} />)}
-        </div>
-      )}
+      <Heap items={laid} />
       <p className="hint">{over ? 'Hết ván' : table ? `${name(table.by)} vừa đánh` : `${name(turn)} mở vòng`}</p>
     </Table>
   );

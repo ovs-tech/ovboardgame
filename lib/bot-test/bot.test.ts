@@ -4,6 +4,10 @@ import { botSeat } from '../bot.ts';
 import { DECK } from '../cards.ts';
 import { bot as chess } from '../co-vua/bot.ts';
 import * as vua from '../co-vua/rules.ts';
+import { bot as caNgua } from '../ca-ngua/bot.ts';
+import * as cn from '../ca-ngua/rules.ts';
+import { bot as oAnQuan } from '../o-an-quan/bot.ts';
+import * as oaq from '../o-an-quan/rules.ts';
 import { bot as xiangqi } from '../co-tuong/bot.ts';
 import * as tuong from '../co-tuong/rules.ts';
 import { bot as tienLen } from '../tien-len/bot.ts';
@@ -50,4 +54,21 @@ test('máy xì lát chơi tới khi tính điểm', () => {
     assert.notEqual(next, s);
     s = next;
   }
+});
+test('máy ô ăn quan chơi hết ván', () => {
+  let s = oaq.newGame();
+  for (let i = 0; !s.over && i < 12; i++) {
+    const [, from, dir] = oAnQuan(s);
+    const next = oaq.sow(s, from as number, dir as number);
+    assert.notEqual(next, s);
+    s = next;
+  }
+});
+test('máy cá ngựa đi con ít bị đá hơn', () => {
+  // Hai con như nhau, con 0 đi xong sẽ đứng ngay trước mặt ngựa đối phương.
+  const s = cn.newGame(2);
+  s.horses[0] = [27, 40, cn.YARD, cn.YARD];
+  s.horses[2] = [0, cn.YARD, cn.YARD, cn.YARD]; // ô chung 28
+  s.dice = [3];
+  assert.equal(caNgua(s), 1);
 });

@@ -3,6 +3,10 @@
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { isMuted, setMuted, unlockAudio } from '../lib/feedback';
+import { Thinking } from './bot';
+import { Fit } from './fit';
+import { LogSlot } from './log';
+import { PauseMenu, setPaused } from './pause';
 import { SEATS_KEY, type GameInfo } from './games';
 
 export function Chips<T extends string | number | boolean>({ label, value, options, onChange }: {
@@ -119,7 +123,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
   );
 }
 
-/** Khung lúc đang chơi: cất hộp, ván mới, tắt tiếng, tờ hướng dẫn. */
+/** Khung lúc đang chơi: một thanh mỏng với nút menu và dòng nhật ký, còn lại dành cho bàn. */
 export function Frame({ title, how, over, onNew, children }: {
   title: string;
   how: string[];
@@ -130,18 +134,31 @@ export function Frame({ title, how, over, onNew, children }: {
   const [muted, setMutedState] = useState(false);
   useEffect(() => setMutedState(isMuted()), []);
   const [guide, setGuide] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+  useEffect(() => {
+    setPaused(menu || guide);
+    return () => setPaused(false);
+  }, [menu, guide]);
   return (
     <main className="screen game" onPointerDown={unlockAudio}>
-      <header>
-        <button className="link" onClick={() => { if (over || confirm('Bỏ ván đang chơi?')) onNew(); }}>Ván mới</button>
-        <Link href="/" className="back">Cất hộp</Link>
-        <button className="link" aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-          onClick={() => { setMuted(!muted); setMutedState(!muted); }}>
-          {muted ? '🔇' : '🔊'}
-        </button>
-      </header>
-      {children}
-      <button className="guide-tab" onClick={() => setGuide(true)}>Tờ hướng dẫn</button>
+      <div className="topbar">
+        <button className="menu-btn" aria-label="Menu" aria-haspopup="dialog" onClick={() => setMenu(true)}>☰</button>
+        <div className="log-slot" ref={setSlot} />
+        {/* Game không có nhật ký thì chỗ giữa ghi tên game. */}
+        <span className="topbar-title">{title}</span>
+      </div>
+      <LogSlot.Provider value={slot}>
+        <Fit>{children}</Fit>
+      </LogSlot.Provider>
+      <Thinking />
+      {menu && !guide && (
+        <PauseMenu title={title} over={over} muted={muted}
+          onMute={() => { setMuted(!muted); setMutedState(!muted); }}
+          onGuide={() => setGuide(true)}
+          onNew={() => { setMenu(false); onNew(); }}
+          onClose={() => setMenu(false)} />
+      )}
       {guide && <Guide title={title} how={how} onClose={() => setGuide(false)} />}
     </main>
   );

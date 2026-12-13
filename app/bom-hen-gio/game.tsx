@@ -6,7 +6,9 @@ import { BomHenGio } from '../../lib/bom-hen-gio/game';
 import { CARDS, type Kind, type State } from '../../lib/bom-hen-gio/rules';
 import { feedback } from '../../lib/feedback';
 import { useBot } from '../bot';
+import { GameLog } from '../log';
 import { Face, Peek } from '../peek';
+import { Heap, useLaid } from '../pile';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
@@ -36,6 +38,20 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
     const [move, ...args] = bot(state);
     moves[move]!(...args);
   }, state);
+
+  // Số lá còn trên tay và trong nọc chỉ giảm dần, dùng làm khoá cho từng lần đánh.
+  const left = hands.reduce((n, h) => n + h.length, 0) + deck.length;
+  const laid = useLaid(
+    !pending ? [] : [
+      {
+        key: `${left + pending.nopes}`,
+        from: places[turn],
+        node: <div className="heap-row">{Array.from({ length: pending.count }, (_, i) => card(pending.kind, i))}</div>,
+      },
+      ...(pending.nopes ? [{ key: `chan-${left}`, node: card('chan', 0) }] : []),
+    ],
+    !pending && !log && hands.every((h) => h.length === 8),
+  );
 
   const hand = hands[turn]!;
   const kinds = picked.map((i) => hand[i]!);
@@ -101,7 +117,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
         ),
       }))}>
       <Face icon="🂠" title={`Nọc ${deck.length}`} />
-      <p className="hint" aria-live="polite">{log}</p>
+      {laid.length > 0 && <Heap items={laid} />}
+      <GameLog lines={[log]} />
       <p className="hint">{over ? 'Hết ván' : `Người ${turn + 1}${owed > 1 ? ` còn ${owed} lượt` : ''}`}</p>
       {pending && <button className="big small primary" onClick={() => moves.resolve!()}>{pending.nopes % 2 ? 'Đành chịu' : 'Cho qua'}</button>}
     </Table>

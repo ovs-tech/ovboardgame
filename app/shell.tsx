@@ -4,9 +4,11 @@ import { useMemo, type ReactNode } from 'react';
 import { botSeat } from '../lib/bot';
 import type { Base, TurnGame } from '../lib/turn-game';
 import { seatMoves, useLocalMatch } from '../lib/use-local-match';
-import { botsOf } from './bot';
+import { botsOf, TurnBanner } from './bot';
 import { BoxBack, Frame } from './box';
 import { gameInfo } from './games';
+import { addPlay, saveRecords } from '../lib/share/records';
+import { useFinish } from './report';
 
 export type Moves = Record<string, (...args: unknown[]) => void>;
 
@@ -20,6 +22,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   // Giữ nguyên đối tượng giữa các lần vẽ: có game đặt hẹn giờ theo `moves`.
   const moves = useMemo(() => client && seatMoves(client, game.seats), [client, game]);
   const info = gameInfo(game.name!);
+  useFinish(bgio ? !!bgio.G.over : undefined, () => saveRecords((r) => addPlay(r, game.name!)));
 
   if (match === undefined || (match && !bgio)) return null;
 
@@ -35,6 +38,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   const isBot = (seat: number) => botSeat(seat, match.numPlayers, botsOf(match));
   return (
     <Frame title={info.name} how={rules} over={!!state.over} onNew={() => start(null)}>
+      {botsOf(match) > 0 && !state.over && <TurnBanner text={`Lượt Người ${state.turn + 1}${isBot(state.turn) ? ' (máy)' : ''}`} />}
       {children(state, moves, () => start(match.numPlayers, match.setupData), isBot)}
     </Frame>
   );

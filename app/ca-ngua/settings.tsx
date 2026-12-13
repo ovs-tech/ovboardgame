@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { DEFAULTS, type Options } from '../../lib/ca-ngua/rules';
 import { Chips } from '../box';
+import { ShareRules } from './invite';
 
 const KEY = 'ovbg.ca-ngua.settings';
 
@@ -43,6 +44,7 @@ export function HouseRules({ settings, onChange }: { settings: Settings; onChang
           onChange={(v) => onChange({ ...settings, [key]: v })} />
       ))}
       <p className="mode">Luật được khoá khi ván bắt đầu.</p>
+      <ShareRules options={settings} />
     </div>
   );
 }

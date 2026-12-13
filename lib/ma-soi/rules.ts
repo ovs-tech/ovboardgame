@@ -7,7 +7,13 @@ export type Step =
   | 'thief' | 'cupid' | 'lovers' | 'wildchild' | 'halfwolf' | 'sisters' | 'brothers'
   | 'seer' | 'fox' | 'guard' | 'wolves' | 'alpha' | 'infected' | 'bigbad' | 'whitewolf' | 'witch' | 'raven'
   | 'piper' | 'charmed';
-type Cause = 'wolf' | 'white' | 'poison' | 'rust' | 'love' | 'vote' | 'shot';
+export type Cause = 'wolf' | 'white' | 'poison' | 'rust' | 'love' | 'vote' | 'shot';
+export interface Death {
+  night: number; // chết ở đêm thứ mấy, hoặc ở ngày liền sau đêm đó
+  seat: number;
+  cause: Cause;
+  wolf: boolean;
+}
 
 export interface Config {
   cards: Role[]; // có ăn trộm thì nhiều hơn số người 2 lá
@@ -56,6 +62,7 @@ export type State = {
   needSuccessor: boolean;
   next: 'day' | 'dusk'; // đi đâu sau khi xử lý xong người chết
   winner: Winner | null;
+  log?: Death[]; // cho biên bản; ván lưu từ bản cũ chưa có
   turn: number; // luôn 0: cả làng dùng chung một máy
   over: boolean;
 };
@@ -101,7 +108,7 @@ export function create(players: number): State {
     lastGuard: null, lovers: null, charmed: [], model: null, potions: { heal: true, poison: true },
     infectUsed: false, elderHit: false, powerless: false, foxLost: false, wolfDied: false, idiotShown: false,
     captain: null, rusty: null, marked: null, deaths: [], notes: [], shooters: [], needSuccessor: false,
-    next: 'day', winner: null, turn: 0, over: false,
+    next: 'day', winner: null, log: [], turn: 0, over: false,
   };
 }
 
@@ -290,6 +297,7 @@ function die(s: State, seat: number, cause: Cause) {
   if (!s.alive[seat]) return;
   s.alive[seat] = false;
   s.deaths.push(seat);
+  (s.log ??= []).push({ night: s.night, seat, cause, wolf: s.wolf[seat]! });
   const role = s.roles[seat];
   if (s.wolf[seat]) s.wolfDied = true;
   if (role === 'elder' && (cause === 'vote' || cause === 'poison' || cause === 'shot') && !s.powerless) {

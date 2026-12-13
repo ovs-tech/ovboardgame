@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/sac-mau/bot';
 import { SacMau } from '../../lib/sac-mau/game';
 import { COLOR_NAMES, COLORS, colorOf, DRAW2, playable, REVERSE, SKIP, valueOf, WILD, WILD4, type State } from '../../lib/sac-mau/rules';
 import { useBot } from '../bot';
 import { Face, Peek } from '../peek';
+import { Heap } from '../pile';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
@@ -28,6 +29,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   const [wild, setWild] = useState<number | null>(null);
   const places = spots(hands.length);
   const top = pile[pile.length - 1]!;
+  const mover = useRef(turn); // người đi trước đó: lá mới bay ra từ chỗ họ
+  useEffect(() => { mover.current = turn; }, [turn]);
   useEffect(() => setWild(null), [turn]);
   useEffect(() => { if (pile.length > 1) feedback(over ? 'win' : 'step'); }, [pile.length, over]);
   useBot(!over && isBot(turn), () => {
@@ -74,7 +77,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
           </>
         ),
       }))}>
-      <Face icon={label(top)} color={paint(top)} />
+      <Heap items={pile.map((c) => ({ key: `${c}`, from: pile.length > 1 ? places[mover.current] : undefined, node: <Face icon={label(c)} color={paint(c)} /> }))} />
       <p className="hint" style={{ color: COLORS[color] }}>Màu đang đi: {COLOR_NAMES[color]} {state.dir > 0 ? '↻' : '↺'}</p>
     </Table>
   );

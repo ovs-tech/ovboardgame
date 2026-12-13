@@ -6,6 +6,7 @@ import { bot } from '../../lib/ghep-dat/bot';
 import { GhepDat } from '../../lib/ghep-dat/game';
 import { claims, spots, type Kind, type State } from '../../lib/ghep-dat/rules';
 import { useBot } from '../bot';
+import { GameLog } from '../log';
 import { Shell, type Moves } from '../shell';
 import { spots as seatSpots, Table } from '../table';
 import { anchor, TileArt } from './tile';
@@ -100,7 +101,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
           </>
         ),
       }))}>
-      <p className="hint">Còn {bag.length + (tile === null ? 0 : 1)} mảnh{log && ` · ${log}`}
+      <GameLog lines={[log]} />
+      <p className="hint">Còn {bag.length + (tile === null ? 0 : 1)} mảnh
         <button className="link" onClick={() => setZoom(zoom === 1 ? 1.8 : 1)}> {zoom === 1 ? '🔍+' : '🔍−'}</button></p>
       <div className="map">
         <svg viewBox={`${minX * 100} ${minY * 100} ${(maxX - minX + 1) * 100} ${(maxY - minY + 1) * 100}`} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} role="img" aria-label="Bản đồ">

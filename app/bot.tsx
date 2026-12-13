@@ -1,19 +1,62 @@
 'use client';
 // Cho máy đi. Dùng cho mọi game.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { usePaused } from './pause';
 
 export const botsOf = (match: { setupData?: unknown }) => (match.setupData as { bots?: number } | undefined)?.bots ?? 0;
 
-/** `active`: đang tới lúc máy đi. Máy chờ một nhịp sau mỗi thay đổi của `state` cho người xem kịp. */
+// Máy đang nghĩ bao lâu (ms), 0 là không. Để khung bàn chơi hiện cho người xem, game không phải truyền gì.
+let thinking = { ms: 0, id: 0 };
+const watchers = new Set<() => void>();
+const think = (ms: number) => {
+  thinking = { ms, id: thinking.id + 1 };
+  watchers.forEach((w) => w());
+};
+const subscribe = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
+const IDLE = { ms: 0, id: 0 };
+
+/** `active`: đang tới lúc máy đi. Máy "nghĩ" một lúc sau mỗi thay đổi của `state` cho người xem kịp. */
 export function useBot(active: boolean, act: () => void, state: unknown) {
-  const key = active ? JSON.stringify(state) : '';
+  const paused = usePaused();
+  const key = active && !paused ? JSON.stringify(state) : '';
   // Gọi bản act của lần render mới nhất: client.moves đổi sau khi máy chuyển sang người đang có lượt,
   // bản cũ sẽ đi nhân danh người trước và bị từ chối.
   const latest = useRef(act);
   useEffect(() => { latest.current = act; });
   useEffect(() => {
     if (!key) return;
-    const timer = setTimeout(() => latest.current(), 900);
-    return () => clearTimeout(timer);
+    // Không đều nhau thì đỡ giống máy.
+    const ms = 1500 + Math.round(Math.random() * 900);
+    think(ms);
+    const timer = setTimeout(() => {
+      think(0);
+      latest.current();
+    }, ms);
+    return () => {
+      clearTimeout(timer);
+      think(0);
+    };
   }, [key]);
+}
+
+export function Thinking() {
+  const { ms, id } = useSyncExternalStore(subscribe, () => thinking, () => IDLE);
+  if (!ms) return null;
+  return (
+    <div className="thinking" key={id} role="status" style={{ '--ms': `${ms}ms` } as CSSProperties}>
+      Máy đang tính<span className="dots" aria-hidden><i>.</i><i>.</i><i>.</i></span>
+      <span className="thinking-bar" />
+    </div>
+  );
+}
+
+/** Băng chuyển lượt: lướt qua giữa màn hình mỗi khi `text` đổi. */
+export function TurnBanner({ text }: { text: string }) {
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => {
+    setShown(text);
+    const timer = setTimeout(() => setShown(null), 1300);
+    return () => clearTimeout(timer);
+  }, [text]);
+  return shown ? <div className="turn-banner" key={shown} aria-hidden>{shown}</div> : null;
 }

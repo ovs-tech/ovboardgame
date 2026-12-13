@@ -7,6 +7,7 @@ import { DaoHoang } from '../../lib/dao-hoang/game';
 import { afford, canRoad, canVillage, COST, DESERT, DEVS, points, rate, RES, victims, type Dev, type State } from '../../lib/dao-hoang/rules';
 import { feedback } from '../../lib/feedback';
 import { useBot } from '../bot';
+import { GameLog } from '../log';
 import { Peek } from '../peek';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
@@ -158,7 +159,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
           </>
         ),
       }))}>
-      <p className="hint">{dice.length > 0 && `🎲 ${dice.join(' + ')} · `}{log}{offer && ` · rao: ${show(offer.give)} lấy ${show(offer.want)}`}</p>
+      <GameLog lines={[log]} />
+      <p className="hint">{dice.length > 0 && `🎲 ${dice.join(' + ')}`}{offer && ` · rao: ${show(offer.give)} lấy ${show(offer.want)}`}</p>
       <svg viewBox="-4.8 -4.4 9.6 8.8" className="island" role="img" aria-label="Đảo">
         {HEXES.map((h, i) => (
           <g key={i} onClick={human && phase === 'robber' && i !== robber ? () => pickHex(i) : undefined}>

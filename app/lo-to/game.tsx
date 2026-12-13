@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { LoTo } from '../../lib/lo-to/game';
 import { hasKinh, type State } from '../../lib/lo-to/rules';
+import { usePaused } from '../pause';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
@@ -17,15 +18,16 @@ const RULES = [
 function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
   const { tickets, marks, called, over, winner, fouls } = state;
   const [auto, setAuto] = useState(false);
+  const paused = usePaused();
   const last = called[called.length - 1];
   const places = spots(tickets.length);
 
   useEffect(() => { if (last) feedback(over ? 'win' : 'step'); }, [last, over]);
   useEffect(() => {
-    if (!auto || over) return;
+    if (!auto || over || paused) return;
     const t = setTimeout(() => moves.call!(), 3500);
     return () => clearTimeout(t);
-  }, [auto, over, last, moves]);
+  }, [auto, over, paused, last, moves]);
   // Máy chơi thay: đủ hàng thì đánh dấu và hô sau một nhịp.
   useEffect(() => {
     const p = tickets.findIndex((_, i) => isBot(i) && hasKinh(state, i));
