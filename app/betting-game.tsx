@@ -78,7 +78,7 @@ function Round({ state, moves, isBot, bot, faceUp, label }: Props & {
 
 export function BettingGame({ game, title, rules, ...props }: Props & { game: Game<State>; title: string; rules: string[] }) {
   return (
-    <Shell game={game} title={title} players={[2, 3, 4, 5, 6]} rules={rules}>
+    <Shell game={game} players={[2, 3, 4, 5, 6]} rules={rules}>
       {/* key theo lá đầu: chia ván mới thì dựng lại lớp lưng bài. */}
       {(state, moves, _, isBot) => (
         <Round key={state.hands.map((h) => h[0]).join()} state={state} moves={moves} isBot={isBot} {...props} />

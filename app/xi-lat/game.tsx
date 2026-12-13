@@ -71,7 +71,7 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
 
 export function Game() {
   return (
-    <Shell game={XiLat} title="Xì lát" rules={RULES}>
+    <Shell game={XiLat} rules={RULES}>
       {(state, moves, _, isBot) => <Round key={`${state.dealer}-${state.scores.join()}`} state={state} moves={moves} isBot={isBot} />}
     </Shell>
   );

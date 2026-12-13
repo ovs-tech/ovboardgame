@@ -1,34 +1,93 @@
+'use client';
+// Kệ game: hỏi mấy người đang ngồi, hộp nào vừa thì nhô ra; ván còn dở nằm ở dưới.
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { NAMES } from './ca-ngua/board';
+import { GAMES, SEATS_KEY, type GameInfo } from './games';
 
-// Thêm game mới: tạo app/<slug>/page.tsx rồi khai báo ở đây.
-const GAMES = [
-  { slug: 'ca-ngua', name: 'Cờ cá ngựa', info: '2–4 người · một máy', icon: '🐴' },
-  { slug: 'ti-phu', name: 'Cờ tỉ phú', info: '2–4 người · địa danh Việt Nam', icon: '🏠' },
-  { slug: 'co-vua', name: 'Cờ vua', info: '2 người', icon: '♞' },
-  { slug: 'co-tuong', name: 'Cờ tướng', info: '2 người', icon: '🀄' },
-  { slug: 'tien-len', name: 'Tiến lên', info: '2–4 người', icon: '🃏' },
-  { slug: 'bai-cao', name: 'Bài cào', info: '2–6 người · 3 lá', icon: '🎴' },
-  { slug: 'xi-lat', name: 'Xì lát (xì dách)', info: '2–4 người · nặn bài', icon: '♠️' },
-  { slug: 'phom', name: 'Phỏm (tá lả)', info: '2–4 người · ghép bộ', icon: '♣️' },
-  { slug: 'mau-binh', name: 'Mậu binh', info: '2–4 người · xếp 3 chi', icon: '♦️' },
-  { slug: 'cat-te', name: 'Cát tê', info: '2–6 người · 6 lá', icon: '♥️' },
-  { slug: 'lieng', name: 'Liêng', info: '2–6 người · 3 lá, tố điểm', icon: '🎲' },
-  { slug: 'xi-to', name: 'Xì tố', info: '2–6 người · tố điểm', icon: '🂠' },
-];
+const read = (key: string) => {
+  try {
+    return JSON.parse(localStorage.getItem(key) ?? 'null');
+  } catch {
+    return null;
+  }
+};
+
+/** Ván dở mới nhất, kèm câu mô tả. */
+function openBox() {
+  let best: { game: GameInfo; id: number; text: string } | null = null;
+  for (const game of GAMES) {
+    const key = `ovbg.${game.slug}.${game.slug === 'ca-ngua' ? 'v3' : 'v1'}`;
+    const match = read(key);
+    if (!match || (best && Number(match.id) <= best.id)) continue;
+    // Local master lưu dạng danh sách [matchID, state].
+    const state = new Map<string, any>(read(`${key}_state`) ?? []).get(match.id);
+    if (state?.ctx?.gameover || state?.G?.over) continue;
+    const turn = game.slug === 'ca-ngua' && state
+      ? ` · đang tới lượt ${NAMES[state.G.players[Number(state.ctx.currentPlayer)]]}`
+      : '';
+    best = { game, id: Number(match.id), text: `${game.name} · ${match.numPlayers} người${turn}` };
+  }
+  return best;
+}
 
 export default function Home() {
+  const [seats, setSeats] = useState(0);
+  const [query, setQuery] = useState<string | null>(null);
+  const [open, setOpen] = useState<ReturnType<typeof openBox>>(null);
+
+  useEffect(() => {
+    setSeats(Number(read(SEATS_KEY)) || 0);
+    setOpen(openBox());
+  }, []);
+
+  const pick = (n: number) => {
+    const next = seats === n ? 0 : n;
+    setSeats(next);
+    localStorage.setItem(SEATS_KEY, JSON.stringify(next));
+  };
+  // Một người thì chơi với máy nên hộp nào cũng vừa.
+  const fits = (g: GameInfo) => seats < 2 || (seats >= g.min && seats <= g.max);
+  const shown = GAMES.filter((g) => !query || g.name.toLowerCase().includes(query.trim().toLowerCase()));
+
   return (
-    <main className="screen">
-      <h1>OV Board Game</h1>
-      {GAMES.map((g) => (
-        <Link key={g.slug} href={`/${g.slug}/`} className="card">
-          <span className="card-icon">{g.icon}</span>
+    <main className="screen shelf-screen">
+      <header className="shelf-head">
+        <h1>Tối nay chơi gì?</h1>
+        {query === null ? (
+          <button className="pull-tab" onClick={() => setQuery('')}>Tìm hộp…</button>
+        ) : (
+          <input className="pull-tab" type="search" aria-label="Tìm hộp" placeholder="Tên game" autoFocus value={query}
+            onChange={(e) => setQuery(e.target.value)} onBlur={() => { if (!query) setQuery(null); }} />
+        )}
+      </header>
+      <div className="seat-pick" role="group" aria-label="Mấy người đang ngồi đây?">
+        <span>Mấy người đang ngồi đây?</span>
+        {[1, 2, 3, 4, 5, 6].map((n) => (
+          <button key={n} aria-pressed={seats === n} onClick={() => pick(n)}>{n}</button>
+        ))}
+      </div>
+      <div className="shelf">
+        {shown.map((g) => (
+          <div key={g.slug} className={`slot${seats ? (fits(g) ? ' fit' : ' unfit') : ''}`}>
+            <Link href={`/${g.slug}/`} className="box" style={{ background: g.color }}>
+              <strong>{g.name}</strong>
+              <span className="box-art" aria-hidden>{g.icon}</span>
+              <small>{g.min === g.max ? g.min : `${g.min}–${g.max}`} người</small>
+            </Link>
+          </div>
+        ))}
+        {!shown.length && <p>Không có hộp nào tên vậy.</p>}
+      </div>
+      {open && (
+        <Link href={`/${open.game.slug}/`} className="open-box">
           <span>
-            <strong>{g.name}</strong>
-            <small>{g.info}</small>
+            <strong>Hộp còn mở trên bàn</strong>
+            <small>{open.text}</small>
           </span>
+          <b>Chơi tiếp</b>
         </Link>
-      ))}
+      )}
       <small className="version">Phiên bản {process.env.NEXT_PUBLIC_VERSION}</small>
     </main>
   );

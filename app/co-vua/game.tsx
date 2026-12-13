@@ -19,7 +19,7 @@ const background = Array.from({ length: 64 }, (_, i) => (
 
 export function Game() {
   return (
-    <Shell game={CoVua} title="Cờ vua" players={[2]} rules={RULES}>
+    <Shell game={CoVua} players={[2]} rules={RULES}>
       {(state, moves, rematch, isBot) => (
         <GridGame isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={['Trắng', 'Đen']}
           legal={legalMoves(state)} check={inCheck(state.board, state.turn)}
