@@ -6,6 +6,7 @@ import { ROLES } from '../../lib/ma-soi/roles';
 import { TIE, type State, type Winner } from '../../lib/ma-soi/rules';
 import type { Moves } from '../shell';
 import { Night } from './night';
+import { VillageReport } from './report';
 import { Ring } from './ring';
 import { useSay } from './say';
 
@@ -97,8 +98,29 @@ function Day({ state, moves }: { state: State; moves: Moves }) {
   );
 }
 
+/** Kết thúc: biên bản trước, gấp lại thì thấy vai cả làng. */
+function End({ state, moves }: { state: State; moves: Moves }) {
+  const { winner, config } = state;
+  const [report, setReport] = useState(true);
+  return (
+    <>
+      <Ring state={state}>
+        <h2 className={winner === 'village' ? 'ms-gold' : 'ms-red'}>{WINNERS[winner!]}</h2>
+        {state.notes.map((n) => <p key={n}>{n}</p>)}
+        <button className="ms-button gold" onClick={() => moves.deal!(config)}>Chơi lại</button>
+        <button className="ms-button" onClick={() => moves.reconfigure!()}>Đổi vai</button>
+        <button className="ms-button" onClick={() => setReport(true)}>Xem biên bản</button>
+      </Ring>
+      {report && (
+        <VillageReport state={state} title={WINNERS[winner!]} onClose={() => setReport(false)}
+          onAgain={() => moves.deal!(config)} onRoles={() => moves.reconfigure!()} />
+      )}
+    </>
+  );
+}
+
 export function Village({ state, moves }: { state: State; moves: Moves }) {
-  const { phase, captain, winner, config } = state;
+  const { phase, captain, config } = state;
   useEffect(() => { if (phase === 'end') feedback('win'); }, [phase]);
 
   if (phase === 'night') return <Nightfall key={state.night} state={state} moves={moves} />;
@@ -140,12 +162,5 @@ export function Village({ state, moves }: { state: State; moves: Moves }) {
       </Ring>
     );
   }
-  return (
-    <Ring state={state}>
-      <h2 className={winner === 'village' ? 'ms-gold' : 'ms-red'}>{WINNERS[winner!]}</h2>
-      {state.notes.map((n) => <p key={n}>{n}</p>)}
-      <button className="ms-button gold" onClick={() => moves.deal!(config)}>Chơi lại</button>
-      <button className="ms-button" onClick={() => moves.reconfigure!()}>Đổi vai</button>
-    </Ring>
-  );
+  return <End state={state} moves={moves} />;
 }

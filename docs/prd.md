@@ -59,6 +59,9 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 | F6 | Báo người thắng và cho chơi lại ngay | Đã có |
 | F8 | Máy chơi thay người thiếu | Đã có |
 | F9 | Hiện phiên bản, tự cập nhật khi có release | Đã có |
+| F10 | Biên bản cuối ván để gửi nhóm chat, mã QR rủ người mới (cá ngựa, ma sói) | Đã có |
+| F11 | Tem số ván và kỷ lục trên kệ, chỉ lưu trong máy | Đã có |
+| F12 | Gửi luật nhà cờ cá ngựa bằng link hoặc mã QR | Đã có |
 | F7 | Chơi được khi mất mạng sau lần tải đầu | Đã có, cần HTTPS |
 
 ### 5.2 Game

@@ -1,7 +1,7 @@
 // Định nghĩa cờ cá ngựa cho boardgame.io. Luật đi quân nằm ở rules.ts.
 import type { Ctx, Game } from 'boardgame.io';
 import { INVALID_MOVE } from 'boardgame.io/core';
-import { legalMoves, newGame, pass, play, roll, type Options, type State } from './rules.ts';
+import { legalMoves, newGame, pass, play, roll, type Options, type State, type Stats } from './rules.ts';
 
 export type G = {
   options: State['options'];
@@ -10,8 +10,9 @@ export type G = {
   dice: number[] | null;
   lastDice: number[] | null;
   winner: State['winner'];
+  stats?: Stats;
   solo?: boolean; // một người chơi với máy thì được đi lại
-  undo?: { horses: number[][]; dice: number[]; turn: number } | null;
+  undo?: { horses: number[][]; dice: number[]; turn: number; stats?: Stats } | null;
 };
 
 /** Ghép G và ctx thành trạng thái mà rules.ts hiểu. */
@@ -21,15 +22,16 @@ export const toState = (g: G, ctx: Pick<Ctx, 'currentPlayer'>): State => ({
   horses: g.horses,
   dice: g.dice,
   winner: g.winner,
+  stats: g.stats,
   turn: Number(ctx.currentPlayer),
 });
 
 export const CaNgua: Game<G> = {
   name: 'ca-ngua',
   setup: ({ ctx }, setupData?: Options & { bots?: number }) => {
-    const { options, players, horses } = newGame(ctx.numPlayers as 2 | 3 | 4, setupData);
+    const { options, players, horses, stats } = newGame(ctx.numPlayers as 2 | 3 | 4, setupData);
     const solo = setupData?.bots === ctx.numPlayers - 1;
-    return { options, players, horses, dice: null, lastDice: null, winner: null, solo, undo: null };
+    return { options, players, horses, stats, dice: null, lastDice: null, winner: null, solo, undo: null };
   },
   moves: {
     rollDie: ({ G, ctx, random }) => {
@@ -44,20 +46,21 @@ export const CaNgua: Game<G> = {
       // Đổ được lượt thưởng thì giữ lượt.
       if (after.turn !== before.turn) events.endTurn();
       // Chơi một mình thì người thật luôn ngồi ghế 0.
-      const undo = G.solo && before.turn === 0 ? { horses: G.horses, dice: G.dice!, turn: before.turn } : G.undo;
-      return { ...G, horses: after.horses, dice: null, winner: after.winner, undo };
+      const undo = G.solo && before.turn === 0 ? { horses: G.horses, dice: G.dice!, turn: before.turn, stats: G.stats } : G.undo;
+      return { ...G, horses: after.horses, stats: after.stats, dice: null, winner: after.winner, undo };
     },
     /** Đi lại nước vừa rồi: trả bàn và xúc xắc về trước khi người chơi đi. */
     undo: ({ G, ctx, events }) => {
       if (!G.undo) return INVALID_MOVE;
-      const { horses, dice, turn } = G.undo;
+      const { horses, dice, turn, stats } = G.undo;
       if (turn !== Number(ctx.currentPlayer)) events.endTurn({ next: String(turn) });
-      return { ...G, horses, dice, lastDice: dice, undo: null };
+      return { ...G, horses, stats, dice, lastDice: dice, undo: null };
     },
     skip: ({ G, ctx, events }) => {
       if (G.dice === null || legalMoves(toState(G, ctx)).length > 0) return INVALID_MOVE;
-      if (pass(toState(G, ctx)).turn !== Number(ctx.currentPlayer)) events.endTurn();
-      return { ...G, dice: null };
+      const after = pass(toState(G, ctx));
+      if (after.turn !== Number(ctx.currentPlayer)) events.endTurn();
+      return { ...G, stats: after.stats, dice: null };
     },
   },
   endIf: ({ G }) => (G.winner === null ? undefined : { winner: G.winner }),

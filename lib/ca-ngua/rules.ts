@@ -22,7 +22,19 @@ export interface Options {
 
 export const DEFAULTS: Options = { dice: 1, onlySix: false, jump: false, quick: false, kickStart: true };
 
+/** Số liệu cả ván cho biên bản, đánh chỉ số theo màu. */
+export interface Stats {
+  kicks: number[]; // số lần đá người khác
+  kicked: number[];
+  waits: number[]; // số lượt không đi được
+  first: Color | null; // ai đưa ngựa lên thang đầu tiên
+  last: { by: Color; victim: Color } | null; // cú đá gần nhất
+}
+
+export const noStats = (): Stats => ({ kicks: [0, 0, 0, 0], kicked: [0, 0, 0, 0], waits: [0, 0, 0, 0], first: null, last: null });
+
 export interface State {
+  stats?: Stats; // ván lưu từ bản cũ chưa có
   options: Options;
   players: Color[];
   horses: number[][]; // horses[color][0..3]
@@ -47,6 +59,7 @@ export function newGame(count: 2 | 3 | 4, options: Options = DEFAULTS): State {
     turn: 0,
     dice: null,
     winner: null,
+    stats: noStats(),
   };
 }
 
@@ -129,7 +142,9 @@ function endTurn(s: State): State {
 /** Bỏ lượt khi không có nước đi nào. */
 export function pass(s: State): State {
   if (s.dice === null || legalMoves(s).length > 0) return s;
-  return endTurn(s);
+  const stats = s.stats ?? noStats();
+  const waits = stats.waits.map((n, c) => (c === current(s) ? n + 1 : n));
+  return endTurn({ ...s, stats: { ...stats, waits } });
 }
 
 export function play(s: State, horse: number): State {
@@ -139,7 +154,18 @@ export function play(s: State, horse: number): State {
   const horses = s.horses.map((h) => [...h]);
   horses[color]![horse] = move.to;
   if (move.kick) horses[move.kick.color]![move.kick.horse] = YARD;
-  const next = { ...s, horses };
+  let stats = s.stats ?? noStats();
+  if (move.kick) {
+    const { color: victim } = move.kick;
+    stats = {
+      ...stats,
+      kicks: stats.kicks.map((n, c) => (c === color ? n + 1 : n)),
+      kicked: stats.kicked.map((n, c) => (c === victim ? n + 1 : n)),
+      last: { by: color, victim },
+    };
+  }
+  if (move.to > STAIR && stats.first === null) stats = { ...stats, first: color };
+  const next = { ...s, horses, stats };
   // Thắng khi đủ ngựa đứng ở các bậc trên cùng: 4 ngựa ở bậc 3-6, hoặc 2 ngựa ở bậc 5-6.
   const need = s.options.quick ? 2 : 4;
   if (horses[color]!.filter((p) => p >= STAIR + 7 - need).length >= need) return { ...next, dice: null, winner: color };

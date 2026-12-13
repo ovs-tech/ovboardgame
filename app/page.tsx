@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { NAMES } from './ca-ngua/board';
+import { readRecords, type Records } from '../lib/share/records';
 import { GAMES, SEATS_KEY, type GameInfo } from './games';
 
 const read = (key: string) => {
@@ -36,7 +37,10 @@ export default function Home() {
   const [query, setQuery] = useState<string | null>(null);
   const [open, setOpen] = useState<ReturnType<typeof openBox>>(null);
 
+  const [records, setRecords] = useState<Records>({ plays: {} });
+
   useEffect(() => {
+    setRecords(readRecords());
     setSeats(Number(read(SEATS_KEY)) || 0);
     setOpen(openBox());
   }, []);
@@ -74,6 +78,7 @@ export default function Home() {
               <strong>{g.name}</strong>
               <span className="box-art" aria-hidden>{g.icon}</span>
               <small>{g.min === g.max ? g.min : `${g.min}–${g.max}`} người</small>
+              {records.plays[g.slug] && <b className="stamp">{records.plays[g.slug]}<br />ván</b>}
             </Link>
           </div>
         ))}
@@ -87,6 +92,13 @@ export default function Home() {
           </span>
           <b>Chơi tiếp</b>
         </Link>
+      )}
+      {(records.fastest !== undefined || records.kicks) && (
+        <section className="records">
+          <h2>Kỷ lục nhà mình</h2>
+          {records.fastest !== undefined && <p>Ván cá ngựa nhanh nhất: <strong>{Math.max(1, Math.round(records.fastest / 60000))} phút</strong></p>}
+          {records.kicks && <p>Đá nhiều nhất một ván: <strong>{records.kicks.name}, {records.kicks.n} lần</strong></p>}
+        </section>
       )}
       <small className="version">Phiên bản {process.env.NEXT_PUBLIC_VERSION}</small>
     </main>
