@@ -1,0 +1,36 @@
+'use client';
+// Bàn tròn: ghế Người 1 ở dưới, đi theo chiều kim đồng hồ; `children` ở giữa bàn.
+import type { ReactNode } from 'react';
+import { feedback, unlockAudio } from '../../lib/feedback';
+import { ROLES } from '../../lib/ma-soi/roles';
+import type { State } from '../../lib/ma-soi/rules';
+
+export function Ring({ state, picked = [], allowed = [], onPick, children }: {
+  state: State;
+  picked?: number[]; // ghế đang được tô
+  allowed?: number[]; // ghế chạm được
+  onPick?: (seat: number) => void;
+  children: ReactNode;
+}) {
+  const n = state.players;
+  return (
+    <div className={`ms-ring${n > 12 ? ' many' : ''}`}>
+      {state.alive.map((alive, i) => {
+        const angle = (i * 2 * Math.PI) / n;
+        const shown = state.over || (!alive && state.config.reveal) || (state.idiotShown && state.roles[i] === 'idiot');
+        return (
+          <button key={i} className={`ms-seat${picked.includes(i) ? ' picked' : !alive ? ' out' : ''}`}
+            style={{ left: `${50 - 41 * Math.sin(angle)}%`, top: `${50 + 43 * Math.cos(angle)}%` }}
+            disabled={!onPick || !allowed.includes(i)} aria-pressed={picked.includes(i)}
+            onClick={() => { unlockAudio(); feedback('step'); onPick?.(i); }}>
+            Người {i + 1}
+            {state.captain === i && <small className="ms-gold">Trưởng làng</small>}
+            {!alive && !shown && <small>Đã bị loại</small>}
+            {shown && <small>{ROLES[state.roles[i]!].name}</small>}
+          </button>
+        );
+      })}
+      <div className="ms-mid">{children}</div>
+    </div>
+  );
+}

@@ -47,7 +47,7 @@ export default function Home() {
     localStorage.setItem(SEATS_KEY, JSON.stringify(next));
   };
   // Một người thì chơi với máy nên hộp nào cũng vừa.
-  const fits = (g: GameInfo) => seats < 2 || (seats >= g.min && seats <= g.max);
+  const fits = (g: GameInfo) => !seats || (seats === 1 && g.bots !== false) || (seats >= g.min && seats <= g.max);
   const shown = GAMES.filter((g) => !query || g.name.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (

@@ -70,7 +70,8 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
 }) {
   const max = Math.max(...players);
   const [solo, setSolo] = useState(false);
-  const [count, setCount] = useState(Math.min(max, 4));
+  const [count, setCount] = useState(Math.max(Math.min(...players), Math.min(max, 4)));
+  const bots = info.bots !== false;
   const [friendBots, setFriendBots] = useState(0);
   const [soloBots, setSoloBots] = useState(Math.min(max - 1, 3));
   const [guide, setGuide] = useState(false);
@@ -78,7 +79,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
   // Lấy sẵn số người đã chọn ngoài kệ.
   useEffect(() => {
     const n = Number(localStorage.getItem(SEATS_KEY));
-    if (n === 1) setSolo(true);
+    if (n === 1 && bots) setSolo(true);
     else if (players.includes(n)) setCount(n);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -99,13 +100,13 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
           </button>
         </div>
         <Chips label="Mấy người?" value={solo ? 1 : count}
-          options={[['1 + máy', 1], ...players.filter((n) => n > 1).map((n): [string, number] => [String(n), n])]}
+          options={[...(bots ? [['1 + máy', 1] as [string, number]] : []), ...players.filter((n) => n > 1).map((n): [string, number] => [String(n), n])]}
           onChange={(n) => { setSolo(n === 1); if (n > 1) setCount(n); }} />
         {solo ? (max > 2 && (
           <Chips label="Mấy máy cùng chơi?" value={soloBots}
             options={Array.from({ length: max - 1 }, (_, i): [string, number] => [String(i + 1), i + 1])}
             onChange={setSoloBots} />
-        )) : (
+        )) : bots && (
           <Chips label="Máy chơi thay mấy người?" value={seating.bots}
             options={Array.from({ length: count }, (_, i): [string, number] => [i ? String(i) : 'Không', i])}
             onChange={setFriendBots} />

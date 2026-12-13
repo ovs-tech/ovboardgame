@@ -8,6 +8,7 @@ export interface GameInfo {
   icon: string;
   about: string;
   time: string;
+  bots?: false; // không có máy chơi thay
 }
 
 const RED = '#b83b3f', GREEN = '#2f7d55', BLUE = '#35619c', PLUM = '#7a4a86', OCHRE = '#9a6a14', TEAL = '#27737a';
@@ -25,6 +26,7 @@ export const GAMES: GameInfo[] = [
   { slug: 'cat-te', name: 'Cát tê', min: 2, max: 6, color: OCHRE, icon: '♥', about: 'Sáu lá, giành vòng cuối.', time: '3–10 phút' },
   { slug: 'lieng', name: 'Liêng', min: 2, max: 6, color: PLUM, icon: '🎲', about: 'Ba lá, tố bằng điểm ảo.', time: '5–15 phút' },
   { slug: 'xi-to', name: 'Xì tố', min: 2, max: 6, color: TEAL, icon: '🂠', about: 'Lật dần từng lá, tố bằng điểm ảo.', time: '5–15 phút' },
+  { slug: 'ma-soi', name: 'Ma sói', min: 5, max: 18, color: OCHRE, icon: '🐺', about: 'Giấu vai, tìm sói. Máy làm quản trò.', time: '20–45 phút', bots: false },
 ];
 
 export const gameInfo = (slug: string) => GAMES.find((g) => g.slug === slug)!;
