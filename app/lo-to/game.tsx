@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { LoTo } from '../../lib/lo-to/game';
 import { hasKinh, type State } from '../../lib/lo-to/rules';
+import { RoomScreen, useRoom } from '../net';
 import { usePaused } from '../pause';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
@@ -15,12 +16,16 @@ const RULES = [
   'Bật "Xổ tự động" để máy xổ đều, khỏi bấm.',
 ];
 
-function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean }) {
+/** `seat` null: một máy cho cả bàn. Trong phòng: máy này chỉ có tờ của ghế `seat`, ghế 0 xổ số. */
+function Round({ state, moves, rematch, isBot = () => false, seat = null }: {
+  state: State; moves: Moves; rematch: () => void; isBot?: (seat: number) => boolean; seat?: number | null;
+}) {
   const { tickets, marks, called, over, winner, fouls } = state;
   const [auto, setAuto] = useState(false);
   const paused = usePaused();
   const last = called[called.length - 1];
   const places = spots(tickets.length);
+  const host = seat === null || seat === 0; // máy có nút xổ số và ván mới
 
   useEffect(() => { if (last) feedback(over ? 'win' : 'step'); }, [last, over]);
   useEffect(() => {
@@ -40,7 +45,7 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
   return (
     <Table
       seats={tickets.map((t, p) => ({
-        at: places[p]!,
+        at: seat === null ? places[p]! : 'b' as const,
         active: winner === p,
         content: (
           <>
@@ -57,10 +62,11 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
             )}
           </>
         ),
-      }))}>
+      })).filter((_, p) => seat === null || p === seat)}>
       <p className="called" aria-live="polite">{last ?? '—'}</p>
       <p className="hint">{called.slice(-6, -1).reverse().join(' · ')}</p>
-      {over ? <button className="big small" onClick={rematch}>Ván nữa</button> : (
+      {seat !== null && over && <p className="status">Người {winner! + 1} KINH!</p>}
+      {!host ? null : over ? <button className="big small" onClick={rematch}>Ván nữa</button> : (
         <div className="row">
           <button className="big small primary" onClick={() => moves.call!()}>Xổ số</button>
           <button className="big small" aria-pressed={auto} onClick={() => setAuto(!auto)}>{auto ? 'Dừng' : 'Xổ tự động'}</button>
@@ -71,8 +77,20 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
 }
 
 export function Game() {
+  const { room, open, leave } = useRoom('lo-to');
+  if (room === undefined) return null;
+  if (room) {
+    return (
+      <RoomScreen game={LoTo} room={room} leave={leave} guests={Array.from({ length: room.devices - 1 }, (_, i) => `Người ${i + 2}`)}>
+        {(state, moves) => <Round state={state} moves={moves} seat={room.seat} rematch={() => moves.redeal!()} />}
+      </RoomScreen>
+    );
+  }
   return (
-    <Shell game={LoTo} players={[2, 3, 4, 5, 6]} rules={RULES}>
+    <Shell game={LoTo} players={[2, 3, 4, 5, 6]} rules={RULES}
+      extra={(humans, count) => humans === count && (
+        <button className="link" onClick={() => open(count)}>Chơi nhiều máy: {count} người, mỗi người một máy</button>
+      )}>
       {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
     </Shell>
   );

@@ -26,6 +26,8 @@ export interface Seats<S> {
   actor?: (state: S) => number;
   /** Ghế được đi thêm một nước ngoài người đang phải đi, ví dụ đội trưởng gợi ý từ máy riêng. */
   also?: Record<string, (state: S, seat: number) => boolean>;
+  /** Nước nhiều người hay bấm cùng lúc: bấm khi máy chưa nhận bàn mới vẫn được tính, luật tự loại nước sai. */
+  stale?: string[];
   /** Phần bàn mà một ghế được thấy (null: người xem). Chỉ áp dụng khi mỗi người một máy. */
   view?: (state: S, seat: number | null) => S;
 }
@@ -38,7 +40,7 @@ export function turnGame<S extends Base & Record<string, unknown>>(
   actions: Record<string, Action<S>>,
   seats?: Seats<S>,
 ): TurnGame<S> {
-  const { seated = [], anyone = [], actor, also, view } = seats ?? {};
+  const { seated = [], anyone = [], actor, also, stale = [], view } = seats ?? {};
   // Mặc định boardgame.io chỉ nhận nước của người tới lượt, nên có ngoại lệ thì phải mở cho mọi ghế rồi tự kiểm.
   const open = seated.length > 0 || anyone.length > 0 || !!actor || !!also;
   return {
@@ -64,7 +66,8 @@ export function turnGame<S extends Base & Record<string, unknown>>(
           return next;
         };
         // Có phần bị giấu thì máy khách không đủ dữ liệu để tính trước, để master tính.
-        return [key, view ? { move, client: false } : move];
+        const long = { move, ...(view && { client: false }), ...(stale.includes(key) && { ignoreStaleStateID: true }) };
+        return [key, view || stale.includes(key) ? long : move];
       }),
     ),
     ...(view && { playerView: ({ G, playerID }) => view(G, playerID == null ? null : Number(playerID)) }),
