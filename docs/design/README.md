@@ -2,8 +2,8 @@
 
 Phác thảo cho tablet (1180×820), chỉ để tham khảo, không nằm trong bản build.
 
-- `ov-board-game-design.html`: bản gốc, mở bằng trình duyệt để xem cả 8 màn hình.
-- `screens/`: mã nguồn từng màn hình đã bóc ra để đọc (đã bỏ font và script nên mở trực tiếp không chạy).
+- `index.html`: mở bằng trình duyệt để xem cả 8 màn hình.
+- `screens/`: từng màn hình, chụp lại thành HTML tĩnh (không script, không nhúng font, các nút không bấm được).
 
 | Màn hình | Trong app |
 |---|---|
