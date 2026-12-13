@@ -8,6 +8,8 @@ import { useLocalMatch } from '../lib/use-local-match';
 import { botsOf } from './bot';
 import { BoxBack, Frame } from './box';
 import { gameInfo } from './games';
+import { addPlay, saveRecords } from '../lib/share/records';
+import { useFinish } from './report';
 
 export type Moves = Record<string, (...args: unknown[]) => void>;
 
@@ -19,6 +21,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
 }) {
   const { match, client, state: bgio, start } = useLocalMatch(game, `ovbg.${game.name}.v1`);
   const info = gameInfo(game.name!);
+  useFinish(bgio ? !!bgio.G.over : undefined, () => saveRecords((r) => addPlay(r, game.name!)));
 
   if (match === undefined || (match && !bgio)) return null;
 

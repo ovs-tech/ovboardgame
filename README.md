@@ -31,6 +31,13 @@ Deploy `out/` lên bất kỳ hosting tĩnh nào (S3 + CloudFront, Vercel...). C
 - `app/peek.tsx` (bài riêng úp/mở và lá bài chữ cho các game tự làm)
 - `app/table.tsx` (chỗ ngồi từng góc), `app/dice.tsx` (xúc xắc 3D), `app/drag.ts` (kéo quân), `app/cards.tsx` (nặn bài)
 
+## Khoe ván và rủ thêm người
+
+- Cờ cá ngựa: đá ngựa thì có màn "ĐÁ!", hết ván có biên bản kèm danh hiệu, mã QR và nút gửi vào nhóm chat.
+- Ma sói: hết ván có biên bản từng đêm.
+- Kệ game đóng tem số ván đã chơi và ghi kỷ lục, chỉ lưu trong máy.
+- Luật nhà cờ cá ngựa gửi được bằng link hoặc mã QR (`/ca-ngua/?luat=...`).
+
 ## Luật mặc định cờ cá ngựa
 
 - Đổ 1 hoặc 6 để ra quân, và được đổ thêm lượt (kể cả khi không đi được).

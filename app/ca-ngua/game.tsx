@@ -6,15 +6,20 @@ import { botSeat } from '../../lib/bot';
 import { bot } from '../../lib/ca-ngua/bot';
 import { stepToward } from '../../lib/ca-ngua/anim';
 import { CaNgua, toState } from '../../lib/ca-ngua/game';
-import { current, legalMoves } from '../../lib/ca-ngua/rules';
+import { current, DEFAULTS, legalMoves, type Options } from '../../lib/ca-ngua/rules';
 import { feedback } from '../../lib/feedback';
+import { decodeHouse } from '../../lib/share/house';
+import { addCaNgua, addPlay, saveRecords } from '../../lib/share/records';
 import { useLocalMatch } from '../../lib/use-local-match';
 import { botsOf, useBot } from '../bot';
 import { BoxBack, Chips, Frame } from '../box';
 import { DiceCup, useThrow } from '../dice';
 import { gameInfo } from '../games';
+import { useFinish } from '../report';
 import { Table, type Spot } from '../table';
 import { Board, COLORS, NAMES } from './board';
+import { Invite } from './invite';
+import { GameReport, KickSplash, useKick } from './report';
 import { HouseRules, rulesText, useSettings } from './settings';
 
 /** table: bốn góc; sides: ngồi hai bên máy; remote: điều khiển bằng nút (laptop, TV). */
@@ -64,7 +69,9 @@ export function Game() {
   const { horses, moving, place, reset } = useHorses(state?.horses);
   const { spin, rolling, throwDice } = useThrow();
   const faces = useRef<number[][]>([]); // mỗi người giữ mặt xúc xắc của mình
-  const busy = moving || rolling;
+  const splash = useKick(state?.stats, !!state && !moving);
+  // Đang diễn cú đá thì máy cũng đứng chờ.
+  const busy = moving || rolling || !!splash.kick;
   const isBot = (seat: number) => !!match && botSeat(seat, match.numPlayers, botsOf(match));
   const botTurn = !!state && state.winner === null && isBot(state.turn);
   // Máy đổ và chọn ngựa; không có nước nào thì phần tự bỏ lượt bên dưới lo.
@@ -74,7 +81,16 @@ export function Game() {
     const horse = bot(state);
     if (horse !== null) client.moves.moveHorse!(horse);
   }, version);
+  const [hidden, setHidden] = useState(false); // đã gấp biên bản lại
+  const [invite, setInvite] = useState<Options | null>(null);
+  useEffect(() => setInvite(decodeHouse(new URLSearchParams(location.search).get('luat'))), []);
+  useEffect(() => { setHidden(false); splash.reset(); }, [match?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const winner = state?.winner ?? null;
+  useFinish(state ? winner !== null : undefined, () => {
+    const kicks = state!.stats?.kicks ?? [];
+    const top = state!.players.reduce((best, c) => ((kicks[c] ?? 0) > (kicks[best] ?? 0) ? c : best));
+    saveRecords((r) => addCaNgua(addPlay(r, 'ca-ngua'), Date.now() - Number(match!.id), NAMES[top], kicks[top] ?? 0));
+  });
   useEffect(() => {
     if (winner !== null && !moving) feedback('win');
   }, [winner, moving]);
@@ -127,8 +143,24 @@ export function Game() {
 
   if (match === undefined || (match && !bgio)) return null;
 
+  // Mở từ link người khác gửi: hỏi trước khi đổi luật của mình.
+  const answer = (house: Options | null) => {
+    if (house) {
+      if (match && !confirm('Bỏ ván đang chơi?')) return;
+      setSettings({ ...settings, ...house });
+      start(null);
+    }
+    history.replaceState(null, '', location.pathname);
+    setInvite(null);
+  };
+  const inviteSheet = invite && (
+    <Invite options={invite} onAccept={() => answer(invite)} onStandard={() => answer(DEFAULTS)} onClose={() => answer(null)} />
+  );
+
   if (!match || !bgio || !client || !state) {
     return (
+      <>
+      {inviteSheet}
       <BoxBack info={gameInfo('ca-ngua')} players={[2, 3, 4]} how={rulesText(options)}
         house={<HouseRules settings={settings} onChange={setSettings} />}
         mode={(humans) => (
@@ -138,6 +170,7 @@ export function Game() {
               : [['Đặt giữa bàn', 'table'], ...(landscape ? [['Ngồi hai bên', 'sides'] as [string, Layout]] : []), ['Dùng nút (TV)', 'remote']]} />
         )}
         onOpen={({ players, bots }) => start(players, { ...options, bots, layout: layoutChoice })} />
+      </>
     );
   }
 
@@ -259,6 +292,9 @@ export function Game() {
   return (
     <Frame title="Cờ cá ngựa" how={rulesText(state.options)} over={over} onNew={() => start(null)}>
       {table}
+      <KickSplash {...splash} />
+      {over && !moving && !hidden && !invite && <GameReport state={state} onRematch={rematch} onClose={() => setHidden(true)} />}
+      {inviteSheet}
     </Frame>
   );
 }
