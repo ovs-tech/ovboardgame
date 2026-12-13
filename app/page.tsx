@@ -14,6 +14,7 @@ const GAMES = [
   { slug: 'cat-te', name: 'Cát tê', info: '2–6 người · 6 lá', icon: '♥️' },
   { slug: 'lieng', name: 'Liêng', info: '2–6 người · 3 lá, tố điểm', icon: '🎲' },
   { slug: 'xi-to', name: 'Xì tố', info: '2–6 người · tố điểm', icon: '🂠' },
+  { slug: 'ma-soi', name: 'Ma sói', info: '5–18 người · đủ vai, máy làm quản trò', icon: '🐺' },
 ];
 
 export default function Home() {

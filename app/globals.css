@@ -156,3 +156,48 @@ button .hint { display: block; }
 .seat.side .big.small { min-width: 34px; min-height: 36px; padding: 0 5px; font-size: 13px; border-radius: 10px; }
 .seat.side .bets { flex-wrap: nowrap; gap: 2px; }
 .seat.side .bets .big.small { min-width: 30px; padding: 0 3px; font-size: 12px; }
+
+/* Ma sói: bàn tròn, màu nền đổi theo đêm ngày */
+.choices { flex-wrap: wrap; justify-content: center; }
+.ms-bg { position: fixed; inset: 0; z-index: -1; background: #2a1d16; }
+.ms-bg.night { background: #10132a; }
+.ms-bg.day { background: #3a2a1c; }
+.ms { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; color: #f8efe0; }
+.ms h2 { margin: 0; font-size: clamp(24px, 6vw, 36px); font-weight: 800; }
+.ms p { margin: 0; }
+.ms-gold { color: #e8c98a; }
+.ms-red { color: #ff8a8d; }
+.ms-card { width: 220px; height: 290px; padding: 0 16px; border: 6px solid #e8c98a; border-radius: 20px; background: #2b2f48; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.ms-card strong { font-size: 40px; }
+.ms-button { min-width: 220px; min-height: 64px; padding: 0 28px; border: 0; border-radius: 16px; background: #3d2c22; font-size: 22px; font-weight: 800; }
+.ms-button.gold { background: #e8c98a; color: #2a1d16; }
+.ms-button.red { background: #b83b3f; color: #fff; }
+.ms-button:disabled { opacity: .4; cursor: default; }
+.ms-hold { touch-action: none; -webkit-touch-callout: none; border-radius: 36px; }
+.ms-ring { position: relative; flex: 1; width: 100%; min-height: 520px; }
+.ms-seat { position: absolute; translate: -50% -50%; width: clamp(68px, 17%, 150px); min-height: 72px; padding: 4px; border: 4px solid #6b6f86; border-radius: 18px; background: #2b2f48; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: clamp(15px, 3.6vw, 22px); font-weight: 800; }
+.ms-seat small { font-size: 12px; font-weight: 400; }
+.ms-seat.picked { border-color: #ff6b6f; background: #7a2a2d; }
+.ms-seat.out { border: 3px dashed #6b6f86; background: none; color: #9a9db3; }
+.ms-seat:disabled { cursor: default; }
+.ms-mid { z-index: 1; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(460px, 56%); display: flex; flex-direction: column; align-items: center; gap: 12px; font-size: 16px; }
+.ms-mid .ms-button { min-width: 0; width: 100%; max-width: 280px; padding: 0 8px; font-size: clamp(16px, 4.2vw, 22px); }
+.ms-clock { font-size: clamp(48px, 13vw, 72px); font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.ms-ring.many .ms-seat { width: clamp(52px, 11%, 110px); min-height: 52px; padding: 2px; border-width: 3px; border-radius: 12px; font-size: clamp(12px, 3vw, 18px); }
+.ms-ring.many .ms-seat small { font-size: 10px; line-height: 1.1; }
+.ms-ring.many { min-height: 700px; }
+.ms-mid small { opacity: .8; }
+.ms-setup { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.ms-setup h2 { text-align: center; }
+.ms-setup h3 { margin: 12px 0 4px; font-size: 16px; color: #e8c98a; }
+.ms-role { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border: 2px solid transparent; border-radius: 12px; background: #3d2c22; }
+.ms-role.on { border-color: #e8c98a; }
+.ms-role span { flex: 1; }
+.ms-role small { display: block; font-size: 12px; line-height: 1.35; opacity: .8; }
+.ms-role button { width: 40px; height: 40px; flex: none; border: 0; border-radius: 10px; background: #2b2f48; font-size: 22px; }
+.ms-role button:disabled { opacity: .3; cursor: default; }
+.ms-role b { width: 1.5em; text-align: center; }
+.ms-setup label { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+.ms-deal { position: sticky; bottom: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px 0; background: #2a1d16; }
+.ms-deal p { width: 100%; text-align: center; }
+.ms-deal .ms-button { min-width: 140px; }

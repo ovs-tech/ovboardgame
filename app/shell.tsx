@@ -11,10 +11,11 @@ import { BotPicker, botsOf } from './bot';
 
 export type Moves = Record<string, (...args: unknown[]) => void>;
 
-export function Shell<S extends Base & Record<string, unknown>>({ game, title, players = [2, 3, 4], rules, children }: {
+export function Shell<S extends Base & Record<string, unknown>>({ game, title, players = [2, 3, 4], bots: hasBots = true, rules, children }: {
   game: Game<S>;
   title: string;
   players?: number[];
+  bots?: boolean; // false: game không có máy chơi thay
   rules: string[];
   children: (state: S, moves: Moves, rematch: () => void, isBot: (seat: number) => boolean) => ReactNode;
 }) {
@@ -37,9 +38,9 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, title, p
       <main className="screen">
         <Link href="/" className="back">← Tủ game</Link>
         <h1>{title}</h1>
-        <BotPicker max={Math.max(...players)} value={bots} onChange={setBots} />
+        {hasBots && <BotPicker max={Math.max(...players)} value={bots} onChange={setBots} />}
         {players.length > 1 && <p>Mấy người chơi?</p>}
-        <div className="row">
+        <div className="row choices">
           {players.map((n) => (
             <button key={n} className="big" onClick={() => { unlockAudio(); start(n, { bots }); }}>
               {players.length > 1 ? n : 'Bắt đầu'}
