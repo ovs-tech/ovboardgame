@@ -1,14 +1,11 @@
 'use client';
 // Ma sói, máy làm quản trò: chọn vai, chuyền máy xem vai, đêm gọi từng vai, ngày cả làng chỉ tay.
-import { Baloo_2 } from 'next/font/google';
 import { MaSoi } from '../../lib/ma-soi/game';
 import { PLAYERS } from '../../lib/ma-soi/rules';
 import { Shell } from '../shell';
 import { Deal } from './deal';
 import { Setup } from './setup';
 import { Village } from './village';
-
-const font = Baloo_2({ subsets: ['latin', 'vietnamese'] });
 
 const RULES = [
   '5–18 người ngồi quanh một máy, số ghế theo chiều kim đồng hồ. Chọn vai, rồi chuyền máy, mỗi người giữ nút để xem vai.',
@@ -23,11 +20,11 @@ const RULES = [
 
 export function Game() {
   return (
-    <Shell game={MaSoi} title="Ma sói" players={PLAYERS} bots={false} rules={RULES}>
+    <Shell game={MaSoi} players={PLAYERS} rules={RULES}>
       {(state, moves) => (
         <>
           <div className={`ms-bg ${state.phase}`} />
-          <div className={`ms ${font.className}`}>
+          <div className="ms">
             {state.phase === 'setup' ? <Setup state={state} moves={moves} />
               // key theo người xem: chuyền máy thì vai úp lại, nút "Xong" khoá lại.
               : state.phase === 'deal' ? <Deal key={state.viewing} state={state} moves={moves} />

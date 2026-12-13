@@ -11,7 +11,7 @@ import { useDrag } from '../drag';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
-const COLORS = ['#e5484d', '#2f9e56', '#eab308', '#3b82f6'];
+const COLORS = ['#c9363b', '#24784a', '#a86f00', '#2f63b5'];
 const GROUPS = ['#8d6e63', '#38bdf8', '#e879a9', '#fb923c', '#ef4444', '#22c55e'];
 const RULES = [
   `Giữ xúc xắc để lắc, thả để đổ; tự cầm quân của mình đi đúng số ô. Qua Xuất phát nhận ${SALARY}.`,
@@ -95,7 +95,7 @@ function Property({ state, moves, rematch, isBot }: {
 
   return (
     <Table seats={seats}>
-      <svg viewBox="0 0 8 8" className="board" role="img" aria-label="Bàn cờ tỉ phú" {...drag.props}>
+      <svg viewBox="0 0 8 8" className="board" role="img" aria-label="Bàn cờ mua đất" {...drag.props}>
         <rect x={1.02} y={1.02} width={5.96} height={5.96} fill="#cfe3cf" />
         {SQUARES.map((q, i) => {
           const [x, y] = cell(i);
@@ -140,7 +140,7 @@ function Property({ state, moves, rematch, isBot }: {
 
 export function Game() {
   return (
-    <Shell game={TiPhu} title="Cờ tỉ phú" rules={RULES}>
+    <Shell game={TiPhu} rules={RULES}>
       {(state, moves, rematch, isBot) => <Property state={state} moves={moves} rematch={rematch} isBot={isBot} />}
     </Shell>
   );

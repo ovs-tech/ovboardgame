@@ -1,17 +1,6 @@
 'use client';
-// Chọn số ghế cho máy và cho máy đi. Dùng cho mọi game.
+// Cho máy đi. Dùng cho mọi game.
 import { useEffect, useRef } from 'react';
-
-export function BotPicker({ max, value, onChange }: { max: number; value: number; onChange: (n: number) => void }) {
-  return (
-    <label className="bots">
-      Số người máy chơi
-      <select value={value} onChange={(e) => onChange(Number(e.target.value))}>
-        {Array.from({ length: max }, (_, n) => <option key={n} value={n}>{n || 'Không'}</option>)}
-      </select>
-    </label>
-  );
-}
 
 export const botsOf = (match: { setupData?: unknown }) => (match.setupData as { bots?: number } | undefined)?.bots ?? 0;
 

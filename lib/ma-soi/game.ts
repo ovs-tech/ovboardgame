@@ -1,8 +1,7 @@
 import { turnGame } from '../turn-game.ts';
 import * as rules from './rules.ts';
 
-// Tên có "v2": cấu trúc State đã đổi, không đọc ván lưu theo bản cũ.
-export const MaSoi = turnGame<rules.State>('ma-soi-v2', (n) => rules.create(n), {
+export const MaSoi = turnGame<rules.State>('ma-soi', (n) => rules.create(n), {
   deal: (s, random, config: rules.Config) => rules.deal(s, config, random.Shuffle),
   reconfigure: (s) => rules.reconfigure(s),
   seen: (s) => rules.seen(s),

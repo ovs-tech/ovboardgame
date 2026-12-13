@@ -60,7 +60,7 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
 
 export function Game() {
   return (
-    <Shell game={BaiCao} title="Bài cào" players={[2, 3, 4, 5, 6]} rules={RULES}>
+    <Shell game={BaiCao} players={[2, 3, 4, 5, 6]} rules={RULES}>
       {/* key theo bộ bài: chia ván mới thì quên những lá đã nặn. */}
       {(state, moves, _, isBot) => <Round key={state.hands.flat().join()} state={state} moves={moves} isBot={isBot} />}
     </Shell>

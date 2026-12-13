@@ -105,7 +105,7 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
 
 export function Game() {
   return (
-    <Shell game={MauBinh} title="Mậu binh" rules={RULES}>
+    <Shell game={MauBinh} rules={RULES}>
       {/* key theo bộ bài: chia ván mới thì bỏ bài đang xếp. */}
       {(state, moves, _, isBot) => <Round key={state.hands.flat().join()} state={state} moves={moves} isBot={isBot} />}
     </Shell>
