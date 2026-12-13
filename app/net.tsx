@@ -3,7 +3,7 @@
 import { Client } from 'boardgame.io/client';
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
-import { netGame, roomMoves } from '../lib/net-match';
+import { netGame, roomMoves, wire } from '../lib/net-match';
 import type { TurnGame } from '../lib/turn-game';
 import { Fit } from './fit';
 import { appUrl, Qr, SendButton } from './report';
@@ -40,22 +40,84 @@ export function useRoom(slug: string) {
   return { room, open, leave };
 }
 
+/** Vì sao chưa vào được phòng: không thấy máy chủ phòng, hay thấy mà hai máy không nối thẳng được. */
+type Stuck = 'host' | 'path' | null;
+
+const STUCK = {
+  host: 'Chưa thấy máy chủ phòng. Trên máy đó, mở lại trang phòng và giữ màn hình sáng.',
+  path: 'Chưa nối được tới máy chủ phòng. Cho hai máy dùng chung một Wi-Fi, hoặc một máy bật điểm phát sóng cho máy kia vào.',
+};
+
 /**
  * Thư viện P2P không để ý khi máy chủ phòng đóng kết nối (tải lại trang, mất sóng), máy khách sẽ đứng im ở ván cũ.
- * Bám vào kết nối vừa mở để báo mất và nối lại. Dựa vào ruột của @boardgame.io/p2p 0.4.4.
+ * Bám vào kết nối vừa mở để báo mất và nối lại. Một lần nối hụt nó cũng chờ mãi, nên quá hạn thì bỏ, nối lại.
+ * Máy nào rớt khỏi máy chủ bắt tay (khoá màn hình, chuyển app) cũng phải đăng ký lại: máy chủ phòng rớt thì
+ * không ai tìm ra phòng, máy khách rớt thì mọi lần nối sau đều báo lỗi.
+ * Dựa vào ruột của @boardgame.io/p2p 0.4.4.
  */
-function rejoining<T extends (opts: any) => any>(factory: T): T {
+function rejoining<T extends (opts: any) => any>(factory: T, onStuck: (why: Stuck) => void, onOk: () => void): T {
   return ((opts: unknown) => {
     const transport = factory(opts);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let missing = false; // máy chủ bắt tay bảo không có phòng này
+
+    const open = transport.connect.bind(transport);
+    transport.connect = () => {
+      open();
+      const peer = transport.peer;
+      peer.on('disconnected', () => setTimeout(() => peer.disconnected && !peer.destroyed && peer.reconnect(), 2000));
+      if (transport.isHost) {
+        peer.on('open', onOk);
+        // Đăng ký sau thư viện nên chạy sau nó; thư viện gọi `send` lúc gửi nên vẫn đi qua bản bọc này.
+        peer.on('connection', (link: { send: (data: unknown) => void }) => {
+          const send = link.send.bind(link);
+          link.send = (data) => send(wire(data));
+        });
+      } else {
+        peer.on('error', (e: { type: string }) => {
+          if (e.type !== 'peer-unavailable') return;
+          missing = true;
+          clearTimeout(timer);
+          onStuck('host');
+        });
+      }
+    };
+
     const connect = transport.connectToHost.bind(transport);
     transport.connectToHost = () => {
+      clearTimeout(timer);
+      const peer = transport.peer;
+      // Đăng ký lại trước đã; đăng ký xong thì thư viện tự gọi lại hàm này.
+      if (peer?.destroyed) return transport.reconnect();
+      if (peer?.disconnected) return peer.reconnect();
+      missing = false;
       connect();
       const link = transport.peer?.connections[transport.hostID]?.at(-1);
-      link?.once('close', () => {
-        if (!transport.peer) return; // chính mình rời phòng
+      if (!link) return;
+      let opened = false;
+      timer = setTimeout(() => {
+        if (!transport.peer || missing) return;
+        onStuck('path');
+        link.close();
+        transport.connectToHost();
+      }, 12000);
+      link.once('open', () => {
+        opened = true;
+        clearTimeout(timer);
+        onStuck(null);
+        onOk();
+      });
+      link.once('close', () => {
+        if (!opened || !transport.peer) return; // chưa nối được thì hẹn giờ lo; không còn peer là chính mình rời phòng
         transport.setConnectionStatus(false);
         setTimeout(() => transport.peer && transport.connectToHost(), 2000);
       });
+    };
+
+    const disconnect = transport.disconnect.bind(transport);
+    transport.disconnect = () => {
+      clearTimeout(timer);
+      disconnect();
     };
     return transport;
   }) as T;
@@ -76,6 +138,7 @@ function NetMatch<S extends Record<string, unknown>>({ game, setupData, devices,
 }) {
   const [snapshot, setSnapshot] = useState<{ state: S; moves: Moves; joined: boolean[]; online: boolean; meta: Meta } | null>(null);
   const [error, setError] = useState('');
+  const [stuck, setStuck] = useState<Stuck>(null);
 
   useEffect(() => {
     let stopped = false;
@@ -88,7 +151,7 @@ function NetMatch<S extends Record<string, unknown>>({ game, setupData, devices,
         numPlayers: devices,
         matchID: room.id,
         playerID: String(room.seat),
-        multiplayer: rejoining(P2P({ isHost: room.seat === 0, onError: (e) => setError(e.message) })),
+        multiplayer: rejoining(P2P({ isHost: room.seat === 0, onError: (e) => setError(e.message) }), setStuck, () => setError('')),
         debug: false,
       });
       const moves = roomMoves(client, game.seats); // giữ nguyên giữa các lần vẽ
@@ -129,6 +192,7 @@ function NetMatch<S extends Record<string, unknown>>({ game, setupData, devices,
       {waiting ? <p className="status">Đang nối vào phòng…</p>
         : !snapshot.online ? <p className="status">Mất kết nối với phòng, đang nối lại…</p>
         : children(snapshot.state, snapshot.moves, snapshot.joined, snapshot.meta)}
+      {stuck && (waiting || !snapshot.online) && <p className="hint" role="status">{STUCK[stuck]}</p>}
     </>
   );
 }

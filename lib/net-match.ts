@@ -51,6 +51,12 @@ export function netGame<S extends Record<string, unknown>>(game: TurnGame<S>, se
 }
 
 /**
+ * Gói gửi sang máy khách phải là dữ liệu thuần. Sau một nước bị từ chối, boardgame.io để lại cả hàm của plugin
+ * trong state; PeerJS không đóng gói được hàm nên từ đó mọi máy khách đứng hình.
+ */
+export const wire = <T,>(data: T): T => JSON.parse(JSON.stringify(data)) as T;
+
+/**
  * Giao diện gọi `moves.<tên>(ghế, ...)` cho nước seated như khi chơi một máy.
  * Trong phòng, ghế đã là playerID của máy nên bỏ tham số đó đi.
  * Nước máy này không được đi (chưa tới lượt, đi hộ ghế khác) thì không gửi: giao diện có hẹn giờ tự đi cũng vô hại.
