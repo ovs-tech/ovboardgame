@@ -104,7 +104,7 @@ function Round({ state, moves, rematch, isBot }: {
 
 export function Game() {
   return (
-    <Shell game={TienLen} title="Tiến lên" rules={RULES}>
+    <Shell game={TienLen} rules={RULES}>
       {(state, moves, rematch, isBot) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} />}
     </Shell>
   );

@@ -1,19 +1,36 @@
 'use client';
 
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { botSeat } from '../../lib/bot';
 import { bot } from '../../lib/ca-ngua/bot';
 import { stepToward } from '../../lib/ca-ngua/anim';
 import { CaNgua, toState } from '../../lib/ca-ngua/game';
 import { current, legalMoves } from '../../lib/ca-ngua/rules';
-import { feedback, isMuted, setMuted, unlockAudio } from '../../lib/feedback';
+import { feedback } from '../../lib/feedback';
 import { useLocalMatch } from '../../lib/use-local-match';
-import { BotPicker, botsOf, useBot } from '../bot';
+import { botsOf, useBot } from '../bot';
+import { BoxBack, Chips, Frame } from '../box';
 import { DiceCup, useThrow } from '../dice';
-import { Table } from '../table';
+import { gameInfo } from '../games';
+import { Table, type Spot } from '../table';
 import { Board, COLORS, NAMES } from './board';
-import { Rules, SettingsForm, useSettings } from './settings';
+import { HouseRules, rulesText, useSettings } from './settings';
+
+/** table: bốn góc; sides: ngồi hai bên máy; remote: điều khiển bằng nút (laptop, TV). */
+type Layout = 'table' | 'sides' | 'remote';
+
+function useLandscape() {
+  const [wide, setWide] = useState(false);
+  useEffect(() => {
+    const query = matchMedia('(orientation: landscape)');
+    const update = () => setWide(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
+  return wide;
+}
 
 /** Vị trí đang hiển thị, đuổi theo vị trí thật từng ô một. */
 function useHorses(target: number[][] | undefined) {
@@ -32,7 +49,9 @@ function useHorses(target: number[][] | undefined) {
   /** Người chơi tự đặt ngựa thì không diễn lại quãng đường. */
   const place = (color: number, horse: number, to: number) =>
     setShown((all) => all?.map((h, c) => h.map((p, i) => (c === color && i === horse ? to : p))));
-  return { horses: shown ?? target, moving: step !== null, place };
+  /** Đi lại: đặt thẳng về chỗ cũ, không diễn lại. */
+  const reset = () => setShown(undefined);
+  return { horses: shown ?? target, moving: step !== null, place, reset };
 }
 
 export function Game() {
@@ -42,11 +61,10 @@ export function Game() {
   const state = bgio && toState(bgio.G, bgio.ctx);
   const version = bgio?._stateID;
 
-  const { horses, moving, place } = useHorses(state?.horses);
+  const { horses, moving, place, reset } = useHorses(state?.horses);
   const { spin, rolling, throwDice } = useThrow();
   const faces = useRef<number[][]>([]); // mỗi người giữ mặt xúc xắc của mình
   const busy = moving || rolling;
-  const [bots, setBots] = useState(0);
   const isBot = (seat: number) => !!match && botSeat(seat, match.numPlayers, botsOf(match));
   const botTurn = !!state && state.winner === null && isBot(state.turn);
   // Máy đổ và chọn ngựa; không có nước nào thì phần tự bỏ lượt bên dưới lo.
@@ -56,17 +74,47 @@ export function Game() {
     const horse = bot(state);
     if (horse !== null) client.moves.moveHorse!(horse);
   }, version);
-  const [muted, setMutedState] = useState(false);
-  useEffect(() => setMutedState(isMuted()), []);
   const winner = state?.winner ?? null;
   useEffect(() => {
     if (winner !== null && !moving) feedback('win');
   }, [winner, moving]);
 
+  const layout = (match?.setupData as { layout?: Layout } | undefined)?.layout ?? 'table';
+  const [layoutChoice, setLayoutChoice] = useState<Layout>('table');
+  const landscape = useLandscape();
+  const router = useRouter();
+  const moves = state ? legalMoves(state) : [];
+  const [cursor, setCursor] = useState(0);
+  useEffect(() => setCursor(0), [version]);
+  const selected = moves.length ? moves[cursor % moves.length]!.horse : undefined;
+  const canRoll = !!state && state.dice === null && state.winner === null && !busy;
+  const canPick = !!state && !busy && !botTurn && moves.length > 0;
+  const cycle = (by: number) => setCursor((n) => (n + by + moves.length) % (moves.length || 1));
+  const roll = () => throwDice(() => client!.moves.rollDie!());
+  const ok = () => {
+    if (canRoll && !botTurn) roll();
+    else if (canPick) client!.moves.moveHorse!(selected!);
+  };
+
+  // Bàn phím / điều khiển TV.
+  useEffect(() => {
+    if (!match || layout !== 'remote') return;
+    const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector('[role="dialog"]')) return;
+      if (e.key === 'ArrowLeft') cycle(-1);
+      else if (e.key === 'ArrowRight') cycle(1);
+      else if (e.key === 'Enter' || e.key === ' ') ok();
+      else if (e.key === 'Escape') router.push('/');
+      else return;
+      e.preventDefault();
+    };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  });
+
   // Không có nước thì tự bỏ lượt. Chỉ một nước thì tự đi nếu cài đặt bật, không thì chờ chạm.
   useEffect(() => {
     if (!client || !state || state.dice === null || busy) return;
-    const moves = legalMoves(state);
     if (moves.length > 1 || (moves.length === 1 && (!autoMove || botTurn))) return;
     const timer = setTimeout(
       () => (moves.length ? client.moves.moveHorse!(moves[0]!.horse) : client.moves.skip!()),
@@ -81,76 +129,136 @@ export function Game() {
 
   if (!match || !bgio || !client || !state) {
     return (
-      <main className="screen">
-        <Link href="/" className="back">← Tủ game</Link>
-        <h1>Cờ cá ngựa</h1>
-        <BotPicker max={4} value={bots} onChange={setBots} />
-        <p>Mấy người chơi?</p>
-        <div className="row">
-          {([2, 3, 4] as const).map((n) => (
-            <button key={n} className="big" onClick={() => start(n, { ...options, bots })}>{n}</button>
-          ))}
-        </div>
-        <SettingsForm settings={settings} onChange={setSettings} />
-        <Rules options={options} />
-      </main>
+      <BoxBack info={gameInfo('ca-ngua')} players={[2, 3, 4]} how={rulesText(options)}
+        house={<HouseRules settings={settings} onChange={setSettings} />}
+        mode={(humans) => (
+          <Chips label="Kiểu chơi (tự chọn theo số người)" value={layoutChoice} onChange={setLayoutChoice}
+            options={humans === 1
+              ? [['Một mình', 'table'], ['Dùng nút (TV)', 'remote']]
+              : [['Đặt giữa bàn', 'table'], ...(landscape ? [['Ngồi hai bên', 'sides'] as [string, Layout]] : []), ['Dùng nút (TV)', 'remote']]} />
+        )}
+        onOpen={({ players, bots }) => start(players, { ...options, bots, layout: layoutChoice })} />
     );
   }
 
   const color = current(state);
-  const moves = legalMoves(state);
-  const canRoll = state.dice === null && state.winner === null && !busy;
   const last = state.dice ?? bgio.G.lastDice;
   // Sau khi đi, lượt đã đổi nên chỉ ghi mặt xúc xắc khi lượt còn đang cầm nó.
   if (state.dice) faces.current[color] = state.dice;
   else if (rolling && last) faces.current[color] = last;
+  const remote = layout === 'remote';
   const status =
     rolling ? 'Đang đổ…'
-    : state.dice === null ? 'Giữ để lắc, thả để đổ'
+    : botTurn ? 'Máy đang đi…'
+    : state.dice === null ? (remote ? 'Bấm OK để đổ' : 'Giữ để lắc, thả để đổ')
     : moves.length === 0 ? 'Không đi được'
     : moves.length === 1 && autoMove ? 'Đang đi…'
-    : 'Kéo ngựa tới ô của nó';
+    : remote ? 'Chọn ngựa để đi' : 'Kéo ngựa tới ô của nó';
 
-  // Chỗ ngồi của mỗi màu trùng góc chuồng trên bàn.
-  const corners = ['tl', 'tr', 'br', 'bl'] as const;
   const winnerSeat = state.winner === null ? -1 : state.players.indexOf(state.winner);
-  const endAt = winnerSeat < 0 || isBot(winnerSeat) ? 0 : winnerSeat;
-  const seats = state.players.map((c, seat) => {
-    const mine = c === color && state.winner === null;
-    return {
-      at: corners[c],
-      color: COLORS[c],
-      active: mine,
-      content: (
-        <>
-          <p className="name">{NAMES[c]}{isBot(seat) && ' (máy)'}</p>
-          <DiceCup values={faces.current[c] ?? Array<number>(state.options.dice).fill(c + 1)} spin={mine ? spin : 0}
-            enabled={mine && canRoll && !botTurn} onThrow={() => throwDice(() => client.moves.rollDie!())} />
-          {mine && <p className="hint" aria-live="polite">{botTurn ? 'Máy đang đi…' : status}</p>}
-          {state.winner !== null && seat === endAt && (
-            <button className="big small" onClick={() => start(match.numPlayers, match.setupData)}>{NAMES[state.winner]} thắng! Chơi lại</button>
-          )}
-        </>
-      ),
-    };
-  });
+  const solo = botsOf(match) === match.numPlayers - 1 && !remote;
+  const over = state.winner !== null;
+  const rematch = () => start(match.numPlayers, match.setupData);
+  const cup = (c: number, mine: boolean) => (
+    <DiceCup values={faces.current[c] ?? Array<number>(state.options.dice).fill(c + 1)} spin={mine ? spin : 0}
+      enabled={mine && canRoll && !botTurn} onThrow={roll} />
+  );
+  const winButton = over && (
+    <button className="primary-btn" onClick={rematch}>{NAMES[state.winner!]} thắng! Chơi lại</button>
+  );
+  const board = (
+    <Board state={state} horses={horses!} busy={busy || botTurn} selected={remote ? selected : undefined}
+      onMove={(h, to) => { place(color, h, to); client.moves.moveHorse!(h); }} />
+  );
+
+  let table;
+  if (remote) {
+    table = (
+      <div className="split">
+        {board}
+        <aside className="panel">
+          <div>
+            <h2 style={{ color: COLORS[over ? state.winner! : color] }}>{over ? `${NAMES[state.winner!]} thắng!` : `Lượt ${NAMES[color]}`}</h2>
+            {!over && (
+              <p className="big-text" aria-live="polite">
+                {state.dice && !rolling && <>Đổ được {state.dice.join(' + ')}.<br /></>}{status}
+              </p>
+            )}
+          </div>
+          {!over && cup(color, true)}
+          <div className="remote">
+            <div>
+              <button aria-label="Ngựa trước" disabled={!canPick} onClick={() => cycle(-1)}>◀</button>
+              <button aria-label="Ngựa sau" disabled={!canPick} onClick={() => cycle(1)}>▶</button>
+            </div>
+            {over ? winButton : (
+              <button className="ok" disabled={botTurn || !(canRoll || canPick)} onClick={ok}>
+                {state.dice === null ? 'OK: đổ xúc xắc' : 'OK: đi ngựa này'}
+              </button>
+            )}
+          </div>
+        </aside>
+      </div>
+    );
+  } else if (solo) {
+    const undo = bgio.G.undo;
+    // Bật tự đi thì đi lại một nước bắt buộc chỉ làm máy đi y như cũ.
+    const canUndo = !!undo && !over && !busy
+      && !(autoMove && legalMoves({ ...state, horses: undo.horses, dice: undo.dice, turn: undo.turn }).length === 1);
+    table = (
+      <div className="split">
+        {board}
+        <aside className="panel">
+          <ul className="bot-list">
+            {state.players.slice(1).map((c, i) => (
+              <li key={c} className={state.turn === i + 1 && !over ? 'active' : undefined}>
+                <span style={{ background: COLORS[c] }} />
+                <strong>Máy {NAMES[c]}</strong>
+                <small>{state.turn === i + 1 && !over ? (rolling ? 'Đang đổ…' : 'Đang đi…') : 'Chờ lượt'}</small>
+              </li>
+            ))}
+          </ul>
+          <div className="mine" style={{ '--seat': COLORS[state.players[0]!] } as React.CSSProperties}>
+            <h2>{over ? (winnerSeat === 0 ? 'Bạn thắng!' : 'Máy thắng') : botTurn ? 'Máy đang đi' : 'Lượt của bạn'}</h2>
+            {!over && cup(state.players[0]!, !botTurn)}
+            {!over && !botTurn && <p className="hint" aria-live="polite">{status}</p>}
+            {winButton}
+            <button className="outline-btn" disabled={!canUndo} onClick={() => { client.moves.undo!(); reset(); }}>
+              Đi lại nước vừa rồi
+            </button>
+          </div>
+        </aside>
+      </div>
+    );
+  } else {
+    // Chỗ ngồi của mỗi màu trùng góc chuồng trên bàn.
+    const corners: Spot[] = ['tl', 'tr', 'br', 'bl'];
+    const sideways = layout === 'sides' && landscape;
+    const endAt = winnerSeat < 0 || isBot(winnerSeat) ? 0 : winnerSeat;
+    const seats = state.players.map((c, seat) => {
+      const mine = c === color && !over;
+      const at = corners[c]!;
+      return {
+        at,
+        color: COLORS[c],
+        active: mine,
+        angle: sideways ? (at.endsWith('l') ? 90 : -90) : undefined,
+        content: (
+          <>
+            <p className="name">{NAMES[c]}{isBot(seat) && ' (máy)'}</p>
+            {mine && cup(c, true)}
+            {!over && <p className="hint" aria-live={mine ? 'polite' : undefined}>{mine ? status : 'Chờ lượt'}</p>}
+            {over && seat === endAt && winButton}
+          </>
+        ),
+      };
+    });
+    table = <Table seats={seats} className="board-table">{board}</Table>;
+  }
 
   return (
-    <main className="screen game" onPointerDown={unlockAudio}>
-      <header>
-        <Link href="/" className="back">← Tủ game</Link>
-        <button className="link" onClick={() => { if (state.winner !== null || confirm('Bỏ ván đang chơi?')) start(null); }}>
-          Ván mới
-        </button>
-        <button className="link" aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-          onClick={() => { setMuted(!muted); setMutedState(!muted); }}>
-          {muted ? '🔇' : '🔊'}
-        </button>
-      </header>
-      <Table seats={seats}>
-        <Board state={state} horses={horses!} busy={busy || botTurn}
-          onMove={(h, to) => { place(color, h, to); client.moves.moveHorse!(h); }} />
-      </Table>
-    </main>
+    <Frame title="Cờ cá ngựa" how={rulesText(state.options)} over={over} onNew={() => start(null)}>
+      {table}
+    </Frame>
   );
 }

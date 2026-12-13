@@ -23,7 +23,8 @@ Deploy `out/` lên bất kỳ hosting tĩnh nào (S3 + CloudFront, Vercel...). C
 - `lib/use-local-match.ts`: chơi một máy và lưu ván, dùng lại cho game mới
 - `lib/ca-ngua/board.ts`: toạ độ bàn cờ
 - `app/ca-ngua/`: giao diện
-- `app/page.tsx`: tủ game
+- `app/page.tsx`: kệ game, danh sách ở `app/games.ts`
+- `app/box.tsx`: mặt sau hộp, tờ hướng dẫn, khung bàn chơi (design ở `docs/design/`)
 - `lib/turn-game.ts`, `app/shell.tsx`: khung chung cho các game ngoài cá ngựa
 - `app/grid-game.tsx` (cờ vua, cờ tướng)
 - `app/hand.tsx` (bài cầm tay), `app/betting-game.tsx` và `lib/betting.ts` (tố điểm cho liêng, xì tố), `lib/poker.ts`, `lib/three.ts` (so bộ bài)
@@ -39,6 +40,7 @@ Deploy `out/` lên bất kỳ hosting tĩnh nào (S3 + CloudFront, Vercel...). C
 
 ## Cài đặt (chọn trước khi bắt đầu ván)
 
+- Kiểu chơi: đặt giữa bàn, ngồi hai bên (máy nằm ngang), hoặc dùng nút trên TV/laptop (◀ ▶, Enter, Esc). Một mình với máy thì được đi lại nước vừa rồi.
 - Đi ngựa: tự kéo (mặc định) hoặc tự đi khi chỉ có một nước.
 - 1 hoặc 2 xí ngầu. 2 viên: một ngựa đi tổng hai viên; ra quân và đổ thêm khi đôi hoặc 1+6; đổ dư thì dừng ở cửa chuồng.
 - Ra quân chỉ bằng 6 (2 viên: chỉ đôi).

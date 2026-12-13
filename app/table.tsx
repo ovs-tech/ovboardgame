@@ -20,26 +20,28 @@ export interface SeatSpec {
   at: Spot;
   color?: string;
   active?: boolean;
+  angle?: number; // ghi đè hướng ngồi theo góc
   content: ReactNode;
 }
 
-export function Table({ seats, children }: { seats: SeatSpec[]; children?: ReactNode }) {
+export function Table({ seats, children, className = '' }: { seats: SeatSpec[]; children?: ReactNode; className?: string }) {
   const seat = (at: Spot) => {
     const s = seats.find((x) => x.at === at);
     if (!s) return null;
     const side = at === 'ml' || at === 'mr';
+    const angle = s.angle ?? ANGLE[at];
     return (
-      <section key={at} className={`seat ${side ? 'side' : at.length === 1 ? 'wide' : 'corner'}${s.active ? ' active' : ''} at-${at}`}
+      <section key={at} className={`seat ${side ? 'side' : at.length === 1 ? 'wide' : 'corner'}${s.active ? ' active' : ''}${s.angle === undefined ? '' : ' turned'} at-${at}`}
         style={{ '--seat': s.color ?? '#f5d90a' } as React.CSSProperties}>
-        <Rotation.Provider value={ANGLE[at]}>
-          <div className="seat-box" style={{ rotate: `${ANGLE[at]}deg` }}>{s.content}</div>
+        <Rotation.Provider value={angle}>
+          <div className="seat-box" style={{ rotate: `${angle}deg` }}>{s.content}</div>
         </Rotation.Provider>
       </section>
     );
   };
   // ponytail: ghế đổi cạnh thì React dựng lại nội dung; nội dung ghế không giữ state riêng.
   return (
-    <div className="table">
+    <div className={`table ${className}`}>
       <div className="seat-row">{seat('tl')}{seat('t')}{seat('tr')}</div>
       <div className="table-mid">{seat('ml')}<div className="center">{children}</div>{seat('mr')}</div>
       <div className="seat-row">{seat('bl')}{seat('b')}{seat('br')}</div>

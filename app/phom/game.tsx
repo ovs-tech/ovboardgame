@@ -110,7 +110,7 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
 
 export function Game() {
   return (
-    <Shell game={Phom} title="Phỏm" rules={RULES}>
+    <Shell game={Phom} rules={RULES}>
       {(state, moves, _, isBot) => <Round state={state} moves={moves} isBot={isBot} />}
     </Shell>
   );

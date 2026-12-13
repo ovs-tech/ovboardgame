@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi"><head>
+<meta charset="utf-8">
+<title>Tờ hướng dẫn</title>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+</style>
+<style>body{margin:0}a{color:inherit;text-decoration:none}a:hover{color:inherit}</style>
+</helmet>
+<div style="width:1180px;height:820px;box-sizing:border-box;overflow:hidden;background:#2a1d16;color:#f8efe0;font-family:'Be Vietnam Pro',sans-serif;position:relative">
+<a href="MatSau.dc.html" style="position:absolute;left:36px;top:28px;font-size:18px;padding:12px 0">← Gấp lại</a>
+<div style="position:absolute;left:210px;top:50px;width:760px;height:730px;box-sizing:border-box;padding:36px 48px;background:#fffaf0;color:#2a1d16;box-shadow:0 30px 60px rgba(0,0,0,.55);display:flex;flex-direction:column;gap:20px">
+<h1 style="margin:0;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:38px;color:#b83b3f;text-align:center">Cờ cá ngựa — tờ hướng dẫn</h1>
+<div style="display:flex;border-bottom:2px solid #2a1d16"><sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2"><button sc-camel-on-click="{{ t.pick }}" style="flex:1;height:52px;border:0;border-radius:10px 10px 0 0;background:{{ t.bg }};color:{{ t.fg }};font:800 20px 'Baloo 2',sans-serif;cursor:pointer">{{ t.label }}</button></sc-for></div>
+<sc-if value="{{ isHow }}" hint-placeholder-val="{{ true }}"><div style="display:flex;flex-direction:column;gap:18px;font-size:19px;line-height:1.55">
+<div><strong>1. Ra quân.</strong> Đổ được số cho phép thì đưa một ngựa ra ô xuất quân.</div>
+<div><strong>2. Đua.</strong> Đi đúng số ô trên xúc xắc. Đến đúng ô đối phương thì đá về chuồng.</div>
+<div><strong>3. Về chuồng.</strong> Vào đúng cửa chuồng rồi leo thang.</div>
+<div><strong>4. Thắng.</strong> Ai đưa đủ ngựa lên các bậc cao nhất trước thì thắng.</div></div></sc-if>
+<sc-if value="{{ isRules }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:22px">
+<sc-for list="{{ groups }}" as="g" hint-placeholder-count="4"><div style="display:flex;flex-direction:column;gap:8px"><div style="font-weight:600;font-size:17px">{{ g.label }}</div><div style="display:flex;gap:12px"><sc-for list="{{ g.options }}" as="o" hint-placeholder-count="2"><button sc-camel-on-click="{{ o.pick }}" style="flex:1;height:50px;border-radius:12px;border:3px solid {{ o.line }};background:{{ o.bg }};color:#2a1d16;font:600 17px 'Be Vietnam Pro',sans-serif;cursor:pointer">{{ o.label }}</button></sc-for></div></div></sc-for>
+<div style="font-size:15px;color:#6f6252">Luật được khoá khi ván bắt đầu.</div></div></sc-if>
+<a href="BanChoi.dc.html" style="margin-top:auto;align-self:center;font-family:'Baloo 2',sans-serif;font-weight:800;font-size:24px;padding:12px 44px;border-radius:14px;background:#b83b3f;color:#fff">Bày bàn</a>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1180,&quot;height&quot;:820}}">
+class Component extends DCLogic {
+state = { tab: 1, sel: [0, 0, 0, 0] };
+renderVals() {
+const { tab, sel } = this.state;
+const DEF = [['Bộ luật', ['Chuẩn', 'Chơi nhanh']], ['Ra quân khi đổ', ['1 hoặc 6', 'Chỉ 6']], ['Gặp ngựa chắn đường', ['Bị chặn', 'Được nhảy qua']], ['Số ngựa mỗi người', ['4 ngựa', '2 ngựa']]];
+const choose = (g, o) => { const next = sel.slice(); next[g] = o; if (g === 0) next[3] = o; this.setState({ sel: next }); };
+return { isHow: tab === 0, isRules: tab === 1,
+tabs: ['Cách chơi', 'Luật nhà mình'].map((label, i) => ({ label, bg: tab === i ? '#2a1d16' : 'transparent', fg: tab === i ? '#fffaf0' : '#2a1d16', pick: () => this.setState({ tab: i }) })),
+groups: DEF.map(([label, opts], g) => ({ label, options: opts.map((text, o) => ({ label: text, line: sel[g] === o ? '#b83b3f' : '#cdbb9c', bg: sel[g] === o ? '#fbe4e4' : 'transparent', pick: () => choose(g, o) })) })) };
+}
+}
+</script>
+</body></html>
