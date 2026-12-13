@@ -127,3 +127,32 @@ button .hint { display: block; }
 .squeeze .playing-card { animation: none; }
 .bots { display: flex; align-items: center; gap: 12px; }
 .version { opacity: .6; margin-top: auto; }
+
+/* Cát tê: bài giữa bàn kèm số người đánh */
+.trick { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.trick figure { margin: 0; text-align: center; font-size: 12px; }
+/* Phỏm: hạ bài */
+.melds { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.loose { opacity: .55; }
+/* Mậu binh */
+.arrange { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.arrange .hint, .arrange .status { margin: 0; }
+.chis { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.chi { display: flex; flex-direction: column; align-items: center; }
+.chi .fan { gap: 3px; }
+.chi small { font-size: 11px; opacity: .8; }
+.mini { zoom: .55; }
+/* Liêng, xì tố */
+.folded { opacity: .35; }
+.bets { flex-wrap: wrap; justify-content: center; gap: 4px; }
+.bets .big.small { min-width: 48px; padding: 0 8px; }
+/* Ghế cạnh bên đang đánh (5–6 người) rộng ra để chứa bài và nút. */
+.seat .row { flex-wrap: wrap; justify-content: center; gap: 4px; }
+.seat.side:has(.row, .hand) { width: 150px; }
+.seat.side:has(.row, .hand) .seat-box { height: 146px; left: -31px; top: 30px; }
+.seat.side .fan:not(.tiny) .playing-card { width: 36px; height: 52px; }
+.seat.side .fan:not(.tiny) .playing-card i { font-size: 18px; }
+.seat.side .fan.tight:not(.tiny) > * + * { margin-left: -10px; }
+.seat.side .big.small { min-width: 34px; min-height: 36px; padding: 0 5px; font-size: 13px; border-radius: 10px; }
+.seat.side .bets { flex-wrap: nowrap; gap: 2px; }
+.seat.side .bets .big.small { min-width: 30px; padding: 0 3px; font-size: 12px; }

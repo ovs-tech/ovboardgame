@@ -1,5 +1,7 @@
 // Luật bài cào 3 lá: hàm thuần. Không đặt tiền, ai cao nhất được 1 điểm.
-import { DECK, rankOf } from '../cards.ts';
+import { DECK } from '../cards.ts';
+import { compareKeys } from '../poker.ts';
+import { three } from '../three.ts';
 
 export type State = {
   hands: number[][];
@@ -9,15 +11,10 @@ export type State = {
   over: boolean;
 };
 
-const face = (card: number) => rankOf(card) >= 8 && rankOf(card) <= 10; // J Q K
-const value = (card: number) => (rankOf(card) === 11 ? 1 : rankOf(card) === 12 ? 2 : Math.min(rankOf(card) + 3, 10));
-
-/** Số nút 0..9; ba tây là 10, lớn nhất. */
-export const points = (hand: number[]) => (hand.every(face) ? 10 : hand.reduce((sum, c) => sum + value(c), 0) % 10);
-
 export function winners(hands: number[][]): number[] {
-  const best = Math.max(...hands.map(points));
-  return hands.flatMap((h, p) => (points(h) === best ? [p] : []));
+  const keys = hands.map(three);
+  const best = [...keys].sort(compareKeys).at(-1)!;
+  return keys.flatMap((k, p) => (compareKeys(k, best) === 0 ? [p] : []));
 }
 
 export function deal(count: number, deck: number[] = DECK, scores = Array<number>(count).fill(0)): State {

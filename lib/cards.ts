@@ -4,3 +4,5 @@ export const SUITS = ['♠', '♣', '♦', '♥'];
 export const DECK = Array.from({ length: 52 }, (_, i) => i);
 export const rankOf = (card: number) => card >> 2;
 export const cardName = (card: number) => RANKS[rankOf(card)]! + SUITS[card & 3]!;
+/** Số trên lá, át lớn nhất: 2..10, J = 11, Q = 12, K = 13, A = 14. */
+export const num = (card: number) => (rankOf(card) === 12 ? 2 : rankOf(card) + 3);

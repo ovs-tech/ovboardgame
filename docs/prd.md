@@ -8,7 +8,7 @@
 |---|---|
 | Sản phẩm | Web tĩnh, cài được như app (PWA), chơi offline |
 | Người làm game | Chủ dự án, người dùng không tự tạo game |
-| Hiện trạng | Nền tảng chạy được, có 7 game: cá ngựa, tỉ phú, cờ vua, cờ tướng, tiến lên, xì lát, bài cào |
+| Hiện trạng | Nền tảng chạy được, có 12 game: cá ngựa, tỉ phú, cờ vua, cờ tướng, tiến lên, xì lát, bài cào, phỏm, mậu binh, cát tê, liêng, xì tố |
 | Việc kế tiếp | Deploy HTTPS và chơi thử với người thật |
 
 ## 1. Bối cảnh
@@ -71,6 +71,8 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 | Cờ vua, cờ tướng | 2 | P2 | Đã có |
 | Tiến lên, xì lát | 2–4 | P2 | Đã có, chờ chơi thử |
 | Bài cào 3 lá | 2–6 | P2 | Đã có, chờ chơi thử |
+| Phỏm, mậu binh | 2–4 | P2 | Đã có, chờ chơi thử |
+| Cát tê, liêng, xì tố (tố bằng điểm ảo) | 2–6 | P2 | Đã có, chờ chơi thử |
 | Game tự thiết kế | Chưa chốt | P2 | Ý tưởng |
 
 Âm thanh, rung và hoàn tác nước đi là P1.
