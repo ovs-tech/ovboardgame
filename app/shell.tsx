@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { botSeat } from '../lib/bot';
 import type { Base } from '../lib/turn-game';
 import { useLocalMatch } from '../lib/use-local-match';
-import { botsOf } from './bot';
+import { botsOf, TurnBanner } from './bot';
 import { BoxBack, Frame } from './box';
 import { gameInfo } from './games';
 import { addPlay, saveRecords } from '../lib/share/records';
@@ -37,6 +37,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   const isBot = (seat: number) => botSeat(seat, match.numPlayers, botsOf(match));
   return (
     <Frame title={info.name} how={rules} over={!!state.over} onNew={() => start(null)}>
+      {botsOf(match) > 0 && !state.over && <TurnBanner text={`Lượt Người ${state.turn + 1}${isBot(state.turn) ? ' (máy)' : ''}`} />}
       {children(state, client.moves as Moves, () => start(match.numPlayers, match.setupData), isBot)}
     </Frame>
   );

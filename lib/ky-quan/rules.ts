@@ -10,6 +10,7 @@ export type State = {
   age: number;
   turn: number; // người đang chọn
   log: string[];
+  laid?: (Action & { seat: number })[]; // lá đã lật, để bày giữa bàn; ván lưu từ bản cũ chưa có
   winners: number[];
   over: boolean;
 };
@@ -130,7 +131,8 @@ function reveal(s: State): State {
     else me.built.push(a!.card);
     log.push(`${name(p)} ${a!.type === 'build' ? `xây ${CARDS[a!.card]!.name}` : a!.type === 'wonder' ? 'dựng kỳ quan' : 'bán một lá lấy 3 xu'}`);
   });
-  const next: State = { ...s, players, log, choices: s.choices.map(() => null), turn: 0 };
+  const laid = [...(s.laid ?? []), ...s.choices.map((a, p) => ({ ...a!, seat: p }))];
+  const next: State = { ...s, players, log, laid, choices: s.choices.map(() => null), turn: 0 };
   s.choices.forEach((a, p) => {
     if (a!.type === 'sell') return;
     const gain: Gain = a!.type === 'wonder' ? WONDERS[players[p]!.wonder]!.stages[players[p]!.stages - 1]! : CARDS[a!.card]!;

@@ -8,6 +8,7 @@ import { feedback } from '../../lib/feedback';
 import { useBot } from '../bot';
 import { Card } from '../cards';
 import { Hand, widen } from '../hand';
+import { flyFrom, Heap, useLaid } from '../pile';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
@@ -43,6 +44,12 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
   const canFold = picked !== null && plays.length > 0;
   const shown = plays.length ? plays : last;
   const top = best(shown);
+  // Các vòng trước nằm lại thành chồng.
+  const laid = useLaid(
+    [...last, ...plays].map((p) => ({ key: `${p.card}`, from: places[p.seat], node: <Card card={p.up ? p.card : null} /> })),
+    !plays.length && !last.length,
+  );
+  const old = laid.filter((x) => !shown.some((p) => `${p.card}` === x.key));
 
   return (
     <Table
@@ -84,9 +91,10 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
         };
       })}>
       <p className="hint">{over ? 'Hết ván' : `Vòng ${trick}/6${!plays.length && last.length ? ' · bài vòng trước' : ''}`}</p>
+      {old.length > 0 && <Heap small items={old} />}
       <div className="trick">
         {shown.map((p) => (
-          <figure key={`${p.seat}-${p.card}`}>
+          <figure key={`${p.seat}-${p.card}`} style={flyFrom(places[p.seat])}>
             <Card card={p.up ? p.card : null} />
             <figcaption>{p.seat + 1}{top?.seat === p.seat && ' ★'}</figcaption>
           </figure>

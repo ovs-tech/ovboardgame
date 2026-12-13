@@ -7,6 +7,7 @@ import { ThapDen } from '../../lib/thap-den/game';
 import { bidding, canBid, canPlay, NIGHTS, rankOf, suitOf, SUITS, type State } from '../../lib/thap-den/rules';
 import { useBot } from '../bot';
 import { Face, Peek } from '../peek';
+import { flyFrom, Heap, useLaid } from '../pile';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
@@ -27,6 +28,12 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
     moves[move]!(...args);
   }, state);
   const shown = trick.length ? trick : last;
+  // Các nước trước của đêm này nằm lại thành chồng.
+  const laid = useLaid(
+    bidding(state) ? [] : [...last, ...trick].map((t) => ({ key: `${t.card}`, from: places[t.by], node: card(t.card) })),
+    bidding(state),
+  );
+  const old = laid.filter((x) => !shown.some((t) => `${t.card}` === x.key));
 
   return (
     <Table
@@ -56,7 +63,8 @@ function Round({ state, moves, rematch, isBot }: { state: State; moves: Moves; r
         ),
       }))}>
       <p className="status">Đêm {night}/{NIGHTS} · đèn chủ <span style={{ color: SUITS[suitOf(trump)]!.color }}>{SUITS[suitOf(trump)]!.name}</span></p>
-      <div className="trick">{shown.map((t) => <figure key={t.card}>{card(t.card)}<figcaption>Người {t.by + 1}</figcaption></figure>)}</div>
+      {old.length > 0 && <Heap small items={old} />}
+      <div className="trick">{shown.map((t) => <figure key={t.card} style={flyFrom(places[t.by])}>{card(t.card)}<figcaption>Người {t.by + 1}</figcaption></figure>)}</div>
       {!trick.length && last.length > 0 && <p className="hint">Nước vừa rồi</p>}
     </Table>
   );

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { isMuted, setMuted, unlockAudio } from '../lib/feedback';
+import { Thinking } from './bot';
 import { SEATS_KEY, type GameInfo } from './games';
 
 export function Chips<T extends string | number | boolean>({ label, value, options, onChange }: {
@@ -141,6 +142,7 @@ export function Frame({ title, how, over, onNew, children }: {
         </button>
       </header>
       {children}
+      <Thinking />
       <button className="guide-tab" onClick={() => setGuide(true)}>Tờ hướng dẫn</button>
       {guide && <Guide title={title} how={how} onClose={() => setGuide(false)} />}
     </main>
