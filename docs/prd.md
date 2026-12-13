@@ -37,9 +37,10 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 - Game mà mọi người đều thấy toàn bộ bàn chơi
 - Game bài chung một máy: bài úp, chủ bài tự nặn hoặc cầm lên xem
 - Game dân gian hoặc tự thiết kế
+- Phòng nhiều máy cho nhóm ngồi cạnh nhau, một máy làm chủ phòng (đang thử với Mật danh; lúc vào phòng cần internet, máy chủ bắt tay của PeerJS thấy địa chỉ IP)
 
 **Ngoài phạm vi**
-- Chơi online, ghép phòng
+- Chơi từ xa qua internet, ghép phòng với người lạ
 - Công cụ cho người dùng tự tạo game
 - Game bài đặt tiền
 - Tài khoản, đăng nhập, backend

@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 OV Board Game is an offline-capable static PWA holding several pass-and-play board games on one phone or tablet. Requirements, scope and milestones (in Vietnamese): @docs/prd.md
 
-- Out of scope: online play, accounts or any backend, betting with money, commercial board game names or art.
+- Out of scope: play over the internet (rooms are only for people sitting together), accounts or any backend, betting with money, commercial board game names or art.
 - UI text and code comments are written in Vietnamese.
 - It should feel like playing a real board game: players shake and throw the dice, drag their own pieces, squeeze their cards, and each sits at their own side of the screen with their own controls (no shared action button). The app still does bookkeeping (scores, rent, skipping turns).
 
@@ -40,7 +40,9 @@ In cờ cá ngựa, `State.turn` is the seat index (`ctx.currentPlayer`), not th
 
 Games other than cờ cá ngựa keep `turn` and `over` in their `State` and share the plumbing: `turnGame` in `lib/turn-game.ts` builds the boardgame.io `Game` from pure actions, and `app/shell.tsx` with `app/box.tsx` provides the setup screen and in-game frame. UI design reference: `docs/design/`. Their storage keys are `ovbg.<name>.v1`, or `.v2` for games that declare `seats`.
 
-`turnGame`'s fourth argument (`Seats`) says who may act out of turn (`seated`, `anyone`, `actor`) and what each seat may see (`view`, ignored on a shared device). The acting seat comes from `playerID`, never from a move argument; `seatMoves` in `lib/use-local-match.ts` switches it, so UI and bots call `moves.<name>(seat, ...)` for `seated` moves. A button or move usable by a player whose turn it is not must be declared there, or it will be rejected once each player has their own device. A game with hidden information needs a `view` before it can be played across devices. Shared interaction pieces: `app/table.tsx` (per-player seats rotated towards each side), `app/dice.tsx` (3D dice), `app/drag.ts` (drag pieces on an SVG board), `app/cards.tsx` (squeeze cards). Hidden hands stay face down until their owner squeezes or picks them up.
+`turnGame`'s fourth argument (`Seats`) says who may act out of turn (`seated`, `anyone`, `actor`) and what each seat may see (`view`, ignored on a shared device). The acting seat comes from `playerID`, never from a move argument; `seatMoves` in `lib/use-local-match.ts` switches it, so UI and bots call `moves.<name>(seat, ...)` for `seated` moves. A button or move usable by a player whose turn it is not must be declared there, or it will be rejected once each player has their own device. A game with hidden information needs a `view` before it can be played across devices.
+
+Multi-device rooms (only Mật danh so far): the host phone runs the master in its browser and others join over WebRTC (`@boardgame.io/p2p`, public PeerJS broker, so joining needs internet). `app/net.tsx` connects; `netGame` in `lib/net-match.ts` wraps the game. boardgame.io sends the unfiltered initial state, random seed included, to every client, so a room opens on a redacted board and the host's `redeal` move deals the real match with `Math.random`. Never put secrets in the state `setup` returns for a room. The match lives in the host's memory: reloading the host starts a new one. Shared interaction pieces: `app/table.tsx` (per-player seats rotated towards each side), `app/dice.tsx` (3D dice), `app/drag.ts` (drag pieces on an SVG board), `app/cards.tsx` (squeeze cards). Hidden hands stay face down until their owner squeezes or picks them up.
 
 Computer players: `lib/<game>/bot.ts` picks the move (seeing only what that seat may see), the game screen runs it with `useBot` from `app/bot.tsx`; the bot seats are the last ones and are stored in the match's `setupData.bots`.
 

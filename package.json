@@ -10,6 +10,7 @@
     "test": "tsx --test lib/*/*.test.ts"
   },
   "dependencies": {
+    "@boardgame.io/p2p": "^0.4.4",
     "boardgame.io": "^0.50.2",
     "next": "^16.5.1",
     "react": "^19.3.1",

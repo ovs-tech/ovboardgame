@@ -2,9 +2,10 @@
 export type Colour = 0 | 1 | 2 | 3; // 0 đỏ, 1 xanh, 2 dân thường, 3 sát thủ
 export type State = {
   words: string[];
-  key: Colour[];
+  key: (Colour | -1)[]; // -1: máy này không được biết
   shown: boolean[];
   team: number;
+  first: number; // đội đi trước, có 9 từ
   clue: { text: string; count: number } | null;
   left: number; // số lần đoán còn lại
   turn: number; // ghế bấm máy, luôn 0 vì cả bàn dùng chung
@@ -21,11 +22,18 @@ export function deal(shuffle: Shuffle, pool: string[]): State {
   ] as Colour[]);
   return {
     words: shuffle(pool).slice(0, 25), key, shown: Array(25).fill(false),
-    team: first, clue: null, left: 0, turn: 0, winner: null, over: false,
+    team: first, first, clue: null, left: 0, turn: 0, winner: null, over: false,
   };
 }
 
-export const remaining = (s: State, team: number) => s.key.filter((k, i) => k === team && !s.shown[i]).length;
+// Đếm từ số từ đã lật để máy không biết sơ đồ cũng đếm được.
+export const remaining = (s: State, team: number) =>
+  (team === s.first ? 9 : 8) - s.key.filter((k, i) => k === team && s.shown[i]).length;
+
+// Khi mỗi người một máy: ghế 0 là bàn chung, ghế 1 và 2 là đội trưởng Đỏ và Xanh.
+export const spymaster = (team: number) => team + 1;
+export const view = (s: State, seat: number | null): State =>
+  s.over || seat === spymaster(0) || seat === spymaster(1) ? s : { ...s, key: s.key.map((k, i) => (s.shown[i] ? k : -1)) };
 
 export function hint(s: State, text: string, count: number): State {
   const word = text.trim();

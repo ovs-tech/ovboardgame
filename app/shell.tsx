@@ -12,10 +12,12 @@ import { useFinish } from './report';
 
 export type Moves = Record<string, (...args: unknown[]) => void>;
 
-export function Shell<S extends Base & Record<string, unknown>>({ game, players = [2, 3, 4], rules, children }: {
+export function Shell<S extends Base & Record<string, unknown>>({ game, players = [2, 3, 4], rules, extra, children }: {
   game: TurnGame<S>;
   players?: number[];
   rules: string[];
+  /** Thêm vào mặt sau hộp, ví dụ nút chơi nhiều máy. */
+  extra?: ReactNode;
   children: (state: S, moves: Moves, rematch: () => void, isBot: (seat: number) => boolean) => ReactNode;
 }) {
   const { match, client, state: bgio, start } = useLocalMatch(game, `ovbg.${game.name}.v${game.seats ? 2 : 1}`);
@@ -29,7 +31,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   if (!match || !bgio || !moves) {
     return (
       <BoxBack info={info} players={players} how={rules}
-        mode={(humans) => <p className="mode">Kiểu chơi: {humans === 1 ? 'một mình' : 'đặt giữa bàn'}</p>}
+        mode={(humans) => <><p className="mode">Kiểu chơi: {humans === 1 ? 'một mình' : 'đặt giữa bàn'}</p>{extra}</>}
         onOpen={({ players: n, bots }) => start(n, { bots })} />
     );
   }
