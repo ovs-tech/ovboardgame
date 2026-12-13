@@ -1,17 +1,20 @@
 'use client';
 // Kết nối nhiều máy: một máy mở phòng (ghế 0), máy khác vào bằng link có mã phòng và số ghế.
 import { Client } from 'boardgame.io/client';
+import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
-import { netGame } from '../lib/net-match';
+import { netGame, roomMoves } from '../lib/net-match';
 import type { TurnGame } from '../lib/turn-game';
+import { appUrl, Qr, SendButton } from './report';
 import type { Moves } from './shell';
 
 export interface Room {
   id: string;
   seat: number; // 0 là máy chủ phòng
+  devices: number;
 }
 
-/** `?phong=mã&ghe=n` là máy khách; máy chủ phòng nhớ mã trong phiên để tải lại vẫn đúng phòng. */
+/** `?phong=mã&ghe=n&may=số` là máy khách; máy chủ phòng nhớ mã trong phiên để tải lại vẫn đúng phòng. */
 export function useRoom(slug: string) {
   const key = `ovbg.${slug}.phong`;
   // undefined: chưa đọc; null: chơi một máy.
@@ -20,13 +23,13 @@ export function useRoom(slug: string) {
     const query = new URLSearchParams(location.search);
     const id = query.get('phong');
     const seat = Number(query.get('ghe'));
-    const own = sessionStorage.getItem(key);
-    setRoom(id && seat > 0 ? { id, seat } : own ? { id: own, seat: 0 } : null);
+    const [own, size] = sessionStorage.getItem(key)?.split(':') ?? [];
+    setRoom(id && seat > 0 ? { id, seat, devices: Number(query.get('may')) } : own ? { id: own, seat: 0, devices: Number(size) } : null);
   }, [key]);
-  const open = () => {
+  const open = (devices: number) => {
     const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');
-    sessionStorage.setItem(key, id);
-    setRoom({ id, seat: 0 });
+    sessionStorage.setItem(key, `${id}:${devices}`);
+    setRoom({ id, seat: 0, devices });
   };
   const leave = () => {
     sessionStorage.removeItem(key);
@@ -57,7 +60,7 @@ function rejoining<T extends (opts: any) => any>(factory: T): T {
   }) as T;
 }
 
-export function NetMatch<S extends Record<string, unknown>>({ game, devices, room, children }: {
+function NetMatch<S extends Record<string, unknown>>({ game, devices, room, children }: {
   game: TurnGame<S>;
   devices: number;
   room: Room;
@@ -80,11 +83,12 @@ export function NetMatch<S extends Record<string, unknown>>({ game, devices, roo
         multiplayer: rejoining(P2P({ isHost: room.seat === 0, onError: (e) => setError(e.message) })),
         debug: false,
       });
+      const moves = roomMoves(client, game.seats?.seated); // giữ nguyên giữa các lần vẽ
       const unsubscribe = client.subscribe((s) => {
         if (!s) return;
         if (room.seat === 0 && (s.G as { waiting?: boolean }).waiting) setTimeout(() => client.moves.redeal!());
         const joined = Array.from({ length: devices }, (_, i) => !!client.matchData?.[i]?.isConnected);
-        setSnapshot({ state: s.G, moves: client.moves as Moves, joined, online: s.isConnected });
+        setSnapshot({ state: s.G, moves, joined, online: s.isConnected });
       });
       client.start();
       stop = () => { unsubscribe(); client.stop(); };
@@ -116,5 +120,54 @@ export function NetMatch<S extends Record<string, unknown>>({ game, devices, roo
         : !snapshot.online ? <p className="status">Mất kết nối với phòng, đang nối lại…</p>
         : children(snapshot.state, snapshot.moves, snapshot.joined)}
     </>
+  );
+}
+
+/** Màn hình trong phòng: nút rời phòng, máy chủ phòng mời từng người một, rồi tới bàn. */
+export function RoomScreen<S extends Record<string, unknown>>({ game, room, leave, guests, note, children }: {
+  game: TurnGame<S>;
+  room: Room;
+  leave: () => void;
+  /** Các máy cần mời, ghế 1 trở đi. */
+  guests: string[];
+  /** Dòng nhắc trên máy khách. */
+  note?: string;
+  children: (state: S, moves: Moves) => ReactNode;
+}) {
+  const [invite, setInvite] = useState(true);
+  return (
+    <main className="screen game">
+      <header style={{ display: 'flex', justifyContent: 'space-between', gap: 24 }}>
+        <button className="link" onClick={() => { if (confirm(room.seat ? 'Rời phòng?' : 'Đóng phòng? Ván đang chơi sẽ mất.')) leave(); }}>
+          {room.seat ? 'Rời phòng' : 'Đóng phòng'}
+        </button>
+        <Link href="/" className="back">Cất hộp</Link>
+      </header>
+      {room.seat > 0 && note && <p className="hint">{note}</p>}
+      <NetMatch game={game} devices={room.devices} room={room}>
+        {(state, moves, joined) => {
+          const next = guests.findIndex((_, i) => !joined[i + 1]);
+          const url = appUrl(`/${game.name}/?phong=${room.id}&ghe=${next + 1}&may=${room.devices}`);
+          return (
+            <>
+              {room.seat === 0 && next >= 0 && (
+                <>
+                  <button className="link" aria-expanded={invite} onClick={() => setInvite(!invite)}>
+                    Đã vào {guests.filter((_, i) => joined[i + 1]).length}/{guests.length} · còn chờ {guests[next]}
+                  </button>
+                  {invite && (
+                    <div>
+                      <Qr url={url} caption={`${guests[next]} quét`} />
+                      <SendButton label="Gửi link" text={`Vào phòng, bạn là ${guests[next]}`} url={url} />
+                    </div>
+                  )}
+                </>
+              )}
+              {children(state, moves)}
+            </>
+          );
+        }}
+      </NetMatch>
+    </main>
   );
 }

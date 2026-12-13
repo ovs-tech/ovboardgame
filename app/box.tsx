@@ -67,7 +67,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
   info: GameInfo;
   players: number[];
   /** Kiểu chơi, tuỳ theo số người là người thật. */
-  mode?: (humans: number) => ReactNode;
+  mode?: (humans: number, players: number) => ReactNode;
   how: string[];
   house?: ReactNode;
   onOpen: (seating: Seating) => void;
@@ -115,7 +115,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
             options={Array.from({ length: count }, (_, i): [string, number] => [i ? String(i) : 'Không', i])}
             onChange={setFriendBots} />
         )}
-        {mode?.(seating.players - seating.bots)}
+        {mode?.(seating.players - seating.bots, seating.players)}
         <button className="primary-btn open" onClick={open}>Mở hộp</button>
       </div>
       {guide && <Guide title={info.name} how={how} house={house} onClose={() => setGuide(false)} action={{ label: 'Bày bàn', run: open }} />}

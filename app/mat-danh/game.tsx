@@ -1,12 +1,10 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { MatDanh } from '../../lib/mat-danh/game';
 import { remaining, spymaster, type State } from '../../lib/mat-danh/rules';
-import { NetMatch, useRoom, type Room } from '../net';
-import { appUrl, Qr, SendButton } from '../report';
+import { RoomScreen, useRoom } from '../net';
 import { Shell, type Moves } from '../shell';
 
 const RULES = [
@@ -73,56 +71,21 @@ function Round({ state, moves, rematch, seat = null }: { state: State; moves: Mo
   );
 }
 
-/** Phòng nhiều máy: bàn chung ở máy chủ phòng, mỗi đội trưởng một máy. */
-function Online({ room, leave }: { room: Room; leave: () => void }) {
-  const [invite, setInvite] = useState(true);
-  return (
-    <main className="screen game">
-      <header style={{ display: 'flex', justifyContent: 'space-between', gap: 24 }}>
-        <button className="link" onClick={() => { if (confirm(room.seat ? 'Rời phòng?' : 'Đóng phòng? Ván đang chơi sẽ mất.')) leave(); }}>
-          {room.seat ? 'Rời phòng' : 'Đóng phòng'}
-        </button>
-        <Link href="/" className="back">Cất hộp</Link>
-      </header>
-      {room.seat > 0 && <p className="hint">Máy của đội trưởng {TEAMS[room.seat - 1]}. Đừng cho người khác xem.</p>}
-      <NetMatch game={MatDanh} devices={3} room={room}>
-        {(state, moves, joined) => (
-          <>
-            {room.seat === 0 && (
-              <>
-                <button className="link" onClick={() => setInvite(!invite)}>
-                  {TEAMS.map((t, i) => `Đội trưởng ${t}: ${joined[spymaster(i)] ? 'đã vào' : 'chưa vào'}`).join(' · ')}
-                </button>
-                {invite && !TEAMS.every((_, i) => joined[spymaster(i)]) && (
-                  <div className="row">
-                    {TEAMS.map((t, i) => {
-                      const url = appUrl(`/mat-danh/?phong=${room.id}&ghe=${spymaster(i)}`);
-                      return (
-                        <div key={t}>
-                          <Qr url={url} caption={`Đội trưởng ${t} quét`} />
-                          <SendButton label="Gửi link" text={`Vào làm đội trưởng ${t}`} url={url} />
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
-            <Round state={state} moves={moves} seat={room.seat} rematch={() => moves.redeal!()} />
-          </>
-        )}
-      </NetMatch>
-    </main>
-  );
-}
-
 export function Game() {
   const { room, open, leave } = useRoom('mat-danh');
   if (room === undefined) return null;
-  if (room) return <Online room={room} leave={leave} />;
+  if (room) {
+    // Bàn chung ở máy chủ phòng, mỗi đội trưởng một máy (ghế 1, 2).
+    return (
+      <RoomScreen game={MatDanh} room={room} leave={leave} guests={TEAMS.map((t) => `Đội trưởng ${t}`)}
+        note={`Máy của đội trưởng ${TEAMS[room.seat - 1]}. Đừng cho người khác xem.`}>
+        {(state, moves) => <Round state={state} moves={moves} seat={room.seat} rematch={() => moves.redeal!()} />}
+      </RoomScreen>
+    );
+  }
   return (
     <Shell game={MatDanh} players={[4, 5, 6, 7, 8]} rules={RULES}
-      extra={<button className="link" onClick={open}>Chơi nhiều máy: đội trưởng xem sơ đồ trên máy riêng</button>}>
+      extra={() => <button className="link" onClick={() => open(3)}>Chơi nhiều máy: đội trưởng xem sơ đồ trên máy riêng</button>}>
       {(state, moves, rematch) => <Round state={state} moves={moves} rematch={rematch} />}
     </Shell>
   );

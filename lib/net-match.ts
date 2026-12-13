@@ -40,3 +40,16 @@ export function netGame<S extends Record<string, unknown>>(game: TurnGame<S>): G
     },
   };
 }
+
+/**
+ * Giao diện gọi `moves.<tên>(ghế, ...)` cho nước seated như khi chơi một máy.
+ * Trong phòng, ghế đã là playerID của máy nên bỏ tham số đó đi.
+ */
+export function roomMoves(
+  client: { moves: Record<string, (...args: any[]) => void> },
+  seated: string[] = [],
+): Record<string, (...args: unknown[]) => void> {
+  return Object.fromEntries(Object.keys(client.moves).map((name) => [name, (...args: unknown[]) => {
+    client.moves[name]!(...(seated.includes(name) ? args.slice(1) : args));
+  }]));
+}
