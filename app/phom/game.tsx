@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { bot } from '../../lib/phom/bot';
 import { Phom } from '../../lib/phom/game';
@@ -19,7 +20,7 @@ const RULES = [
   'Thua mất 1 điểm, móm (không có phỏm) mất 2. Ù (còn tối đa 1 lá rác) thắng ngay, mỗi người mất 2.',
   'Chưa tính gửi bài, ăn chốt và đền.',
 ];
-const name = (seat: number) => `Người ${seat + 1}`;
+const name = (seat: number) => `${who(seat)}`;
 
 function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBot: (seat: number) => boolean; seat: number | null }) {
   const { turn, hands, discards, eaten, scores, over, result, phase, deck, last } = state;

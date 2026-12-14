@@ -1,6 +1,7 @@
 'use client';
 // Giao diện chung cho liêng và xì tố: nặn bài úp, tố bằng điểm ảo.
 
+import { who } from '../lib/names';
 import { useEffect } from 'react';
 import { MAX_RAISES, RAISES, toCall, type State } from '../lib/betting';
 import type { BotMove } from '../lib/bot';
@@ -49,7 +50,7 @@ function Round({ state, moves, isBot, seat, bot, faceUp, label }: Props & {
           content: (
             <>
               <p className="name">
-                Người {p + 1}{isBot(p) && ' (máy)'} · {scores[p]} điểm
+                {who(p)}{isBot(p) && ' (máy)'} · {scores[p]} điểm
                 {folded[p] ? ' · úp' : bets[p]! > 0 && !over ? ` · bỏ ${bets[p]}` : ''}
                 {showdown && !folded[p] && ` · ${label(hand)}`}{winners.includes(p) && ' · Thắng'}
               </p>
@@ -74,7 +75,7 @@ function Round({ state, moves, isBot, seat, bot, faceUp, label }: Props & {
         };
       })}>
       <p className="status">Gà: {pot}</p>
-      {!over && <p className="hint">Tới Người {turn + 1}</p>}
+      {!over && <p className="hint">Tới {who(turn)}</p>}
     </Table>
   );
 }

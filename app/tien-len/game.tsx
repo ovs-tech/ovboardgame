@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { bot } from '../../lib/tien-len/bot';
 import { TienLen } from '../../lib/tien-len/game';
@@ -20,7 +21,7 @@ const RULES = [
   '3 đôi thông chặt 1 heo; tứ quý chặt 1 heo, đôi heo, 3 đôi thông; 4 đôi thông chặt cả tứ quý.',
   'Bỏ lượt thì nghỉ tới hết vòng. Chưa tính tới trắng và thối heo.',
 ];
-const name = (seat: number) => `Người ${seat + 1}`;
+const name = (seat: number) => `${who(seat)}`;
 function Round({ state, moves, rematch, isBot, seat }: {
   state: State;
   moves: Moves;

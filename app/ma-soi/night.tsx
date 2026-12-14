@@ -1,5 +1,6 @@
 'use client';
 // Một lượt gọi trong đêm. Vai không còn làm được gì vẫn được gọi rồi tự qua, để không lộ ai đã chết.
+import { who } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
 import { canAct, holder, mustSteal, neighbours, OPTIONAL, picks, targets, type State, type Step } from '../../lib/ma-soi/rules';
 import { ROLES } from '../../lib/ma-soi/roles';
@@ -85,7 +86,7 @@ export function Night({ state, moves, you }: {
       <p>{hint}</p>
 
       {able && (step === 'alpha' || step === 'witch') && victim !== null && (step === 'alpha' || state.potions.heal) && (
-        <p className="ms-red">Bầy sói cắn Người {victim + 1}.</p>
+        <p className="ms-red">Bầy sói cắn {who(victim)}.</p>
       )}
       {checked && (
         <h2 className={found ? 'ms-red' : 'ms-gold'}>

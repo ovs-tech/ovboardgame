@@ -492,3 +492,21 @@ button:disabled { cursor: default; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; translate: 0 16px; } }
 @media (prefers-reduced-motion: reduce) { .pause-back, .pause-card { animation: none; } }
+
+/* Phòng nhiều máy */
+.name-field { min-height: 40px; min-width: 0; width: 12em; padding: 0 12px; border-radius: 10px; border: 0; font: inherit; user-select: text; }
+.room-menu { width: min(92vw, 420px); max-height: 90dvh; padding: 16px; border: 2px solid var(--line); border-radius: 14px; background: var(--wood); color: var(--paper); }
+.room-menu::backdrop { background: rgb(0 0 0 / .6); }
+.room-menu header, .room-menu li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.room-menu ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.room-menu .invite { display: grid; justify-items: center; gap: 4px; }
+.debug { flex: none; max-height: 28dvh; overflow: auto; font-size: 11px; background: rgb(0 0 0 / .45); border-radius: 8px; padding: 4px 8px; }
+.debug pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.open-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+.primary-btn.open small { display: block; font: 400 13px var(--font-body), sans-serif; }
+.primary-btn.open.many { background: var(--gold); color: var(--ink); }
+.primary-btn.open:disabled { opacity: .45; cursor: default; }
+.name-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
+.pause-card .name-field { border: 1px solid var(--line); }
+/* Hai cách mở to bằng nhau, hẹp thì xếp chồng. */
+.open-row > .primary-btn.open { flex: 1 1 240px; max-width: 340px; padding: 14px 16px; line-height: 1.2; }

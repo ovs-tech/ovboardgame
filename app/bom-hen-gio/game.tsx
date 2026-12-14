@@ -1,5 +1,6 @@
 'use client';
 
+import { who as seatName } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { actor, bot } from '../../lib/bom-hen-gio/bot';
 import { BomHenGio } from '../../lib/bom-hen-gio/game';
@@ -70,7 +71,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === who,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {alive[p] ? `${h.length} lá` : '💥'}{winner === p && ' · Thắng!'}</p>
+            <p className="name">{seatName(p)}{isBot(p) && ' (máy)'} · {alive[p] ? `${h.length} lá` : '💥'}{winner === p && ' · Thắng!'}</p>
             {!over && own(p) && alive[p] && (
               <>
                 {seatHere !== null && p !== favor && !(p === turn && favor === null && !pending && !placing) && (
@@ -86,7 +87,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
                     {usable && needs && target === null && (
                       <div className="row">
                         {hands.map((other, t) => t !== p && alive[t] && other.length > 0 && (
-                          <button key={t} className="big small" onClick={() => (kinds.length === 3 ? setTarget(t) : send(t))}>→ Người {t + 1}</button>
+                          <button key={t} className="big small" onClick={() => (kinds.length === 3 ? setTarget(t) : send(t))}>→ {seatName(t)}</button>
                         ))}
                       </div>
                     )}
@@ -124,7 +125,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
       <Face icon="🂠" title={`Nọc ${deck.length}`} />
       {laid.length > 0 && <Heap items={laid} />}
       <GameLog lines={[log]} />
-      <p className="hint">{over ? 'Hết ván' : `Người ${turn + 1}${owed > 1 ? ` còn ${owed} lượt` : ''}`}</p>
+      <p className="hint">{over ? 'Hết ván' : `${seatName(turn)}${owed > 1 ? ` còn ${owed} lượt` : ''}`}</p>
       {pending && <button className="big small primary" onClick={() => moves.resolve!()}>{pending.nopes % 2 ? 'Đành chịu' : 'Cho qua'}</button>}
     </Table>
   );

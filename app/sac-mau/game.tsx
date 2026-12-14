@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/sac-mau/bot';
@@ -47,7 +48,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {hand.length} lá{called[p] && ' · đã hô'}{winner === p && ' · Thắng!'}</p>
+            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {hand.length} lá{called[p] && ' · đã hô'}{winner === p && ' · Thắng!'}</p>
             {!over && own(p) && (seatHere !== null || p === turn) && (
               <Peek turnKey={turn}>
                 {wild === null ? (
@@ -75,7 +76,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
               <button className="big small primary" onClick={() => moves.shout!(p)}>Còn một lá!</button>
             )}
             {!over && exposed !== null && exposed !== p && own(p) && (
-              <button className="link" onClick={() => moves.catchOut!()}>Bắt lỗi Người {exposed + 1}</button>
+              <button className="link" onClick={() => moves.catchOut!()}>Bắt lỗi {who(exposed)}</button>
             )}
             {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Chia bài</button>}
           </>

@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/mat-tham/bot';
@@ -39,7 +40,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'}{winner === p && ' · Thắng!'}</p>
+            <p className="name">{who(p)}{isBot(p) && ' (máy)'}{winner === p && ' · Thắng!'}</p>
             <div className="row spies">
               {hand.map((t, i) => (
                 <button key={t.card} disabled={!human || p === turn || t.shown} aria-pressed={aim?.[0] === p && aim[1] === i} onClick={() => setAim([p, i])}>

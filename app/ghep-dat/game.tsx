@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/ghep-dat/bot';
@@ -77,7 +78,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {score} điểm · {supply[p]}♟{winners.includes(p) && ' · Thắng!'}</p>
+            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {score} điểm · {supply[p]}♟{winners.includes(p) && ' · Thắng!'}</p>
             {human && p === turn && (
               <>
                 <div className="row">

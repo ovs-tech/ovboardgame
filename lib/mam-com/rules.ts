@@ -1,4 +1,5 @@
 // Mâm cơm nhà: chọn một món, chuyền phần còn lại. Ba bữa, mâm đủ món mới ngon.
+import { who } from '../names';
 import { hide } from '../cards.ts';
 export const DISHES = [
   { name: 'Cơm', icon: '🍚', color: '#fff', n: 22 },
@@ -74,7 +75,7 @@ export function pick(s: State, dish: number): State {
   const gained = trays.map(trayScore);
   const sweets = s.sweets.map((x, p) => x + trays[p]!.filter((d) => d === CHE).length);
   const scores = s.scores.map((x, p) => x + gained[p]!);
-  const log = `Bữa ${s.round}: ${gained.map((g, p) => `Người ${p + 1} +${g}`).join(', ')}`;
+  const log = `Bữa ${s.round}: ${gained.map((g, p) => `${who(p)} +${g}`).join(', ')}`;
   if (s.round < ROUNDS) return serve({ ...next, scores, sweets, log, round: s.round + 1 });
 
   // Tráng miệng: nhiều chè nhất +6, ít nhất -6 (từ 3 người).

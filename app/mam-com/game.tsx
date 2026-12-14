@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/mam-com/bot';
@@ -36,7 +37,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {score} điểm{winners.includes(p) && ' · Thắng!'}</p>
+            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {score} điểm{winners.includes(p) && ' · Thắng!'}</p>
             <p className="hint">{trays[p]!.map((d) => DISHES[d]!.icon).join('')} = {trayScore(trays[p]!)} · chè để dành {sweets[p]}{picks[p] !== null && ' · đã chọn'}</p>
             {!over && own(p) && (seatHere !== null || p === turn) && (
               <Peek turnKey={`${turn}-${hands[p]!.length}`} label="Chạm để gắp món">

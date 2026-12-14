@@ -1,5 +1,6 @@
 'use client';
 // Chuyền máy: mỗi người giữ nút để xem vai của mình.
+import { who } from '../../lib/names';
 import { useState } from 'react';
 import { unlockAudio } from '../../lib/feedback';
 import { ROLES } from '../../lib/ma-soi/roles';
@@ -20,7 +21,7 @@ export function Deal({ state, moves, seat }: {
   return (
     <div className="ms">
       <p className="ms-gold">{seat === undefined ? `Chia vai · người ${viewer + 1} trong ${state.players}` : `Đã xem ${state.viewing}/${state.players}`}</p>
-      <h2>{seat === undefined ? `Đưa máy cho Người ${viewer + 1}` : `Bạn là Người ${viewer + 1}`}</h2>
+      <h2>{seat === undefined ? `Đưa máy cho ${who(viewer)}` : `Bạn là ${who(viewer)}`}</h2>
       <div className="ms-card">
         {held ? (
           <>

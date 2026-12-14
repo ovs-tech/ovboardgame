@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useState } from 'react';
 import { bot } from '../../lib/bai-cao/bot';
 import { BaiCao } from '../../lib/bai-cao/game';
@@ -41,7 +42,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
         content: (
           <>
             <p className="name">
-              Người {p + 1}{isBot(p) && ' (máy)'}{shown[p] && `: ${threeName(hand)}`}{best.includes(p) && ' · Thắng'} · {scores[p]} điểm
+              {who(p)}{isBot(p) && ' (máy)'}{shown[p] && `: ${threeName(hand)}`}{best.includes(p) && ' · Thắng'} · {scores[p]} điểm
             </p>
             <div className="fan">
               {hand.map((c) => (shown[p] || opened.includes(c)

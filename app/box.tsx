@@ -63,7 +63,7 @@ export interface Seating {
 }
 
 /** Mặt sau hộp: giới thiệu, mấy người, kiểu chơi, tờ hướng dẫn, mở hộp. */
-export function BoxBack({ info, players, mode, how, house, onOpen }: {
+export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomLabel }: {
   info: GameInfo;
   players: number[];
   /** Kiểu chơi, tuỳ theo số người là người thật. */
@@ -71,6 +71,10 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
   how: string[];
   house?: ReactNode;
   onOpen: (seating: Seating) => void;
+  /** Cho chơi mỗi người một máy. */
+  onRoom?: (players: number) => void;
+  /** Dòng dưới nút chơi nhiều máy. */
+  roomLabel?: string;
 }) {
   const max = Math.max(...players);
   const [solo, setSolo] = useState(false);
@@ -116,7 +120,15 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
             onChange={setFriendBots} />
         )}
         {mode?.(seating.players - seating.bots, seating.players)}
-        <button className="primary-btn open" onClick={open}>Mở hộp</button>
+        <div className="open-row">
+          {onRoom && (
+            <button className="primary-btn open many" disabled={seating.bots > 0} onClick={() => { unlockAudio(); onRoom(seating.players); }}>
+              Chơi nhiều máy
+              <small>{seating.bots > 0 ? 'khi không có máy chơi thay' : roomLabel ?? `${seating.players} người, mỗi người một máy`}</small>
+            </button>
+          )}
+          <button className="primary-btn open" onClick={open}>Mở hộp<small>chơi trên máy này</small></button>
+        </div>
       </div>
       {guide && <Guide title={info.name} how={how} house={house} onClose={() => setGuide(false)} action={{ label: 'Bày bàn', run: open }} />}
     </main>
@@ -124,11 +136,16 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
 }
 
 /** Khung lúc đang chơi: một thanh mỏng với nút menu và dòng nhật ký, còn lại dành cho bàn. */
-export function Frame({ title, how, over, onNew, children }: {
+export function Frame({ title, how, over, onNew, room, items, foot, children }: {
   title: string;
   how: string[];
   over: boolean;
-  onNew: () => void;
+  onNew?: () => void;
+  room?: boolean;
+  /** Mục thêm trong menu; gọi `close` để đóng menu. */
+  items?: (close: () => void) => ReactNode;
+  /** Nằm dưới bàn, ngoài phần thu nhỏ. */
+  foot?: ReactNode;
   children: ReactNode;
 }) {
   const [muted, setMutedState] = useState(false);
@@ -137,9 +154,9 @@ export function Frame({ title, how, over, onNew, children }: {
   const [menu, setMenu] = useState(false);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   useEffect(() => {
-    setPaused(menu || guide);
+    setPaused(!room && (menu || guide));
     return () => setPaused(false);
-  }, [menu, guide]);
+  }, [menu, guide, room]);
   return (
     <main className="screen game" onPointerDown={unlockAudio}>
       <div className="topbar">
@@ -151,12 +168,13 @@ export function Frame({ title, how, over, onNew, children }: {
       <LogSlot.Provider value={slot}>
         <Fit>{children}</Fit>
       </LogSlot.Provider>
+      {foot}
       <Thinking />
       {menu && !guide && (
-        <PauseMenu title={title} over={over} muted={muted}
+        <PauseMenu title={title} over={over} muted={muted} room={room} extra={items?.(() => setMenu(false))}
           onMute={() => { setMuted(!muted); setMutedState(!muted); }}
           onGuide={() => setGuide(true)}
-          onNew={() => { setMenu(false); onNew(); }}
+          onNew={onNew && (() => { setMenu(false); onNew(); })}
           onClose={() => setMenu(false)} />
       )}
       {guide && <Guide title={title} how={how} onClose={() => setGuide(false)} />}

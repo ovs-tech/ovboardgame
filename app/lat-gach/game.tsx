@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/lat-gach/bot';
@@ -69,7 +70,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {b.score} điểm{winners.includes(p) && ' · Thắng!'}</p>
+            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {b.score} điểm{winners.includes(p) && ' · Thắng!'}</p>
             <Wall board={b} color={pick?.[1] ?? null} onRow={human && p === turn && pick ? put : undefined} />
             <div className="row">
               <span className="hint">Sàn: {b.floor.length ? b.floor.map((t, i) => (t === FIRST ? <b key={i}>①</b> : <span key={i} style={{ color: COLORS[t] }}>■</span>)) : '—'}</span>

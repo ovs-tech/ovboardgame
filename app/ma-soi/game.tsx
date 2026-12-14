@@ -26,7 +26,7 @@ export function Game() {
   if (room === undefined) return null;
   if (room) {
     return (
-      <RoomScreen game={MaSoiRoom} room={room} leave={leave}
+      <RoomScreen game={MaSoiRoom} rules={RULES} room={room} leave={leave}
         guests={Array.from({ length: room.devices - 1 }, (_, i) => `Người ${i + 2}`)}>
         {(state, moves) => <RoomTable state={state} moves={moves} seat={room.seat} />}
       </RoomScreen>
@@ -34,9 +34,7 @@ export function Game() {
   }
   return (
     <Shell game={MaSoi} players={PLAYERS} rules={RULES}
-      extra={(humans, count) => humans === count && (
-        <button className="link" onClick={() => open(count)}>Chơi nhiều máy: {count} người, mỗi người một máy</button>
-      )}>
+      onRoom={open}>
       {(state, moves) => (
         <>
           <div className={`ms-bg ${state.phase}`} />

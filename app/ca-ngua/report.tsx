@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { awards } from '../../lib/ca-ngua/report';
 import type { State, Stats } from '../../lib/ca-ngua/rules';
 import { appUrl, Paper, Qr, SendButton } from '../report';
-import { COLORS, NAMES } from './board';
+import { colorName, COLORS } from './board';
 
 /** Cú đá vừa diễn xong trên bàn, hoặc null. Tự đóng sau vài giây để không phải chạm thêm. */
 export function useKick(stats: Stats | undefined, ready: boolean) {
@@ -33,14 +33,14 @@ export function useKick(stats: Stats | undefined, ready: boolean) {
   };
 }
 
-export function KickSplash({ kick, replay, again, close }: ReturnType<typeof useKick>) {
+export function KickSplash({ kick, replay, again, close, players }: ReturnType<typeof useKick> & { players: readonly number[] }) {
   if (!kick) return null;
   return (
     <div className="splash" role="dialog" aria-label="Đá ngựa">
       {/* key đổi thì hoạt ảnh chạy lại. */}
       <div className="splash-shot" key={replay} aria-live="assertive">
         <strong>ĐÁ!</strong>
-        <span>{NAMES[kick.by]} tiễn {NAMES[kick.victim]} về chuồng</span>
+        <span>{colorName(players, kick.by)} tiễn {colorName(players, kick.victim)} về chuồng</span>
       </div>
       <div className="splash-actions">
         <button className="outline-btn" onClick={again}>Xem lại</button>
@@ -51,10 +51,10 @@ export function KickSplash({ kick, replay, again, close }: ReturnType<typeof use
 }
 
 export function GameReport({ state, onRematch, onClose }: { state: State; onRematch?: () => void; onClose: () => void }) {
-  const winner = NAMES[state.winner!];
+  const winner = colorName(state.players, state.winner!);
   const rows = awards(state);
   const url = appUrl();
-  const text = [`Cờ cá ngựa: ${winner} thắng!`, ...rows.map((r) => `${r.title} — ${NAMES[r.color]}`)].join('\n');
+  const text = [`Cờ cá ngựa: ${winner} thắng!`, ...rows.map((r) => `${r.title} — ${colorName(state.players, r.color)}`)].join('\n');
   return (
     <Paper label="Biên bản ván" back="Xem bàn cờ" onBack={onClose}>
       <div className="report-head">
@@ -67,7 +67,7 @@ export function GameReport({ state, onRematch, onClose }: { state: State; onRema
             <li key={r.title}>
               <span style={{ background: COLORS[r.color] }} />
               <strong>{r.title}</strong>
-              <b>{NAMES[r.color]}</b>
+              <b>{colorName(state.players, r.color)}</b>
             </li>
           ))}
         </ul>

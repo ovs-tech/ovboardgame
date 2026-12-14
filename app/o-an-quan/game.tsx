@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/o-an-quan/bot';
@@ -40,7 +41,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
     content: (
       <>
         <p className="status">
-          Người {p + 1}{isBot(p) && ' (máy)'} · {score[p]} điểm
+          {who(p)}{isBot(p) && ' (máy)'} · {score[p]} điểm
           {over && (winner === null ? ' · Hoà' : winner === p ? ' · Thắng!' : '')}
         </p>
         {playable && turn === p && (picked === null ? <p className="hint">Chạm một ô của bạn</p> : (

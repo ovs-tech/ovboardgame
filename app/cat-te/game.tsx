@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { bot } from '../../lib/cat-te/bot';
 import { CatTe } from '../../lib/cat-te/game';
@@ -19,7 +20,7 @@ const RULES = [
   'Hết vòng 4 ai chưa có tùng thì chết tùng, nghỉ. Ăn vòng 6 là thắng ván.',
   'Người thua mất 1 điểm, chết tùng mất 2, người thắng ăn hết. Chưa tính tới trắng.',
 ];
-const name = (seat: number) => `Người ${seat + 1}`;
+const name = (seat: number) => `${who(seat)}`;
 
 function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBot: (seat: number) => boolean; seat: number | null }) {
   const { turn, hands, plays, last, over, tung, dead, scores, winner, trick } = state;

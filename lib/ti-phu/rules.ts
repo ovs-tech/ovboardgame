@@ -1,3 +1,4 @@
+import { who } from '../names';
 // Luật cờ tỉ phú (bản tự thiết kế, địa danh Việt Nam): hàm thuần. Máy làm ngân hàng.
 
 export type Square =
@@ -64,7 +65,7 @@ export const newGame = (count: number): State => ({
   winner: null,
 });
 
-export const who = (seat: number) => `Người ${seat + 1}`;
+export { who };
 
 export function rent(s: State, i: number): number {
   const square = SQUARES[i]!;

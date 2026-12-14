@@ -1,4 +1,5 @@
 // Luật ma sói, máy làm quản trò: chia vai, đêm gọi từng vai, ngày tranh luận rồi cả làng bỏ phiếu.
+import { who } from '../names';
 import { isWolfCard, ROLE_IDS, ROLES, type Role } from './roles.ts';
 
 export type Phase = 'setup' | 'deal' | 'night' | 'captain' | 'day' | 'vote' | 'shoot' | 'successor' | 'dusk' | 'end';
@@ -342,7 +343,7 @@ function dawn(s: State): State {
   if (tamer >= 0 && !s.powerless && neighbours(s, tamer).some((i) => s.wolf[i])) {
     s.notes.push('Con gấu gầm gừ: có sói ở ngay cạnh người dạy gấu.');
   }
-  if (s.marked !== null && s.alive[s.marked]) s.notes.push(`Quạ đã nguyền Người ${s.marked + 1}: thêm 2 phiếu hôm nay.`);
+  if (s.marked !== null && s.alive[s.marked]) s.notes.push(`Quạ đã nguyền ${who(s.marked)}: thêm 2 phiếu hôm nay.`);
   s.next = 'day';
   return resume(s);
 }
@@ -412,7 +413,7 @@ export function vote(state: State, target: number | null): State {
     const role = s.roles[target];
     if (role === 'idiot' && !s.idiotShown && !s.powerless) {
       s.idiotShown = true;
-      s.notes.push(`Người ${target + 1} là thằng ngốc: sống tiếp nhưng không được bỏ phiếu nữa.`);
+      s.notes.push(`${who(target)} là thằng ngốc: sống tiếp nhưng không được bỏ phiếu nữa.`);
     } else {
       die(s, target, 'vote');
       if (role === 'angel' && s.night === 1) return finish(s, 'angel');
