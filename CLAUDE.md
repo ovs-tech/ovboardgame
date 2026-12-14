@@ -46,6 +46,10 @@ Multi-device rooms (every game): the host phone runs the master in its browser a
 
 Computer players: `lib/<game>/bot.ts` picks the move (seeing only what that seat may see), the game screen runs it with `useBot` from `app/bot.tsx`; the bot seats are the last ones and are stored in the match's `setupData.bots`.
 
+The guide (`app/guide.tsx`) is a flip book that paginates its content by measuring it (`lib/share/paginate.ts`). Cards with a function declare `CardDoc`s (`app/card-info.tsx`): wrap the game in `CardDocs.Provider` for the guide's per-card tab and pass `info` to `Face` for the `?` button; keep the text in step with `rules.ts`.
+
+Box covers are hand-drawn SVG in `app/covers.tsx` (one entry per slug, no images or emoji); shelf and unboxing animations are in `app/box-fx.tsx`. Card faces use the hand-drawn glyphs in `app/card-art.tsx`, not emoji.
+
 To add a game: the three layers above, then register it in `GAMES` in `app/games.ts`. It should not require changes to the shared code.
 
 ## Constraints

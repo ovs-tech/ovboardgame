@@ -1,5 +1,6 @@
 'use client';
 
+import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -18,7 +19,7 @@ const RULES = [
   'Phải theo màu lá dẫn nếu còn. Lá đèn chủ lớn nhất ăn, không có thì lá lớn nhất màu dẫn ăn. 13 lớn nhất.',
   'Đoán đúng: đèn sáng, được 10 điểm cộng 2 mỗi nước. Trật: trừ 2 điểm mỗi nước lệch.',
 ];
-const card = (c: number, onClick?: () => void) => <Face key={c} icon={rankOf(c)} title="🏮" color={SUITS[suitOf(c)]!.color} onClick={onClick} />;
+const card = (c: number, onClick?: () => void) => <Face key={c} icon={rankOf(c)} title={<Glyph n="phoHoi" />} color={SUITS[suitOf(c)]!.color} onClick={onClick} />;
 
 function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   /** Chỗ ngồi này do người đang nhìn máy điều khiển. */

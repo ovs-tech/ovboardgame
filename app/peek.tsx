@@ -1,6 +1,7 @@
 'use client';
 // Bài riêng trên máy chung: úp cho tới khi chủ bài chạm vào xem. Và lá bài chữ + hình dùng cho các game tự làm.
-import { useContext, useEffect, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
+import { CardAsk, type CardDoc } from './card-info';
 import { Private } from './table';
 
 /** `turnKey` đổi thì úp lại. */
@@ -17,17 +18,20 @@ export function Peek({ label = 'Chạm để xem bài', turnKey, children }: { l
   );
 }
 
-export function Face({ icon, title, color = '#fff', picked, onClick }: {
+export function Face({ icon, title, color = '#fff', picked, info, onClick }: {
   icon?: ReactNode;
   title?: ReactNode;
   color?: string;
   picked?: boolean;
+  /** Có công dụng thì góc lá thêm dấu ?. */
+  info?: CardDoc;
   onClick?: () => void;
 }) {
-  return (
-    <button className="face-card" style={{ background: color }} aria-pressed={picked} disabled={!onClick} onClick={onClick}>
+  const card = (
+    <button className="face-card" style={{ '--tint': color } as CSSProperties} aria-pressed={picked} disabled={!onClick} onClick={onClick}>
       {icon !== undefined && <b>{icon}</b>}
       {title !== undefined && <span>{title}</span>}
     </button>
   );
+  return info ? <span className="card-wrap">{card}<CardAsk doc={info} /></span> : card;
 }

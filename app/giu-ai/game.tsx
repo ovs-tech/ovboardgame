@@ -1,5 +1,6 @@
 'use client';
 
+import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -17,8 +18,10 @@ const RULES = [
   'Khi cả hai bên đủ 3 lá, bên mạnh hơn giữ ải; bằng nhau thì bên bày xong trước giữ.',
   'Giữ được 3 ải liền nhau hoặc 4 ải bất kỳ là thắng.',
 ];
+// Sáu màu, sáu binh chủng.
+const ARM_ART = ['kiem', 'cung', 'giao', 'khien', 'co', 'tuong'] as const;
 const card = (c: number, onClick?: () => void, picked?: boolean) => (
-  <Face key={c} icon={<span style={{ color: ARMS[armOf(c)] }}>{power(c)}</span>} title="⚔️" onClick={onClick} picked={picked} />
+  <Face key={c} icon={<span style={{ color: ARMS[armOf(c)] }}>{power(c)}</span>} title={<Glyph n={ARM_ART[armOf(c)]!} />} onClick={onClick} picked={picked} />
 );
 
 function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {

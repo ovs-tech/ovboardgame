@@ -1,5 +1,6 @@
 'use client';
 
+import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -18,7 +19,10 @@ const RULES = [
   'Có người đạt 15 điểm thì chơi hết vòng, điểm cao nhất thắng; bằng điểm thì ai ít thẻ hơn.',
 ];
 const TINT = ['#eef2f7', '#bcd7f5', '#bfe6c6', '#f5c1c1', '#c9c4cf'];
-const cost = (list: number[]) => list.map((n, c) => (n ? `${n}${GEMS[c]}` : '')).join(' ');
+// Trắng, lam, lục, đỏ, đen, vàng.
+const GEM_COLORS = ['#dfe9f5', '#35619c', '#3c7a4b', '#c8402f', '#4a3f4d', '#e8a92c'];
+const gem = (c: number) => <Glyph n="gem" color={GEM_COLORS[c]} />;
+const cost = (list: number[]) => list.map((n, c) => (n ? <span key={c} className="pip">{n}{gem(c)}</span> : null));
 
 function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
@@ -38,7 +42,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const mover = players[turn]!;
   const view = (id: number) => (
     <Face key={id} color={TINT[CARDS[id]!.color]} picked={card === id}
-      icon={<>{CARDS[id]!.points || ''}{GEMS[CARDS[id]!.color]}</>} title={cost(CARDS[id]!.cost)}
+      icon={<>{CARDS[id]!.points || ''}{gem(CARDS[id]!.color)}</>} title={cost(CARDS[id]!.cost)}
       onClick={human && !returning ? () => setCard(card === id ? null : id) : undefined} />
   );
 
@@ -50,18 +54,18 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         content: (
           <>
             <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {pl.points} điểm{winners.includes(p) && ' · Thắng!'}</p>
-            <p className="hint">Đá: {GEMS.map((g, c) => (pl.gems[c] ? `${pl.gems[c]}${g} ` : ''))}</p>
-            <p className="hint">Thẻ: {bonus(pl).map((n, c) => (n ? `${n}${GEMS[c]} ` : ''))}</p>
-            {pl.held.length > 0 && <div className="face-row">{pl.held.map((id) => ((seatHere === null ? p === turn && human : p === seatHere) ? view(id) : <Face key={id} icon="🂠" />))}</div>}
+            <p className="hint">Đá: {cost(pl.gems)}</p>
+            <p className="hint">Thẻ: {cost(bonus(pl))}</p>
+            {pl.held.length > 0 && <div className="face-row">{pl.held.map((id) => ((seatHere === null ? p === turn && human : p === seatHere) ? view(id) : <Face key={id} icon={<Glyph n="back" />} />))}</div>}
             {human && p === turn && returning && (
               <>
                 <p className="hint">Quá 10 đá, chạm để trả</p>
-                <div className="row">{GEMS.map((g, c) => pl.gems[c]! > 0 && <button key={c} className="big small" onClick={() => moves.give!(c)}>{g}</button>)}</div>
+                <div className="row">{GEMS.map((_, c) => pl.gems[c]! > 0 && <button key={c} className="big small" onClick={() => moves.give!(c)}>{gem(c)}</button>)}</div>
               </>
             )}
             {human && p === turn && !returning && (
               <div className="row">
-                {gems.length > 0 && <button className="big small primary" onClick={() => { moves.take!(gems); setGems([]); }}>Lấy {gems.map((c) => GEMS[c]).join('')}</button>}
+                {gems.length > 0 && <button className="big small primary" onClick={() => { moves.take!(gems); setGems([]); }}>Lấy {gems.map((c, i) => <span key={i}>{gem(c)}</span>)}</button>}
                 {card !== null && price(mover, card) && <button className="big small primary" onClick={() => moves.buy!(card)}>Mua</button>}
                 {card !== null && !mover.held.includes(card) && mover.held.length < 3 && <button className="big small" onClick={() => moves.reserve!(card)}>Giữ</button>}
                 {pass(state) !== state && <button className="link" onClick={() => moves.pass!()}>Hết cách, bỏ lượt</button>}
@@ -72,20 +76,20 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         ),
       }))}>
       <div className="row">
-        {nobles.map((n) => <span key={n} className="noble">👑3<small>{cost(NOBLES[n]!.need)}</small></span>)}
+        {nobles.map((n) => <span key={n} className="noble"><Glyph n="crown" />3<small>{cost(NOBLES[n]!.need)}</small></span>)}
       </div>
       {[2, 1, 0].map((tier) => (
         <div key={tier} className="face-row">
-          <Face icon="🂠" title={`Hạng ${tier + 1}: ${decks[tier]!.length}`}
+          <Face icon={<Glyph n="back" />} title={`Hạng ${tier + 1}: ${decks[tier]!.length}`}
             onClick={human && !returning && mover.held.length < 3 ? () => moves.reserve!(-1 - tier) : undefined} />
           {shown[tier]!.map(view)}
         </div>
       ))}
       <div className="row bets">
-        {GEMS.map((g, c) => (
+        {GEMS.map((_, c) => (
           <button key={c} className="big small" disabled={!human || returning || c === GOLD || !bank[c]}
             onClick={() => setGems((l) => (l.length === 2 && l[0] === l[1] ? [c] : l.filter((x) => x === c).length === 2 ? [] : l.length >= 3 ? [c] : [...l, c]))}>
-            {g} {bank[c]}
+            {gem(c)} {bank[c]}
           </button>
         ))}
       </div>

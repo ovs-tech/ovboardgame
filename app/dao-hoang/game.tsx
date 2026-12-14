@@ -1,5 +1,6 @@
 'use client';
 
+import { Glyph } from '../card-art';
 import { who as seatName } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { actor, bot } from '../../lib/dao-hoang/bot';
@@ -106,7 +107,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         {(phase === 'main' || phase === 'roll') && !state.played && usable.length > 0 && (
           <div className="row">
             {[...new Set(usable)].filter((d) => phase === 'main' || d === 'linh').map((d) => (
-              <button key={d} className="chip-btn" onClick={() => dev(d)}>{DEVS[d].icon} {DEVS[d].name}</button>
+              <button key={d} className="chip-btn" onClick={() => dev(d)}><Glyph n={d} /> {DEVS[d].name}</button>
             ))}
           </div>
         )}
@@ -152,7 +153,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
             <p className="hint">{pl.res.reduce((a, b) => a + b, 0)} thẻ · {pl.devs.length + pl.fresh.length} phát triển · {pl.knights} lính</p>
             {!over && own(p) && (
               <Peek turnKey={who} label={acting(p) ? 'Chạm để xem bài và đi' : 'Xem bài của tôi'}>
-                <p className="hint">{show(pl.res)} {pl.devs.map((d) => DEVS[d].icon)}{pl.fresh.length > 0 && ` (mới: ${pl.fresh.map((d) => DEVS[d].icon).join('')})`}</p>
+                <p className="hint">{show(pl.res)} {pl.devs.map((d, i) => <Glyph key={i} n={d} />)}{pl.fresh.length > 0 && <> (mới: {pl.fresh.map((d, i) => <Glyph key={i} n={d} />)})</>}</p>
                 {acting(p) && panel(p)}
                 {offer && p !== turn && (
                   <button className="chip-btn" disabled={!afford(state, p, offer.want)} onClick={() => moves.accept!(p)}>

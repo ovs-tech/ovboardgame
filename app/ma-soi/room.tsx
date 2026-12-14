@@ -1,5 +1,6 @@
 'use client';
 // Ma sói mỗi người một máy: máy chủ phòng làm quản trò (đọc lời gọi, chốt việc cả làng), máy nào cũng giữ vai của mình.
+import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
 import { ROLES } from '../../lib/ma-soi/roles';
@@ -24,6 +25,7 @@ function Secret({ state, you }: { state: RoomState; you: You }) {
     <div>
       {held && (
         <>
+          <p className="ms-face"><Glyph n={state.roles[you.seat]!} /></p>
           <p><strong className="ms-gold">{role.name}</strong></p>
           <p>{role.hint}</p>
           {you.mates.length > 0 && <p className="ms-red">Bầy sói: {names(you.mates)}</p>}

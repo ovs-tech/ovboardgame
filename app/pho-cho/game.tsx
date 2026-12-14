@@ -1,5 +1,6 @@
 'use client';
 
+import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -17,7 +18,9 @@ const RULES = [
   'Qua ngày, một món hút khách tăng giá, một món ế giảm giá.',
   'Hết 10 ngày, hàng tồn bán xổ nửa giá. Ai nhiều tiền nhất thắng.',
 ];
-const bundle = (need: number[]) => need.map((n, g) => GOODS[g]!.icon.repeat(n)).join('');
+const GOOD_ART = ['lua', 'gom', 'tra', 'phoHoi'] as const;
+const good = (g: number, key?: number) => <Glyph key={key} n={GOOD_ART[g]!} />;
+const bundle = (need: number[]) => need.flatMap((n, g) => Array.from({ length: n }, (_, i) => good(g, g * 100 + i)));
 
 function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   const { prices, stock, coins, orders, day, acts, news, turn, over, winners } = state;
@@ -41,10 +44,10 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
             {human && p === turn && (
               <>
                 <div className="row bets">
-                  {GOODS.map((g, i) => <button key={i} className="chip-btn" disabled={!acts || money < prices[i]!} onClick={() => moves.buy!(i)}>Mua {g.icon}</button>)}
+                  {GOODS.map((g, i) => <button key={i} className="chip-btn" disabled={!acts || money < prices[i]!} onClick={() => moves.buy!(i)}>Mua {good(i)}</button>)}
                 </div>
                 <div className="row bets">
-                  {GOODS.map((g, i) => <button key={i} className="chip-btn" disabled={!acts || !stock[p]![i]} onClick={() => moves.sell!(i)}>Bán {g.icon}</button>)}
+                  {GOODS.map((g, i) => <button key={i} className="chip-btn" disabled={!acts || !stock[p]![i]} onClick={() => moves.sell!(i)}>Bán {good(i)}</button>)}
                 </div>
                 <button className="big small primary" onClick={() => moves.end!()}>Hết lượt (còn {acts} việc)</button>
               </>
@@ -56,7 +59,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
       <p className="status">Ngày {day}/{DAYS}</p>
       <p className="hint">{news}</p>
       <div className="face-row">
-        {GOODS.map((g, i) => <span key={i} className="noble">{g.icon} {prices[i]} xu<small>{g.name}</small></span>)}
+        {GOODS.map((g, i) => <span key={i} className="noble">{good(i)} {prices[i]} xu<small>{g.name}</small></span>)}
       </div>
       <div className="face-row">
         {orders.map((o, i) => (
