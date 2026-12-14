@@ -1,5 +1,6 @@
 'use client';
 
+import { Glyph, type GlyphName } from '../card-art';
 import { who as seatName } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { actor, bot } from '../../lib/bom-hen-gio/bot';
@@ -7,6 +8,7 @@ import { BomHenGio } from '../../lib/bom-hen-gio/game';
 import { CARDS, type Kind, type State } from '../../lib/bom-hen-gio/rules';
 import { feedback } from '../../lib/feedback';
 import { useBot } from '../bot';
+import { CardDocs, type CardDoc } from '../card-info';
 import { GameLog } from '../log';
 import { Face, Peek } from '../peek';
 import { Heap, useLaid } from '../pile';
@@ -21,8 +23,26 @@ const RULES = [
   'Hai lá giống nhau: rút trộm một lá. Ba lá giống nhau: đòi đúng một loại lá.',
   'Đánh bài xong, chờ một nhịp xem có ai Chặn rồi bấm Cho qua.',
 ];
+const CAT = 'Không có phép riêng. Đánh đôi giống nhau để rút trộm một lá, đánh ba để đòi đúng một loại lá.';
+const NOTES: Record<Kind, [string, string]> = {
+  bom: ['số người trừ 1', 'Rút trúng mà không có lá Gỡ bom thì bạn bị loại.'],
+  go: ['mỗi người 1 lá, thêm vài lá trong nọc', 'Tự dùng khi bạn rút trúng Bom. Gỡ xong bạn giấu bom lại vào nọc ở chỗ tuỳ chọn.'],
+  ep: ['4 lá', 'Hết lượt mà khỏi rút, người sau phải đi 2 lượt. Đang bị ép còn từ 2 lượt mà ép tiếp thì người sau nhận số còn lại cộng 2.'],
+  ne: ['4 lá', 'Bỏ qua một lượt mà khỏi rút. Đang bị ép thì chỉ né được một lượt.'],
+  xin: ['4 lá', 'Chọn một người. Người đó tự chọn một lá đưa cho bạn.'],
+  xao: ['4 lá', 'Xáo lại cả nọc.'],
+  soi: ['5 lá', 'Xem riêng 3 lá trên cùng của nọc, lá đầu được rút trước.'],
+  chan: ['5 lá', 'Đánh được cả khi không phải lượt mình, để huỷ lá vừa ra. Chặn đè lên lá Chặn thì lá bị chặn lại có hiệu lực.'],
+  meo0: ['4 lá', CAT], meo1: ['4 lá', CAT], meo2: ['4 lá', CAT], meo3: ['4 lá', CAT], meo4: ['4 lá', CAT],
+};
+const ART: Record<Kind, GlyphName> = {
+  bom: 'bom', go: 'go', ep: 'ep', ne: 'ne', xin: 'xin', xao: 'xao', soi: 'soi', chan: 'chan',
+  meo0: 'ga', meo1: 'vit', meo2: 'lon', meo3: 'trau', meo4: 'coc',
+};
+const doc = (k: Kind): CardDoc => ({ ...CARDS[k], icon: <Glyph n={ART[k]} />, tag: NOTES[k][0], note: NOTES[k][1] });
+const DOCS = (Object.keys(CARDS) as Kind[]).map(doc);
 const card = (k: Kind, key: number | string, onClick?: () => void, picked?: boolean) => (
-  <Face key={key} icon={CARDS[k].icon} title={CARDS[k].name} color={CARDS[k].color} onClick={onClick} picked={picked} />
+  <Face key={key} icon={<Glyph n={ART[k]} />} title={CARDS[k].name} color={CARDS[k].color} info={doc(k)} onClick={onClick} picked={picked} />
 );
 
 function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
@@ -122,7 +142,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           </>
         ),
       }))}>
-      <Face icon="🂠" title={`Nọc ${deck.length}`} />
+      <Face icon={<Glyph n="back" />} title={`Nọc ${deck.length}`} />
       {laid.length > 0 && <Heap items={laid} />}
       <GameLog lines={[log]} />
       <p className="hint">{over ? 'Hết ván' : `${seatName(turn)}${owed > 1 ? ` còn ${owed} lượt` : ''}`}</p>
@@ -133,8 +153,10 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
 
 export function Game() {
   return (
-    <Shell game={BomHenGio} players={[2, 3, 4, 5]} rules={RULES} rooms>
-      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
-    </Shell>
+    <CardDocs.Provider value={DOCS}>
+      <Shell game={BomHenGio} players={[2, 3, 4, 5]} rules={RULES} rooms>
+        {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
+      </Shell>
+    </CardDocs.Provider>
   );
 }

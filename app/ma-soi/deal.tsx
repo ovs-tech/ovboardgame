@@ -1,5 +1,6 @@
 'use client';
 // Chuyền máy: mỗi người giữ nút để xem vai của mình.
+import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useState } from 'react';
 import { unlockAudio } from '../../lib/feedback';
@@ -25,6 +26,7 @@ export function Deal({ state, moves, seat }: {
       <div className="ms-card">
         {held ? (
           <>
+            <Glyph n={state.roles[viewer]!} />
             <strong className={role.side === 'village' ? 'ms-gold' : 'ms-red'}>{role.name}</strong>
             <p>{role.hint}</p>
           </>

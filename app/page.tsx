@@ -1,7 +1,10 @@
 'use client';
 // Kệ game: hỏi mấy người đang ngồi, hộp nào vừa thì nhô ra; ván còn dở nằm ở dưới.
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState, type MouseEvent } from 'react';
+import { PullBox, still } from './box-fx';
+import { Cover } from './covers';
 import { NAMES } from './ca-ngua/board';
 import { readRecords, type Records } from '../lib/share/records';
 import { GAMES, SEATS_KEY, type GameInfo } from './games';
@@ -40,6 +43,16 @@ export default function Home() {
   const [scanning, setScanning] = useState(false);
 
   const [records, setRecords] = useState<Records>({ plays: {} });
+  const router = useRouter();
+  const [pulled, setPulled] = useState<{ slug: string; from: DOMRect } | null>(null);
+
+  const pull = (e: MouseEvent<HTMLAnchorElement>, slug: string) => {
+    // Mở tab mới hay máy giảm chuyển động thì để liên kết chạy như thường.
+    if (e.ctrlKey || e.metaKey || e.shiftKey || still()) return;
+    e.preventDefault();
+    router.prefetch(`/${slug}/`);
+    setPulled({ slug, from: e.currentTarget.getBoundingClientRect() });
+  };
 
   useEffect(() => {
     setRecords(readRecords());
@@ -78,16 +91,15 @@ export default function Home() {
       <div className="shelf">
         {shown.map((g) => (
           <div key={g.slug} className={`slot${seats ? (fits(g) ? ' fit' : ' unfit') : ''}`}>
-            <Link href={`/${g.slug}/`} className="box" style={{ background: g.color }}>
-              <strong>{g.name}</strong>
-              <span className="box-art" aria-hidden>{g.icon}</span>
-              <small>{g.min === g.max ? g.min : `${g.min}–${g.max}`} người</small>
+            <Link href={`/${g.slug}/`} className={`box${pulled?.slug === g.slug ? ' gone' : ''}`} style={{ '--box': g.color } as React.CSSProperties} onClick={(e) => pull(e, g.slug)}>
+              <Cover slug={g.slug} />
               {records.plays[g.slug] && <b className="stamp">{records.plays[g.slug]}<br />ván</b>}
             </Link>
           </div>
         ))}
         {!shown.length && <p>Không có hộp nào tên vậy.</p>}
       </div>
+      {pulled && <PullBox slug={pulled.slug} from={pulled.from} onDone={() => router.push(`/${pulled.slug}/`)} />}
       {open && (
         <Link href={`/${open.game.slug}/`} className="open-box">
           <span>

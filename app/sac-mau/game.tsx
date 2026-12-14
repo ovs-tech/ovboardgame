@@ -1,5 +1,6 @@
 'use client';
 
+import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -7,6 +8,7 @@ import { bot } from '../../lib/sac-mau/bot';
 import { SacMau } from '../../lib/sac-mau/game';
 import { COLOR_NAMES, COLORS, colorOf, DRAW2, playable, REVERSE, SKIP, valueOf, WILD, WILD4, type State } from '../../lib/sac-mau/rules';
 import { useBot } from '../bot';
+import { CardDocs, type CardDoc } from '../card-info';
 import { Face, Peek } from '../peek';
 import { Heap } from '../pile';
 import { Shell, type Moves } from '../shell';
@@ -21,9 +23,27 @@ const RULES = [
 ];
 const label = (c: number) => {
   const v = valueOf(c);
-  return v === SKIP ? '⊘' : v === REVERSE ? '⇄' : v === DRAW2 ? '+2' : v === WILD ? '🌈' : v === WILD4 ? '+4' : String(v);
+  const art = v === SKIP ? 'skip' : v === REVERSE ? 'reverse' : v === DRAW2 ? 'draw2' : v === WILD ? 'wild' : v === WILD4 ? 'wild4' : null;
+  return art ? <Glyph n={art} /> : <span className="num">{v}</span>;
 };
 const paint = (c: number) => COLORS[colorOf(c) ?? -1] ?? '#d9d2e9';
+
+const ACTIONS: Record<number, CardDoc> = {
+  [SKIP]: { color: '#e5575b', icon: <Glyph n="skip" />, name: 'Mất lượt', tag: '8 lá', note: 'Người kế tiếp mất lượt. Chỉ đánh được khi cùng màu, hoặc lá trên cùng cũng là Mất lượt.' },
+  [REVERSE]: { color: '#f2c53d', icon: <Glyph n="reverse" />, name: 'Đổi chiều', tag: '8 lá', note: 'Đảo chiều đi quanh bàn. Chơi 2 người thì người kia mất lượt.' },
+  [DRAW2]: { color: '#4cae6c', icon: <Glyph n="draw2" />, name: 'Rút hai', tag: '8 lá', note: 'Người kế tiếp rút 2 lá và mất lượt.' },
+  [WILD]: { icon: <Glyph n="wild" />, name: 'Đổi màu', tag: '4 lá', color: '#d9d2e9', note: 'Đánh lúc nào cũng được, rồi chọn màu đi tiếp.' },
+  [WILD4]: { icon: <Glyph n="wild4" />, name: 'Đổi màu +4', tag: '4 lá', color: '#d9d2e9', note: 'Chọn màu đi tiếp, người kế tiếp rút 4 lá và mất lượt. Chỉ được đánh khi trên tay không còn lá nào đúng màu đang đi.' },
+};
+const DOCS: CardDoc[] = [
+  { color: '#4d8fd6', icon: <span className="num">7</span>, name: 'Lá số', tag: '76 lá', note: 'Không có phép. Đánh khi cùng màu hoặc cùng số với lá trên cùng.' },
+  ...Object.values(ACTIONS),
+];
+/** Công dụng của lá đang cầm, tô đúng màu của nó; lá số thì không cần dấu ?. */
+const info = (c: number) => {
+  const doc = ACTIONS[valueOf(c)];
+  return doc && { ...doc, color: paint(c) };
+};
 
 function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
@@ -54,7 +74,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
                 {wild === null ? (
                   <div className="face-row">
                     {[...hand].sort((a, b) => a - b).map((c) => (
-                      <Face key={c} icon={label(c)} color={paint(c)} picked={c === drawn}
+                      <Face key={c} icon={label(c)} color={paint(c)} info={info(c)} picked={c === drawn}
                         onClick={p === turn && playable(state, c) ? () => (valueOf(c) >= WILD ? setWild(c) : moves.play!(c)) : undefined} />
                     ))}
                   </div>
@@ -82,7 +102,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           </>
         ),
       }))}>
-      <Heap items={pile.map((c) => ({ key: `${c}`, from: pile.length > 1 ? places[mover.current] : undefined, node: <Face icon={label(c)} color={paint(c)} /> }))} />
+      <Heap items={pile.map((c) => ({ key: `${c}`, from: pile.length > 1 ? places[mover.current] : undefined, node: <Face icon={label(c)} color={paint(c)} info={info(c)} /> }))} />
       <p className="hint" style={{ color: COLORS[color] }}>Màu đang đi: {COLOR_NAMES[color]} {state.dir > 0 ? '↻' : '↺'}</p>
     </Table>
   );
@@ -90,8 +110,10 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
 
 export function Game() {
   return (
-    <Shell game={SacMau} players={[2, 3, 4, 5, 6]} rules={RULES} rooms>
-      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
-    </Shell>
+    <CardDocs.Provider value={DOCS}>
+      <Shell game={SacMau} players={[2, 3, 4, 5, 6]} rules={RULES} rooms>
+        {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
+      </Shell>
+    </CardDocs.Provider>
   );
 }

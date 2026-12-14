@@ -1,8 +1,11 @@
 'use client';
 // Ma sói, máy làm quản trò: chọn vai, chuyền máy xem vai, đêm gọi từng vai, ngày cả làng chỉ tay.
+import { Glyph } from '../card-art';
 import { MaSoi } from '../../lib/ma-soi/game';
 import { MaSoiRoom } from '../../lib/ma-soi/room';
 import { PLAYERS } from '../../lib/ma-soi/rules';
+import { ROLE_IDS, ROLES, type Role, type Side } from '../../lib/ma-soi/roles';
+import { CardDocs, type CardDoc } from '../card-info';
 import { RoomScreen, useRoom } from '../net';
 import { Shell } from '../shell';
 import { RoomTable } from './room';
@@ -18,10 +21,18 @@ const RULES = [
   'Loại hết sói thì dân thắng. Số sói bằng số người còn lại thì sói thắng.',
   'Cặp đôi khác phe thắng nếu chỉ còn hai người. Người thổi sáo, sói trắng, thiên thần có điều kiện thắng riêng.',
   'Trưởng làng (tùy chọn): phiếu tính đôi, hòa thì quyết; chết thì chỉ người kế vị.',
-  'Công dụng của từng vai xem ở màn chọn vai.',
 ];
+const SIDES: Record<Side, [string, string]> = { wolf: ['Phe sói', '#ee8b8b'], village: ['Phe dân', '#f3d36b'], solo: ['Phe thứ ba', '#c4a5e0'] };
+const DOCS: CardDoc[] = (Object.keys(SIDES) as Side[]).flatMap((side) =>
+  ROLE_IDS.filter((r) => ROLES[r].side === side).map((r) => ({
+    icon: <Glyph n={r} />, name: ROLES[r].name, note: ROLES[r].hint, group: SIDES[side][0], color: SIDES[side][1],
+  })));
 
 export function Game() {
+  return <CardDocs.Provider value={DOCS}><Play /></CardDocs.Provider>;
+}
+
+function Play() {
   const { room, open, leave } = useRoom('ma-soi');
   if (room === undefined) return null;
   if (room) {

@@ -1,5 +1,6 @@
 'use client';
 
+import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -8,6 +9,8 @@ import { CARDS, RES, TYPES, WONDERS, type Card, type Gain } from '../../lib/ky-q
 import { KyQuan } from '../../lib/ky-quan/game';
 import { quote, score, type Action, type State } from '../../lib/ky-quan/rules';
 import { useBot } from '../bot';
+import { CardDocs } from '../card-info';
+import { cardDoc, DOCS, typeArt, wonderArt } from './docs';
 import { GameLog } from '../log';
 import { Face, Peek } from '../peek';
 import { Heap } from '../pile';
@@ -62,7 +65,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
       <>
         <div className="face-row">
           {hands[p]!.map((id, i) => (
-            <Face key={i} color={TYPES[CARDS[id]!.type].color} picked={picked === id}
+            <Face key={i} color={TYPES[CARDS[id]!.type].color} info={cardDoc(CARDS[id]!)} picked={picked === id} icon={typeArt(CARDS[id]!)}
               title={<>{CARDS[id]!.name}<br />{effect(CARDS[id]!)}<br />giá {costText(CARDS[id]!)}</>}
               onClick={p === turn ? () => setPicked(id) : undefined} />
           ))}
@@ -91,7 +94,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           active: !over && p === turn,
           content: (
             <>
-              <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {wonder.icon} {wonder.name} {pl.stages}/3{winners.includes(p) && ' · Thắng!'}</p>
+              <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {wonderArt(pl.wonder)} {wonder.name} {pl.stages}/3{winners.includes(p) && ' · Thắng!'}</p>
               <p className="hint">{pl.coins}💰 · {RES[wonder.res]} · quân {pl.military}{choices[p] && ' · đã chọn'}</p>
               <p className="hint built">{pl.built.map((id) => effect(CARDS[id]!)).join(' · ')}</p>
               {points && <p className="status">{points.total}⭐</p>}
@@ -109,7 +112,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           key: `${i}`,
           from: places[a.seat],
           // Bán hay làm tầng kỳ quan thì lá úp.
-          node: a.type === 'build' ? <Face color={TYPES[CARDS[a.card]!.type].color} title={CARDS[a.card]!.name} /> : <Face icon="🂠" />,
+          node: a.type === 'build' ? <Face color={TYPES[CARDS[a.card]!.type].color} icon={typeArt(CARDS[a.card]!)} title={CARDS[a.card]!.name} info={cardDoc(CARDS[a.card]!)} /> : <Face icon={<Glyph n="back" />} />,
         }))} />
       )}
       <GameLog lines={log} />
@@ -119,8 +122,10 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
 
 export function Game() {
   return (
-    <Shell game={KyQuan} players={[3, 4, 5, 6]} rules={RULES} rooms>
-      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
-    </Shell>
+    <CardDocs.Provider value={DOCS}>
+      <Shell game={KyQuan} players={[3, 4, 5, 6]} rules={RULES} rooms>
+        {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} isBot={isBot} me={me} />}
+      </Shell>
+    </CardDocs.Provider>
   );
 }
