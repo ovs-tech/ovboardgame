@@ -500,6 +500,7 @@ button:disabled { cursor: default; }
 .room-menu header, .room-menu li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .room-menu ul { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
 .room-menu .invite { display: grid; justify-items: center; gap: 4px; }
+.scanner video { width: 100%; aspect-ratio: 1; object-fit: cover; margin-top: 8px; border-radius: 10px; background: #000; }
 .debug { flex: none; max-height: 28dvh; overflow: auto; font-size: 11px; background: rgb(0 0 0 / .45); border-radius: 8px; padding: 4px 8px; }
 .debug pre { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .open-row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }

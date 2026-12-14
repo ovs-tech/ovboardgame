@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { NAMES } from './ca-ngua/board';
 import { readRecords, type Records } from '../lib/share/records';
 import { GAMES, SEATS_KEY, type GameInfo } from './games';
+import { Scanner } from './scan';
 
 const read = (key: string) => {
   try {
@@ -36,6 +37,7 @@ export default function Home() {
   const [seats, setSeats] = useState(0);
   const [query, setQuery] = useState<string | null>(null);
   const [open, setOpen] = useState<ReturnType<typeof openBox>>(null);
+  const [scanning, setScanning] = useState(false);
 
   const [records, setRecords] = useState<Records>({ plays: {} });
 
@@ -71,6 +73,8 @@ export default function Home() {
           <button key={n} aria-pressed={seats === n} onClick={() => pick(n)}>{n}</button>
         ))}
       </div>
+      <button className="outline-btn" onClick={() => setScanning(true)}>Quét mã vào phòng</button>
+      {scanning && <Scanner close={() => setScanning(false)} />}
       <div className="shelf">
         {shown.map((g) => (
           <div key={g.slug} className={`slot${seats ? (fits(g) ? ' fit' : ' unfit') : ''}`}>
