@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/ky-quan/bot';
@@ -90,7 +91,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           active: !over && p === turn,
           content: (
             <>
-              <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {wonder.icon} {wonder.name} {pl.stages}/3{winners.includes(p) && ' · Thắng!'}</p>
+              <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {wonder.icon} {wonder.name} {pl.stages}/3{winners.includes(p) && ' · Thắng!'}</p>
               <p className="hint">{pl.coins}💰 · {RES[wonder.res]} · quân {pl.military}{choices[p] && ' · đã chọn'}</p>
               <p className="hint built">{pl.built.map((id) => effect(CARDS[id]!)).join(' · ')}</p>
               {points && <p className="status">{points.total}⭐</p>}

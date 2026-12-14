@@ -1,5 +1,6 @@
 'use client';
 
+import { named } from '../../lib/names';
 import { bot } from '../../lib/co-tuong/bot';
 import { CoTuong } from '../../lib/co-tuong/game';
 import { inCheck, legalMoves, newGame } from '../../lib/co-tuong/rules';
@@ -35,7 +36,7 @@ export function Game() {
   return (
     <Shell game={CoTuong} players={[2]} rules={RULES} rooms>
       {(state, moves, rematch, isBot, me) => (
-        <GridGame me={me} isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={['Đỏ', 'Đen']}
+        <GridGame me={me} isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={[named(0, 'Đỏ'), named(1, 'Đen')]}
           legal={legalMoves(state)} check={inCheck(state.board, state.turn)}
           cols={9} rows={10} initial={newGame().board} background={background}
           piece={(p) => (

@@ -1,3 +1,4 @@
+import { who } from '../names';
 // Bom hẹn giờ: rút trúng bom mà không có đồ gỡ thì bị loại. Người sống cuối cùng thắng.
 export type Kind = 'bom' | 'go' | 'ep' | 'ne' | 'xin' | 'xao' | 'soi' | 'chan' | 'meo0' | 'meo1' | 'meo2' | 'meo3' | 'meo4';
 
@@ -59,7 +60,7 @@ const without = (hand: Kind[], kind: Kind, n = 1) => {
   return out;
 };
 const setHand = (s: State, p: number, hand: Kind[]) => s.hands.map((h, i) => (i === p ? hand : h));
-const name = (p: number) => `Người ${p + 1}`;
+const name = (p: number) => `${who(p)}`;
 const busy = (s: State) => s.over || !!s.pending || s.favor !== null || s.placing;
 const endOne = (s: State): State =>
   s.owed > 1 ? { ...s, owed: s.owed - 1 } : { ...s, owed: 1, turn: nextAlive(s, s.turn) };

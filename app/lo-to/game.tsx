@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { LoTo } from '../../lib/lo-to/game';
@@ -48,7 +49,7 @@ function Round({ state, moves, rematch, isBot = () => false, seat = null }: {
         active: winner === p,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'}{fouls[p]! > 0 && ` · ${fouls[p]} lỗi`}{winner === p && ' · KINH!'}</p>
+            <p className="name">{who(p)}{isBot(p) && ' (máy)'}{fouls[p]! > 0 && ` · ${fouls[p]} lỗi`}{winner === p && ' · KINH!'}</p>
             {!isBot(p) && (
               <>
                 <div className="loto">
@@ -64,7 +65,7 @@ function Round({ state, moves, rematch, isBot = () => false, seat = null }: {
       })).filter((_, p) => seat === null || p === seat)}>
       <p className="called" aria-live="polite">{last ?? '—'}</p>
       <p className="hint">{called.slice(-6, -1).reverse().join(' · ')}</p>
-      {seat !== null && over && <p className="status">Người {winner! + 1} KINH!</p>}
+      {seat !== null && over && <p className="status">{who(winner!)} KINH!</p>}
       {!host ? null : over ? <button className="big small" onClick={rematch}>Ván nữa</button> : (
         <div className="row">
           <button className="big small primary" onClick={() => moves.call!()}>Xổ số</button>

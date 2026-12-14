@@ -19,7 +19,7 @@ import { DiceCup, useThrow } from '../dice';
 import { gameInfo } from '../games';
 import { useFinish } from '../report';
 import { Table, type Spot } from '../table';
-import { Board, COLORS, NAMES } from './board';
+import { Board, colorName, COLORS, NAMES } from './board';
 import { Invite } from './invite';
 import { GameReport, KickSplash, useKick } from './report';
 import { HouseRules, rulesText, useSettings } from './settings';
@@ -77,7 +77,7 @@ export function Game() {
   if (!room) return <Play onRoom={open} />;
   return (
     // Luật trong phòng là luật nhà của máy chủ phòng.
-    <RoomScreen game={CaNguaRoom} setupData={options} room={room} leave={leave}
+    <RoomScreen game={CaNguaRoom} setupData={options} rules={rulesText(options)} room={room} leave={leave}
       guests={Array.from({ length: room.devices - 1 }, (_, i) => `Người ${i + 2}`)}>
       {(G, moves, meta) => <Play net={{ G, moves, meta, seat: room.seat, count: room.devices }} />}
     </RoomScreen>
@@ -199,16 +199,12 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
       {inviteSheet}
       <BoxBack info={gameInfo('ca-ngua')} players={[2, 3, 4]} how={rulesText(options)}
         house={<HouseRules settings={settings} onChange={setSettings} />}
-        mode={(humans, count) => (
-          <>
+        onRoom={onRoom}
+        mode={(humans) => (
             <Chips label="Kiểu chơi (tự chọn theo số người)" value={layoutChoice} onChange={setLayoutChoice}
               options={humans === 1
                 ? [['Một mình', 'table'], ['Dùng nút (TV)', 'remote']]
                 : [['Đặt giữa bàn', 'table'], ...(landscape ? [['Ngồi hai bên', 'sides'] as [string, Layout]] : []), ['Dùng nút (TV)', 'remote']]} />
-            {humans === count && (
-              <button className="link" onClick={() => onRoom!(count)}>Chơi nhiều máy: {count} người, mỗi người một máy</button>
-            )}
-          </>
         )}
         onOpen={({ players, bots }) => start(players, { ...options, bots, layout: layoutChoice })} />
       </>
@@ -240,7 +236,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
       enabled={mine && canRoll && !botTurn} onThrow={roll} />
   );
   const winButton = over && rematch && (
-    <button className="primary-btn" onClick={rematch}>{NAMES[state.winner!]} thắng! Chơi lại</button>
+    <button className="primary-btn" onClick={rematch}>{colorName(state.players, state.winner!)} thắng! Chơi lại</button>
   );
   const board = (
     <Board state={state} horses={horses!} busy={busy || botTurn || away} selected={remote ? selected : undefined}
@@ -254,7 +250,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
         {board}
         <aside className="panel">
           <div>
-            <h2 style={{ color: COLORS[over ? state.winner! : color] }}>{over ? `${NAMES[state.winner!]} thắng!` : `Lượt ${NAMES[color]}`}</h2>
+            <h2 style={{ color: COLORS[over ? state.winner! : color] }}>{over ? `${colorName(state.players, state.winner!)} thắng!` : `Lượt ${colorName(state.players, color)}`}</h2>
             {!over && (
               <p className="big-text" aria-live="polite">
                 {state.dice && !rolling && <>Đổ được {state.dice.join(' + ')}.<br /></>}{status}
@@ -321,7 +317,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
         angle: sideways ? (at.endsWith('l') ? 90 : -90) : undefined,
         content: (
           <>
-            <p className="name">{NAMES[c]}{isBot(seat) && ' (máy)'}</p>
+            <p className="name">{colorName(state.players, c)}{isBot(seat) && ' (máy)'}</p>
             {mine && cup(c, true)}
             {!over && <p className="hint" aria-live={mine ? 'polite' : undefined}>{mine ? status : 'Chờ lượt'}</p>}
             {over && seat === endAt && winButton}
@@ -335,14 +331,14 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
   const body = (
     <>
       {table}
-      <KickSplash {...splash} />
+      <KickSplash {...splash} players={state.players} />
       {over && !moving && !hidden && !invite && <GameReport state={state} onRematch={rematch} onClose={() => setHidden(true)} />}
     </>
   );
   if (net) return body;
   return (
     <Frame title="Cờ cá ngựa" how={rulesText(state.options)} over={over} onNew={() => start(null)}>
-      {botsOf(match!) > 0 && !over && <TurnBanner text={`Lượt ${NAMES[state.players[state.turn]!]}${isBot(state.turn) ? ' (máy)' : ''}`} />}
+      {botsOf(match!) > 0 && !over && <TurnBanner text={`Lượt ${colorName(state.players, state.players[state.turn]!)}${isBot(state.turn) ? ' (máy)' : ''}`} />}
       {body}
       {inviteSheet}
     </Frame>

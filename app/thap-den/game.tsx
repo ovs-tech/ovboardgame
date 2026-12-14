@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/thap-den/bot';
@@ -44,7 +45,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {score} điểm{winners.includes(p) && ' · Thắng!'}</p>
+            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {score} điểm{winners.includes(p) && ' · Thắng!'}</p>
             <p className="hint">Đoán {bids[p] ?? '?'} · đã ăn {won[p]}{bids[p] !== null && won[p] === bids[p] && ' 🏮'}</p>
             {!over && own(p) && (seatHere !== null || p === turn) && (
               <Peek turnKey={`${turn}-${night}`}>
@@ -66,7 +67,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
       }))}>
       <p className="status">Đêm {night}/{NIGHTS} · đèn chủ <span style={{ color: SUITS[suitOf(trump)]!.color }}>{SUITS[suitOf(trump)]!.name}</span></p>
       {old.length > 0 && <Heap small items={old} />}
-      <div className="trick">{shown.map((t) => <figure key={t.card} style={flyFrom(places[t.by])}>{card(t.card)}<figcaption>Người {t.by + 1}</figcaption></figure>)}</div>
+      <div className="trick">{shown.map((t) => <figure key={t.card} style={flyFrom(places[t.by])}>{card(t.card)}<figcaption>{who(t.by)}</figcaption></figure>)}</div>
       {!trick.length && last.length > 0 && <p className="hint">Nước vừa rồi</p>}
     </Table>
   );

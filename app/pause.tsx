@@ -13,14 +13,19 @@ export const setPaused = (value: boolean) => {
 const subscribe = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
 export const usePaused = () => useSyncExternalStore(subscribe, () => paused, () => false);
 
-export function PauseMenu({ title, over, muted, onMute, onGuide, onNew, onClose }: {
+export function PauseMenu({ title, over, muted, room, extra, onMute, onGuide, onNew, onClose }: {
   title: string;
   over: boolean;
   muted: boolean;
   onMute: () => void;
   onGuide: () => void;
-  onNew: () => void;
+  /** Trong phòng chỉ máy chủ phòng mở được ván mới, lúc hết ván. */
+  onNew?: () => void;
   onClose: () => void;
+  /** Đang trong phòng: máy khác vẫn chơi, menu không làm ván đứng lại. */
+  room?: boolean;
+  /** Các mục riêng của phòng. */
+  extra?: React.ReactNode;
 }) {
   const [sure, setSure] = useState(false); // đã bấm "Ván mới" một lần khi ván còn dở
   return (
@@ -30,14 +35,17 @@ export function PauseMenu({ title, over, muted, onMute, onGuide, onNew, onClose 
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Escape') onClose(); }}>
       <div className="pause-card">
         <h2>{title}</h2>
-        <p>{over ? 'Hết ván' : 'Đang tạm dừng'}</p>
+        <p>{over ? 'Hết ván' : room ? 'Phòng đang chơi' : 'Đang tạm dừng'}</p>
         <button className="pause-item primary-item" autoFocus onClick={onClose}>▶ {over ? 'Xem bàn' : 'Chơi tiếp'}</button>
         <button className="pause-item" onClick={onGuide}>📖 Tờ hướng dẫn</button>
         <button className="pause-item" aria-pressed={!muted} onClick={onMute}>{muted ? '🔇 Âm thanh: tắt' : '🔊 Âm thanh: bật'}</button>
-        <button className="pause-item" onClick={() => (over || sure ? onNew() : setSure(true))}>
-          {sure ? '⚠️ Bấm lần nữa để bỏ ván này' : '🔄 Ván mới'}
-        </button>
-        <Link href="/" className="pause-item">📦 Cất hộp{!over && <small>ván được giữ lại</small>}</Link>
+        {onNew && (
+          <button className="pause-item" onClick={() => (over || sure ? onNew() : setSure(true))}>
+            {sure ? '⚠️ Bấm lần nữa để bỏ ván này' : '🔄 Ván mới'}
+          </button>
+        )}
+        {extra}
+        <Link href="/" className="pause-item">📦 Cất hộp{!over && !room && <small>ván được giữ lại</small>}</Link>
       </div>
     </div>
   );

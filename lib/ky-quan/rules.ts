@@ -1,4 +1,5 @@
 // Kỳ quan: ba thời đại, mỗi lượt chọn kín một lá rồi chuyền phần còn lại.
+import { who } from '../names';
 import { hide } from '../cards.ts';
 import { CARDS, WONDERS, type Card, type Gain, type Per } from './cards.ts';
 
@@ -17,7 +18,7 @@ export type State = {
 };
 
 type Shuffle = <T>(list: T[]) => T[];
-const name = (p: number) => `Người ${p + 1}`;
+const name = (p: number) => `${who(p)}`;
 
 /** Bộ bài của một thời đại: đúng 7 lá mỗi người, thiếu thì lặp lại danh sách. */
 function ageDeck(age: number, count: number, shuffle: Shuffle): number[] {

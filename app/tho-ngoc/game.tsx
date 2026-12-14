@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/tho-ngoc/bot';
@@ -48,7 +49,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {pl.points} điểm{winners.includes(p) && ' · Thắng!'}</p>
+            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {pl.points} điểm{winners.includes(p) && ' · Thắng!'}</p>
             <p className="hint">Đá: {GEMS.map((g, c) => (pl.gems[c] ? `${pl.gems[c]}${g} ` : ''))}</p>
             <p className="hint">Thẻ: {bonus(pl).map((n, c) => (n ? `${n}${GEMS[c]} ` : ''))}</p>
             {pl.held.length > 0 && <div className="face-row">{pl.held.map((id) => ((seatHere === null ? p === turn && human : p === seatHere) ? view(id) : <Face key={id} icon="🂠" />))}</div>}

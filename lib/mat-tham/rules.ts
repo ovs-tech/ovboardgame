@@ -1,3 +1,4 @@
+import { who as seatName } from '../names';
 // Mật thám: đoán dãy thẻ kín của đối phương. Thẻ xếp tăng dần, cùng số thì đen đứng trước trắng.
 export const numberOf = (c: number) => c >> 1;
 export const isWhite = (c: number) => c % 2 === 1;
@@ -45,7 +46,7 @@ function judge(s: State): State {
 export function guess(s: State, target: number, at: number, number: number): State {
   const tile = target !== s.turn ? s.hands[target]?.[at] : undefined;
   if (s.over || !tile || tile.shown || !Number.isInteger(number) || number < 0 || number > 11) return s;
-  const who = `Người ${s.turn + 1} đoán thẻ ${at + 1} của Người ${target + 1} là ${number}`;
+  const who = `${seatName(s.turn)} đoán thẻ ${at + 1} của ${seatName(target)} là ${number}`;
   if (numberOf(tile.card) === number) {
     const hands = s.hands.map((h, p) => (p === target ? h.map((t, i) => (i === at ? { ...t, shown: true } : t)) : h));
     return judge({ ...s, hands, hit: true, log: `${who}: trúng!` });

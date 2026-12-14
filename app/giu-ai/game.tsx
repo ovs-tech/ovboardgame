@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/giu-ai/bot';
@@ -36,7 +37,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
     active: !over && p === turn,
     content: (
       <>
-        <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {owner.filter((o) => o === p).length} ải{over && (winner === p ? ' · Thắng!' : winner === null ? ' · Hoà' : '')}</p>
+        <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {owner.filter((o) => o === p).length} ải{over && (winner === p ? ' · Thắng!' : winner === null ? ' · Hoà' : '')}</p>
         {!over && own(p) && (seatHere !== null || p === turn) && (
           <Peek turnKey={turn}>
             <div className="face-row">{hands[p]!.map((c) => card(c, p === turn ? () => setPicked(c) : undefined, picked === c))}</div>

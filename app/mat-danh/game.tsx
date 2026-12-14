@@ -77,7 +77,7 @@ export function Game() {
   if (room) {
     // Bàn chung ở máy chủ phòng, mỗi đội trưởng một máy (ghế 1, 2).
     return (
-      <RoomScreen game={MatDanh} room={room} leave={leave} guests={TEAMS.map((t) => `Đội trưởng ${t}`)}
+      <RoomScreen game={MatDanh} rules={RULES} room={room} leave={leave} guests={TEAMS.map((t) => `Đội trưởng ${t}`)}
         note={`Máy của đội trưởng ${TEAMS[room.seat - 1]}. Đừng cho người khác xem.`}>
         {(state, moves) => <Round state={state} moves={moves} seat={room.seat} rematch={() => moves.redeal!()} />}
       </RoomScreen>
@@ -85,7 +85,7 @@ export function Game() {
   }
   return (
     <Shell game={MatDanh} players={[4, 5, 6, 7, 8]} rules={RULES}
-      extra={() => <button className="link" onClick={() => open(3)}>Chơi nhiều máy: đội trưởng xem sơ đồ trên máy riêng</button>}>
+      onRoom={() => open(3)} roomLabel="đội trưởng xem sơ đồ trên máy riêng">
       {(state, moves, rematch) => <Round state={state} moves={moves} rematch={rematch} />}
     </Shell>
   );

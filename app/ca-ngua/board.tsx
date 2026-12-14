@@ -1,9 +1,12 @@
+import { named } from '../../lib/names';
 import { TRACK_CELLS, horseCell, rotate, stairCell, type Cell } from '../../lib/ca-ngua/board';
 import { current, legalMoves, type Color, type State } from '../../lib/ca-ngua/rules';
 import { useDrag } from '../drag';
 
 export const COLORS = ['#c9363b', '#24784a', '#a86f00', '#2f63b5'] as const;
 export const NAMES = ['Đỏ', 'Xanh lá', 'Vàng', 'Xanh dương'] as const;
+/** Tên gọi của một màu: tên người chơi nếu đã đặt trong phòng. */
+export const colorName = (players: readonly number[], color: number) => named(players.indexOf(color), NAMES[color]!);
 const ALL: Color[] = [0, 1, 2, 3];
 const mid = (v: number) => v + 0.5;
 

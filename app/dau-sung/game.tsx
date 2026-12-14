@@ -1,5 +1,6 @@
 'use client';
 
+import { who as seatName } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
 import { bot } from '../../lib/dau-sung/bot';
 import { CARDS, HEROES, LANG, type Kind } from '../../lib/dau-sung/cards';
@@ -74,7 +75,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
               {players[t]!.gear.map((g, i) => <button key={i} className="big small" onClick={() => moves.play!(one, t, g)}>{CARDS[g].icon} N{t + 1}</button>)}
             </span>
           ) : (
-            <button key={t} className="big small" onClick={() => moves.play!(one, t)}>→ Người {t + 1}</button>
+            <button key={t} className="big small" onClick={() => moves.play!(one, t)}>→ {seatName(t)}</button>
           ))}
           {me.hero === LANG && chosen.length === 2 && me.life < me.max && <button className="big small" onClick={() => moves.heal!(chosen)}>Bỏ 2 hồi máu</button>}
           <button className="big small" disabled={chosen.length !== extra && extra > 0} onClick={() => moves.end!(extra ? chosen : [])}>
@@ -93,7 +94,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         content: (
           <>
             <p className="name">
-              Người {p + 1}{isBot(p) && ' (máy)'} · {pl.life ? '❤️'.repeat(pl.life) : '💀'} · {pl.hand.length} lá
+              {seatName(p)}{isBot(p) && ' (máy)'} · {pl.life ? '❤️'.repeat(pl.life) : '💀'} · {pl.hand.length} lá
               {(pl.role === 'canhsat' || !pl.life || over) && ` · ${ROLE_NAMES[pl.role]}`}
             </p>
             <p className="hint">
@@ -109,7 +110,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           </>
         ),
       }))}>
-      {winner ? <p className="status">{winner} thắng!</p> : <p className="hint">Lượt Người {turn + 1} · nọc {deck.length}</p>}
+      {winner ? <p className="status">{winner} thắng!</p> : <p className="hint">Lượt {seatName(turn)} · nọc {deck.length}</p>}
       {state.discard.length > 0 && (
         <Heap items={state.discard.map((k, i) => ({ key: `${i}-${k}`, from: places[mover.current], node: face(k, i) }))} />
       )}

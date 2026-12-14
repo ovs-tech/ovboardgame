@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/pho-cho/bot';
@@ -35,7 +36,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'} · {money} xu{winners.includes(p) && ' · Thắng!'}</p>
+            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {money} xu{winners.includes(p) && ' · Thắng!'}</p>
             <p className="hint">Kho {stock[p]!.reduce((a, b) => a + b, 0)}/{ROOM}: {bundle(stock[p]!) || 'trống'}</p>
             {human && p === turn && (
               <>

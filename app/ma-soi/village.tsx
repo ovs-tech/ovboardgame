@@ -1,5 +1,6 @@
 'use client';
 // Các màn quanh bàn tròn: đêm, ngày, bỏ phiếu, thợ săn, trưởng làng, kết thúc.
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { ROLES } from '../../lib/ma-soi/roles';
@@ -37,7 +38,7 @@ function Clock() {
 /** Ai vừa bị loại và những điều cả làng được biết. */
 export function News({ state, when, quiet }: { state: State; when: string; quiet?: boolean }) {
   const names = state.deaths.map((i) =>
-    `Người ${i + 1}${state.config.reveal ? ` (${ROLES[state.roles[i]!].name})` : ''}`);
+    `${who(i)}${state.config.reveal ? ` (${ROLES[state.roles[i]!].name})` : ''}`);
   const line = names.length ? `${when} làng mất ${names.join(', ')}.` : `${when} không ai bị loại.`;
   useSay(quiet ? '' : [line, ...state.notes].join(' '));
   return (
@@ -64,7 +65,7 @@ function Choose({ state, title, hint, confirm, other, onConfirm }: {
       allowed={state.alive.flatMap((a, i) => (a ? [i] : []))} onPick={setPicked}>
       <h2>{title}</h2>
       <p>{hint}</p>
-      <h2 className="ms-red">{picked === null ? '…' : `Người ${picked + 1}`}</h2>
+      <h2 className="ms-red">{picked === null ? '…' : `${who(picked)}`}</h2>
       {picked !== null && <button className="ms-button red" onClick={() => onConfirm(picked)}>{confirm}</button>}
       {other?.map(([label, run]) => <button key={label} className="ms-button" onClick={run}>{label}</button>)}
     </Ring>
@@ -92,7 +93,7 @@ function Day({ state, moves }: { state: State; moves: Moves }) {
       <h2>Trời sáng rồi</h2>
       <News state={state} when="Đêm qua" />
       <Clock />
-      <p>Thời gian tranh luận{captain !== null && ` · Trưởng làng: Người ${captain + 1}`}</p>
+      <p>Thời gian tranh luận{captain !== null && ` · Trưởng làng: ${who(captain)}`}</p>
       <button className="ms-button gold" onClick={() => moves.startVote!()}>Bỏ phiếu</button>
     </Ring>
   );
@@ -136,7 +137,7 @@ export function Village({ state, moves }: { state: State; moves: Moves }) {
   if (phase === 'shoot') {
     return (
       <Choose key={`shoot-${state.shooters[0]}`} state={state} title="Thợ săn nổ súng"
-        hint={`Người ${state.shooters[0]! + 1} là thợ săn, được bắn theo một người.`}
+        hint={`${who(state.shooters[0]!)} là thợ săn, được bắn theo một người.`}
         confirm="Bắn" onConfirm={(seat) => moves.shoot!(seat)} other={[['Không bắn', () => moves.shoot!(-1)]]} />
     );
   }
@@ -144,8 +145,8 @@ export function Village({ state, moves }: { state: State; moves: Moves }) {
     const other: [string, () => void][] = [['Không loại ai', () => moves.vote!(null)]];
     if (config.cards.includes('scapegoat')) other.unshift(['Hòa phiếu', () => moves.vote!(TIE)]);
     const extra = [
-      captain !== null && `Trưởng làng (Người ${captain + 1}): phiếu tính đôi.`,
-      state.marked !== null && state.alive[state.marked] && `Người ${state.marked + 1} bị quạ nguyền: thêm 2 phiếu.`,
+      captain !== null && `Trưởng làng (${who(captain)}): phiếu tính đôi.`,
+      state.marked !== null && state.alive[state.marked] && `${who(state.marked)} bị quạ nguyền: thêm 2 phiếu.`,
     ].filter(Boolean).join(' ');
     return (
       <Choose key="vote" state={state} title="Cả làng chỉ tay"

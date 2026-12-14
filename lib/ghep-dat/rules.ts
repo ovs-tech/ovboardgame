@@ -1,4 +1,5 @@
 // Ghép đất: đặt mảnh cho khớp cạnh, cắm người giữ thành, đường, tu viện, ruộng.
+import { who } from '../names';
 import { START, TILES } from './tiles.ts';
 
 export type Kind = 'c' | 'r' | 'f' | 'm';
@@ -193,6 +194,6 @@ export function place(s: State, x: number, y: number, rot: number, claim: { kind
     const f = feature(board, m.x, m.y, m.kind, m.i);
     if (!f.open) next = award(next, f, worth(board, f, true));
   }
-  const gained = next.scores.flatMap((v, p) => (v > s.scores[p]! ? [`Người ${p + 1} +${v - s.scores[p]!}`] : []));
+  const gained = next.scores.flatMap((v, p) => (v > s.scores[p]! ? [`${who(p)} +${v - s.scores[p]!}`] : []));
   return draw({ ...next, log: gained.join(', '), turn: (s.turn + 1) % s.scores.length });
 }

@@ -1,5 +1,6 @@
 'use client';
 // Biên bản làng sau khi ván ma sói kết thúc.
+import { who } from '../../lib/names';
 import Link from 'next/link';
 import { useState } from 'react';
 import { chronicle } from '../../lib/ma-soi/report';
@@ -38,7 +39,7 @@ export function VillageReport({ state, title, onAgain, onRoles, onClose }: {
             Diễn sâu nhất:
             <select value={actor} onChange={(e) => setActor(e.target.value)}>
               <option value="">Làng bầu…</option>
-              {Array.from({ length: state.players }, (_, i) => <option key={i}>Người {i + 1}</option>)}
+              {Array.from({ length: state.players }, (_, i) => <option key={i}>{who(i)}</option>)}
             </select>
           </label>
           <SendButton label="Gửi vào nhóm chat" text={text} url={url} />

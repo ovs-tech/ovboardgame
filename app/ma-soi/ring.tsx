@@ -1,5 +1,6 @@
 'use client';
 // Bàn tròn: ghế Người 1 ở dưới, đi theo chiều kim đồng hồ; `children` ở giữa bàn.
+import { who } from '../../lib/names';
 import type { ReactNode } from 'react';
 import { feedback, unlockAudio } from '../../lib/feedback';
 import { ROLES } from '../../lib/ma-soi/roles';
@@ -23,7 +24,7 @@ export function Ring({ state, picked = [], allowed = [], onPick, children }: {
             style={{ left: `${50 - 41 * Math.sin(angle)}%`, top: `${50 + 43 * Math.cos(angle)}%` }}
             disabled={!onPick || !allowed.includes(i)} aria-pressed={picked.includes(i)}
             onClick={() => { unlockAudio(); feedback('step'); onPick?.(i); }}>
-            Người {i + 1}
+            {who(i)}
             {state.captain === i && <small className="ms-gold">Trưởng làng</small>}
             {!alive && !shown && <small>Đã bị loại</small>}
             {shown && <small>{ROLES[state.roles[i]!].name}</small>}

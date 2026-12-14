@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { bot } from '../../lib/xi-lat/bot';
 import { XiLat } from '../../lib/xi-lat/game';
@@ -43,7 +44,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
           content: (
             <>
               <p className="name">
-                Người {p + 1}{machine && ' (máy)'}{p === dealer && ' (cái)'} · {scores[p]} điểm
+                {who(p)}{machine && ' (máy)'}{p === dealer && ' (cái)'} · {scores[p]} điểm
                 {over && ` · ${label(hand)}${p === dealer ? '' : [', thua', ', hoà', ', thắng'][compare(hand, hands[dealer]!) + 1]}`}
               </p>
               <div className="fan wrap">

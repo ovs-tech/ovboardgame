@@ -1,5 +1,6 @@
 'use client';
 // Ma sói mỗi người một máy: máy chủ phòng làm quản trò (đọc lời gọi, chốt việc cả làng), máy nào cũng giữ vai của mình.
+import { who } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
 import { ROLES } from '../../lib/ma-soi/roles';
 import type { RoomState, You } from '../../lib/ma-soi/room';
@@ -12,7 +13,7 @@ import { Setup } from './setup';
 import { CALLS, Night } from './night';
 import { News, Village, WINNERS } from './village';
 
-const names = (seats: number[]) => seats.map((i) => `Người ${i + 1}`).join(', ');
+const names = (seats: number[]) => seats.map((i) => `${who(i)}`).join(', ');
 
 /** Vai và những gì mình biết, chỉ hiện khi giữ nút. */
 function Secret({ state, you }: { state: RoomState; you: You }) {
@@ -27,13 +28,13 @@ function Secret({ state, you }: { state: RoomState; you: You }) {
           <p>{role.hint}</p>
           {you.mates.length > 0 && <p className="ms-red">Bầy sói: {names(you.mates)}</p>}
           {you.kin.length > 0 && <p>Người nhà: {names(you.kin)}</p>}
-          {you.lover !== null && <p>Bạn đang yêu Người {you.lover + 1}</p>}
+          {you.lover !== null && <p>Bạn đang yêu {who(you.lover)}</p>}
           {state.charmed[you.seat] && <p>Bạn đã bị thôi miên</p>}
         </>
       )}
       <button className="ms-button ms-hold" onPointerDown={() => setHeld(true)} onPointerUp={hide} onPointerLeave={hide} onPointerCancel={hide}
         onContextMenu={(e) => e.preventDefault()}>
-        Người {you.seat + 1} · giữ để xem vai
+        {who(you.seat)} · giữ để xem vai
       </button>
     </div>
   );
@@ -100,7 +101,7 @@ export function RoomTable({ state, moves, seat }: { state: RoomState; moves: Mov
   } else if (phase === 'shoot') {
     table = state.shooters[0] === seat
       ? <Village state={state} moves={moves} />
-      : <Wait state={state} title="Thợ săn nổ súng" hint={`Chờ Người ${state.shooters[0]! + 1} chọn trên máy của mình.`} />;
+      : <Wait state={state} title="Thợ săn nổ súng" hint={`Chờ ${who(state.shooters[0]!)} chọn trên máy của mình.`} />;
   } else if (phase === 'end') {
     table = host ? <Village state={state} moves={moves} /> : (
       <>

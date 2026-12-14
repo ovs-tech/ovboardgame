@@ -1,4 +1,5 @@
 // Đấu súng miền biên: vai ẩn, bắn nhau theo tầm. Hàm thuần.
+import { who } from '../names';
 import { CARDS, CUONG, DECK, HAU, HEROES, KEN, LANG, LE, LI, MA, THUNG, TRANG, TRUM, XA, type Kind } from './cards.ts';
 
 export type Role = 'canhsat' | 'pho' | 'cuop' | 'phan';
@@ -28,7 +29,7 @@ export type State = {
 
 type Shuffle = <T>(list: T[]) => T[];
 const ROLES: Role[] = ['canhsat', 'phan', 'cuop', 'cuop', 'pho', 'cuop', 'pho'];
-const name = (p: number) => `Người ${p + 1}`;
+const name = (p: number) => `${who(p)}`;
 
 export function deal(count: number, shuffle: Shuffle): State {
   const roles = shuffle(ROLES.slice(0, count));

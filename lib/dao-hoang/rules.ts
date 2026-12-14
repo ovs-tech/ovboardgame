@@ -1,4 +1,5 @@
 // Đảo khai hoang: thu tài nguyên theo xúc xắc, dựng đường, làng, thành; đủ 10 điểm thì thắng.
+import { who } from '../names';
 import { COAST, EDGES, edgesAt, HEXES, neighbours, VERTICES } from './board.ts';
 
 export const RES = [
@@ -54,7 +55,7 @@ export type State = {
 
 type Shuffle = <T>(list: T[]) => T[];
 const times = <T>(value: T, n: number): T[] => Array(n).fill(value);
-const name = (p: number) => `Người ${p + 1}`;
+const name = (p: number) => `${who(p)}`;
 const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
 
 export function deal(count: number, shuffle: Shuffle): State {

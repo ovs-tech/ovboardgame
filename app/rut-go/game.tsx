@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/rut-go/bot';
@@ -62,7 +63,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
         active: !over && turn === p,
         content: (
           <>
-            <p className="name">Người {p + 1}{isBot(p) && ' (máy)'}</p>
+            <p className="name">{who(p)}{isBot(p) && ' (máy)'}</p>
             <p className="hint">{loser === p ? 'Làm đổ tháp!' : over ? 'Thắng' : turn === p ? (me === null || me === p ? 'Kéo một thanh ra' : 'Đang rút…') : ''}</p>
             {over && p === 0 && !me && <button className="big small" onClick={rematch}>Xếp lại</button>}
           </>

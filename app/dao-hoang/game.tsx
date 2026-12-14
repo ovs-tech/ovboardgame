@@ -1,5 +1,6 @@
 'use client';
 
+import { who as seatName } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { actor, bot } from '../../lib/dao-hoang/bot';
 import { EDGES, HEXES, VERTICES } from '../../lib/dao-hoang/board';
@@ -87,7 +88,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           {phase === 'setup-village' ? 'Chạm một chấm để đặt làng' : phase === 'setup-road' ? 'Đặt một con đường' : phase === 'robber' ? 'Chạm một ô để dời cướp' : ''}
         </p>
         {hex !== null && (
-          <div className="row">{victims(state, hex).map((v) => <button key={v} className="big small" onClick={() => moves.rob!(hex, v)}>Cướp Người {v + 1}</button>)}</div>
+          <div className="row">{victims(state, hex).map((v) => <button key={v} className="big small" onClick={() => moves.rob!(hex, v)}>Cướp {seatName(v)}</button>)}</div>
         )}
         {phase === 'roll' && <button className="big small primary" onClick={() => moves.roll!()}>Đổ xúc xắc</button>}
         {phase === 'main' && (
@@ -146,7 +147,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         content: (
           <>
             <p className="name">
-              Người {p + 1}{isBot(p) && ' (máy)'} · {points(state, p, over)} điểm{state.longest === p && ' 🛤️'}{state.army === p && ' 💂'}{winner === p && ' · Thắng!'}
+              {seatName(p)}{isBot(p) && ' (máy)'} · {points(state, p, over)} điểm{state.longest === p && ' 🛤️'}{state.army === p && ' 💂'}{winner === p && ' · Thắng!'}
             </p>
             <p className="hint">{pl.res.reduce((a, b) => a + b, 0)} thẻ · {pl.devs.length + pl.fresh.length} phát triển · {pl.knights} lính</p>
             {!over && own(p) && (

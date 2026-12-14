@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { best, bot } from '../../lib/mau-binh/bot';
 import { MauBinh } from '../../lib/mau-binh/game';
@@ -68,7 +69,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
         content: (
           <>
             <p className="name">
-              Người {p + 1}{isBot(p) && ' (máy)'} · {scores[p]} điểm
+              {who(p)}{isBot(p) && ' (máy)'} · {scores[p]} điểm
               {over ? ` (${points[p]! > 0 ? '+' : ''}${points[p]})` : done[p] ? ' · đã binh' : ''}
             </p>
             {!over && (done[p] || isBot(p) || (seat !== null && p !== seat)) && <div className="fan tiny">{hand.map((c) => <Card key={c} card={null} />)}</div>}
@@ -86,7 +87,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
       {/* Bảng xếp nằm giữa bàn, xoay về phía người đang cầm. */}
       {held !== null && !over && !done[held] ? (
         <div className="arrange" style={{ rotate: places[held]!.startsWith('t') ? '180deg' : '0deg' }}>
-          <p className="hint">Người {held + 1} · trên xuống: chi 3, chi 2, chi 1</p>
+          <p className="hint">{who(held)} · trên xuống: chi 3, chi 2, chi 1</p>
           <Chis cards={draft(held)} picked={picked} onPick={(c) => pick(held, c)} />
           {!valid(draft(held)) && <p className="status">Binh lủng</p>}
           <div className="row">

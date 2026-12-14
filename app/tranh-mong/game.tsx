@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { TranhMong } from '../../lib/tranh-mong/game';
@@ -14,7 +15,7 @@ const RULES = [
   'Có người đúng người sai: người kể và người đúng được 3. Ai cũng đúng hoặc ai cũng sai: người kể 0, người khác 2.',
   'Lá của bạn lừa được ai thì thêm 1 điểm mỗi phiếu (tối đa 3). Đủ 30 điểm thì thắng.',
 ];
-const name = (p: number) => `Người ${p + 1}`;
+const name = (p: number) => `${who(p)}`;
 
 function Round({ state, moves, rematch, me }: { state: State; moves: Moves; rematch: () => void; me: number | null }) {
   const { hands, turn, teller, phase, clue, table, votes, scores, gained, over, winners } = state;
