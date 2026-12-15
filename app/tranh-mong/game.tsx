@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -9,11 +10,11 @@ import { Shell, type Moves } from '../shell';
 import { Art } from './art';
 
 const RULES = [
-  'Mỗi người 6 lá tranh. Người kể chọn một lá và đặt cho nó một câu, một từ hay một tiếng hát, đừng quá dễ cũng đừng quá khó.',
-  'Người khác chọn lá hợp câu đó nhất để đánh lạc hướng (3 người thì mỗi người góp 2 lá).',
-  'Tranh được xáo và lật ra, mọi người đoán lá của người kể, không được chọn lá của mình.',
-  'Có người đúng người sai: người kể và người đúng được 3. Ai cũng đúng hoặc ai cũng sai: người kể 0, người khác 2.',
-  'Lá của bạn lừa được ai thì thêm 1 điểm mỗi phiếu (tối đa 3). Đủ 30 điểm thì thắng.',
+  tr('Mỗi người 6 lá tranh. Người kể chọn một lá và đặt cho nó một câu, một từ hay một tiếng hát, đừng quá dễ cũng đừng quá khó.'),
+  tr('Người khác chọn lá hợp câu đó nhất để đánh lạc hướng (3 người thì mỗi người góp 2 lá).'),
+  tr('Tranh được xáo và lật ra, mọi người đoán lá của người kể, không được chọn lá của mình.'),
+  tr('Có người đúng người sai: người kể và người đúng được 3. Ai cũng đúng hoặc ai cũng sai: người kể 0, người khác 2.'),
+  tr('Lá của bạn lừa được ai thì thêm 1 điểm mỗi phiếu (tối đa 3). Đủ 30 điểm thì thắng.'),
 ];
 const name = (p: number) => `${who(p)}`;
 
@@ -45,12 +46,12 @@ function Round({ state, moves, rematch, me }: { state: State; moves: Moves; rema
         {cards(table.map((t) => t.card), () => false, (c) => {
           const by = table.find((t) => t.card === c)!.by;
           const fans = votes.flatMap((v, p) => (v === c ? [p + 1] : []));
-          return `${by === teller ? '⭐ ' : ''}${name(by)}${fans.length ? ` · phiếu: ${fans.join(', ')}` : ''}`;
+          return `${by === teller ? '⭐ ' : ''}${name(by)}${fans.length ? tr(' · phiếu: {0}', fans.join(', ')) : ''}`;
         })}
         {scoreboard}
-        {over && <p className="status">{winners.map(name).join(', ')} thắng!</p>}
+        {over && <p className="status">{tr('{0} thắng!', winners.map(name).join(', '))}</p>}
         {(me === null || me === (over ? 0 : turn)) && (
-          <button className="big small primary" onClick={() => (over ? rematch() : moves.proceed!())}>{over ? 'Ván mới' : 'Vòng sau'}</button>
+          <button className="big small primary" onClick={() => (over ? rematch() : moves.proceed!())}>{over ? tr('Ván mới') : tr('Vòng sau')}</button>
         )}
       </div>
     );
@@ -59,7 +60,7 @@ function Round({ state, moves, rematch, me }: { state: State; moves: Moves; rema
     return (
       <div className="split">
         {clue && <h2>“{clue}”</h2>}
-        <p className="status">Đang chờ {name(turn)}…</p>
+        <p className="status">{tr('Đang chờ {0}…', name(turn))}</p>
         {cards(hands[me]!, () => false)}
         {scoreboard}
       </div>
@@ -69,19 +70,19 @@ function Round({ state, moves, rematch, me }: { state: State; moves: Moves; rema
     return (
       <div className="split">
         {clue && <h2>“{clue}”</h2>}
-        <p className="status">Đưa máy cho {name(turn)}</p>
-        <button className="big primary" onClick={() => setOpen(true)}>Tôi là {name(turn)}</button>
+        <p className="status">{tr('Đưa máy cho {0}', name(turn))}</p>
+        <button className="big primary" onClick={() => setOpen(true)}>{tr('Tôi là {0}', name(turn))}</button>
         {scoreboard}
       </div>
     );
   }
   return (
     <div className="split">
-      <h2>{phase === 'ke' ? 'Bạn là người kể' : `“${clue}”`}</h2>
+      <h2>{phase === 'ke' ? tr('Bạn là người kể') : `“${clue}”`}</h2>
       {phase === 'ke' && cards(hands[turn]!, () => true)}
       {phase === 'gop' && cards(hands[turn]!, () => true)}
       {phase === 'doan' && cards(table.map((t) => t.card), (c) => table.find((t) => t.card === c)!.by !== turn)}
-      {phase === 'ke' && <input className="clue-input" value={text} onChange={(e) => setText(e.target.value)} placeholder="Câu của bạn" aria-label="Câu gợi ý" />}
+      {phase === 'ke' && <input className="clue-input" value={text} onChange={(e) => setText(e.target.value)} placeholder={tr('Câu của bạn')} aria-label={tr('Câu gợi ý')} />}
       <button className="big small primary" disabled={picked === null || (phase === 'ke' && !text.trim())}
         onClick={() => {
           if (phase === 'ke') moves.tell!(picked, text);
@@ -89,7 +90,7 @@ function Round({ state, moves, rematch, me }: { state: State; moves: Moves; rema
           else moves.vote!(picked);
           setPicked(null);
         }}>
-        {phase === 'ke' ? 'Kể' : phase === 'gop' ? 'Góp tranh này' : 'Chọn tranh này'}
+        {phase === 'ke' ? tr('Kể') : phase === 'gop' ? tr('Góp tranh này') : tr('Chọn tranh này')}
       </button>
     </div>
   );

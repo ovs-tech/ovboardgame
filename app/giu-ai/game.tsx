@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
@@ -13,10 +14,10 @@ import { Shell, type Moves } from '../shell';
 import { Table } from '../table';
 
 const RULES = [
-  'Hai người giành 7 cửa ải. Mỗi lượt đặt 1 lá vào phía mình ở một ải (tối đa 3 lá), rồi rút 1 lá.',
-  'Thế trận từ mạnh tới yếu: cùng màu liên tiếp; ba lá cùng số; cùng màu; ba số liên tiếp; còn lại. Cùng thế thì so tổng.',
-  'Khi cả hai bên đủ 3 lá, bên mạnh hơn giữ ải; bằng nhau thì bên bày xong trước giữ.',
-  'Giữ được 3 ải liền nhau hoặc 4 ải bất kỳ là thắng.',
+  tr('Hai người giành 7 cửa ải. Mỗi lượt đặt 1 lá vào phía mình ở một ải (tối đa 3 lá), rồi rút 1 lá.'),
+  tr('Thế trận từ mạnh tới yếu: cùng màu liên tiếp; ba lá cùng số; cùng màu; ba số liên tiếp; còn lại. Cùng thế thì so tổng.'),
+  tr('Khi cả hai bên đủ 3 lá, bên mạnh hơn giữ ải; bằng nhau thì bên bày xong trước giữ.'),
+  tr('Giữ được 3 ải liền nhau hoặc 4 ải bất kỳ là thắng.'),
 ];
 // Sáu màu, sáu binh chủng.
 const ARM_ART = ['kiem', 'cung', 'giao', 'khien', 'co', 'tuong'] as const;
@@ -40,14 +41,14 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
     active: !over && p === turn,
     content: (
       <>
-        <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {owner.filter((o) => o === p).length} ải{over && (winner === p ? ' · Thắng!' : winner === null ? ' · Hoà' : '')}</p>
+        <p className="name">{tr('{0}{1} · {2} ải{3}', who(p), isBot(p) && tr(' (máy)'), owner.filter((o) => o === p).length, over && (winner === p ? tr(' · Thắng!') : winner === null ? tr(' · Hoà') : ''))}</p>
         {!over && own(p) && (seatHere !== null || p === turn) && (
           <Peek turnKey={turn}>
             <div className="face-row">{hands[p]!.map((c) => card(c, p === turn ? () => setPicked(c) : undefined, picked === c))}</div>
-            {p === turn && <p className="hint">{picked === null ? 'Chọn một lá' : 'Chạm một cửa ải'}</p>}
+            {p === turn && <p className="hint">{picked === null ? tr('Chọn một lá') : tr('Chạm một cửa ải')}</p>}
           </Peek>
         )}
-        {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Ván mới</button>}
+        {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
       </>
     ),
   });
@@ -67,7 +68,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           </button>
         ))}
       </div>
-      <p className="hint">Nọc còn {deck.length}</p>
+      <p className="hint">{tr('Nọc còn {0}', deck.length)}</p>
     </Table>
   );
 }

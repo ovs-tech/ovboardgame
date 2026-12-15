@@ -1,5 +1,6 @@
 'use client';
 // Phần chung của cờ vua và cờ tướng: cầm quân kéo thả, mỗi người một phía.
+import { tr } from '../lib/i18n';
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { feedback } from '../lib/feedback';
@@ -73,32 +74,32 @@ export function GridGame({ state, moves, rematch, legal, check, names, isBot, me
     content: (
       <>
         <p className="status" aria-live="polite">
-          {over ? (winner === null ? 'Hoà!' : winner === side ? 'Bạn thắng!' : 'Bạn thua')
+          {over ? (winner === null ? tr('Hoà!') : winner === side ? tr('Bạn thắng!') : tr('Bạn thua'))
             : side !== turn ? names[side]
-            : me !== null && me !== side ? `${names[side]}: đang đi…`
-            : isBot(side) ? `${names[side]}: máy đang nghĩ…`
-            : check ? `${names[side]}: đang bị chiếu!` : `${names[side]}: đến lượt bạn`}
+            : me !== null && me !== side ? tr('{0}: đang đi…', names[side])
+            : isBot(side) ? tr('{0}: máy đang nghĩ…', names[side])
+            : check ? tr('{0}: đang bị chiếu!', names[side]) : tr('{0}: đến lượt bạn', names[side])}
         </p>
-        <svg className="captured" viewBox="0 0 16 1" preserveAspectRatio="xMidYMid meet" aria-label="Quân đã ăn">
+        <svg className="captured" viewBox="0 0 16 1" preserveAspectRatio="xMidYMid meet" aria-label={tr('Quân đã ăn')}>
           {lost(1 - side).map((p, i) => <g key={i} transform={`translate(${i + 0.5} .5)`}>{piece(p)}</g>)}
         </svg>
         {side === turn && playable && promo.length > 0 && (
           <div className="row">
             {promo.map((m) => (
               <button key={m.promo} className="big small" onClick={() => go(m)}>
-                {{ q: 'Hậu', r: 'Xe', b: 'Tượng', n: 'Mã' }[m.promo!]}
+                {{ q: tr('Hậu'), r: 'Xe', b: tr('Tượng'), n: tr('Mã') }[m.promo!]}
               </button>
             ))}
           </div>
         )}
-        {over && (me === null || (me === 0 && side === 0)) && <button className="big small" onClick={rematch}>Chơi lại</button>}
+        {over && (me === null || (me === 0 && side === 0)) && <button className="big small" onClick={rematch}>{tr('Chơi lại')}</button>}
       </>
     ),
   });
 
   return (
     <Table me={me} seats={[seat(0), seat(1)]}>
-      <svg viewBox={`0 0 ${cols} ${rows}`} className="board grid-board" role="img" aria-label="Bàn cờ" {...drag.props}>
+      <svg viewBox={`0 0 ${cols} ${rows}`} className="board grid-board" role="img" aria-label={tr('Bàn cờ')} {...drag.props}>
         <g transform={flip ? `rotate(180 ${cols / 2} ${rows / 2})` : undefined}>
         {background}
         {board.map((p, i) => {

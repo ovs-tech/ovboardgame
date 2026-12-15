@@ -1,4 +1,5 @@
 // Bài 3 lá (bài cào, liêng): sáp > liêng > ba tây > nút.
+import { tr } from './i18n';
 import { num } from './cards.ts';
 
 /** [loại, số]: sáp 3, liêng 2, ba tây 1, thường 0 (kèm số nút). */
@@ -13,5 +14,5 @@ export function three(hand: number[]): [number, number] {
 
 export const threeName = (hand: number[]) => {
   const [type, value] = three(hand);
-  return type === 3 ? 'Sáp' : type === 2 ? 'Liêng' : type === 1 ? 'Ba tây' : `${value} nút`;
+  return type === 3 ? tr('Sáp') : type === 2 ? tr('Liêng') : type === 1 ? tr('Ba tây') : tr('{0} nút', value);
 };

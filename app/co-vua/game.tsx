@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { named } from '../../lib/names';
 import { bot } from '../../lib/co-vua/bot';
 import { CoVua } from '../../lib/co-vua/game';
@@ -8,8 +9,8 @@ import { GridGame } from '../grid-game';
 import { Shell } from '../shell';
 
 const RULES = [
-  'Luật cờ vua chuẩn: có nhập thành, bắt tốt qua đường, phong cấp.',
-  'Hoà khi hết nước mà không bị chiếu, lặp thế 3 lần, 50 nước không ăn quân hay đi tốt, hoặc không đủ quân chiếu hết.',
+  tr('Luật cờ vua chuẩn: có nhập thành, bắt tốt qua đường, phong cấp.'),
+  tr('Hoà khi hết nước mà không bị chiếu, lặp thế 3 lần, 50 nước không ăn quân hay đi tốt, hoặc không đủ quân chiếu hết.'),
 ];
 // U+FE0E giữ quân cờ ở dạng chữ, không thành emoji.
 const GLYPHS: Record<string, string> = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
@@ -22,7 +23,7 @@ export function Game() {
   return (
     <Shell game={CoVua} players={[2]} rules={RULES} rooms>
       {(state, moves, rematch, isBot, me) => (
-        <GridGame me={me} isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={[named(0, 'Trắng'), named(1, 'Đen')]}
+        <GridGame me={me} isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={[named(0, tr('Trắng')), named(1, tr('Đen'))]}
           legal={legalMoves(state)} check={inCheck(state.board, state.turn)}
           cols={8} rows={8} initial={newGame().board} background={background}
           piece={(p) => (

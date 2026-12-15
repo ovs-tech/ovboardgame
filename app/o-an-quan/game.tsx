@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -11,12 +12,12 @@ import { Shell, type Moves } from '../shell';
 import { Table } from '../table';
 
 const RULES = [
-  'Mỗi người 5 ô dân, mỗi ô 5 quân. Hai đầu là ô quan, mỗi quan đáng 10 điểm.',
-  'Tới lượt, chạm một ô dân của mình rồi chọn chiều để rải, mỗi ô một quân.',
-  'Rải hết: ô kế còn quân thì bốc rải tiếp (trừ ô quan). Ô kế trống, ô sau nó có quân thì ăn, được ăn liên tiếp.',
-  'Quan non (ô quan dưới 5 dân) chưa được ăn.',
-  'Hết dân bên mình thì lấy 5 quân đã ăn rải lại. Hết cả hai quan thì ai thu quân bên nấy, nhiều điểm thắng.',
-  'Giằng co quá 200 lượt thì thu quân tính điểm luôn.',
+  tr('Mỗi người 5 ô dân, mỗi ô 5 quân. Hai đầu là ô quan, mỗi quan đáng 10 điểm.'),
+  tr('Tới lượt, chạm một ô dân của mình rồi chọn chiều để rải, mỗi ô một quân.'),
+  tr('Rải hết: ô kế còn quân thì bốc rải tiếp (trừ ô quan). Ô kế trống, ô sau nó có quân thì ăn, được ăn liên tiếp.'),
+  tr('Quan non (ô quan dưới 5 dân) chưa được ăn.'),
+  tr('Hết dân bên mình thì lấy 5 quân đã ăn rải lại. Hết cả hai quan thì ai thu quân bên nấy, nhiều điểm thắng.'),
+  tr('Giằng co quá 200 lượt thì thu quân tính điểm luôn.'),
 ];
 
 // Toạ độ từng ô trên bàn 7×2.
@@ -40,25 +41,22 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
     active: !over && turn === p,
     content: (
       <>
-        <p className="status">
-          {who(p)}{isBot(p) && ' (máy)'} · {score[p]} điểm
-          {over && (winner === null ? ' · Hoà' : winner === p ? ' · Thắng!' : '')}
-        </p>
-        {playable && turn === p && (picked === null ? <p className="hint">Chạm một ô của bạn</p> : (
+        <p className="status">{tr('{0}{1} · {2} điểm{3}', who(p), isBot(p) && tr(' (máy)'), score[p], over && (winner === null ? tr(' · Hoà') : winner === p ? tr(' · Thắng!') : ''))}</p>
+        {playable && turn === p && (picked === null ? <p className="hint">{tr('Chạm một ô của bạn')}</p> : (
           <div className="row">
             {/* Người ngồi trên nhìn bàn lộn ngược nên trái/phải đổi chiều rải. */}
-            <button className="big small" onClick={() => moves.move!(picked, -1)}>← Rải trái</button>
-            <button className="big small" onClick={() => moves.move!(picked, 1)}>Rải phải →</button>
+            <button className="big small" onClick={() => moves.move!(picked, -1)}>{tr('← Rải trái')}</button>
+            <button className="big small" onClick={() => moves.move!(picked, 1)}>{tr('Rải phải →')}</button>
           </div>
         ))}
-        {over && p === 0 && !me && <button className="big small" onClick={rematch}>Chơi lại</button>}
+        {over && p === 0 && !me && <button className="big small" onClick={rematch}>{tr('Chơi lại')}</button>}
       </>
     ),
   });
 
   return (
     <Table me={me} seats={[seat(0), seat(1)]}>
-      <svg viewBox="0 0 7 2" className="board grid-board" role="img" aria-label="Bàn ô ăn quan">
+      <svg viewBox="0 0 7 2" className="board grid-board" role="img" aria-label={tr('Bàn ô ăn quan')}>
         {dan.map((n, i) => {
           // Trong phòng, người thứ hai thấy hàng của mình ở dưới.
           const [sx, sy] = spot(i) as [number, number];

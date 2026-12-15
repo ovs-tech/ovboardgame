@@ -1,5 +1,6 @@
 'use client';
 // Bài đã đánh nằm lại giữa bàn, hơi xô lệch như bàn thật; lá mới bay vào từ phía người đánh.
+import { tr } from '../lib/i18n';
 import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Spot } from './table';
 
@@ -23,7 +24,7 @@ const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >
 export function Heap({ items, keep = 14, small }: { items: Laid[]; keep?: number; small?: boolean }) {
   const shown = items.slice(-keep);
   return (
-    <div className={`heap${small ? ' small' : ''}`} aria-label="Bài đã đánh">
+    <div className={`heap${small ? ' small' : ''}`} aria-label={tr('Bài đã đánh')}>
       {shown.map((item, i) => {
         const h = hash(item.key);
         return (

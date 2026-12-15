@@ -1,4 +1,5 @@
 // Tranh tự sinh từ số lá: nền trời, đất và vài hình vẽ tay đặt ngẫu nhiên nhưng cố định theo lá.
+import { tr } from '../../lib/i18n';
 import { art, type GlyphName } from '../card-art';
 const THINGS: GlyphName[] = ['moon', 'star', 'cloud', 'fish', 'house', 'boat', 'key', 'tree', 'mountain', 'ladder', 'door', 'kite',
   'vit', 'coc', 'lon', 'trau', 'ga', 'raven', 'fox', 'bear', 'angel', 'piper', 'crown', 'gem', 'bom', 'soi', 'xengua', 'ongngam',
@@ -14,7 +15,7 @@ export function Art({ card }: { card: number }) {
   const horizon = 80 + rand(40);
   const ground = GROUNDS[rand(GROUNDS.length)]!;
   return (
-    <svg viewBox="0 0 100 140" aria-label={`Tranh số ${card + 1}`}>
+    <svg viewBox="0 0 100 140" aria-label={tr('Tranh số {0}', card + 1)}>
       <rect width="100" height="140" fill={top} />
       {/* Trời in hai lớp mảng phẳng. */}
       <path d={`M0 ${horizon - 40} Q 50 ${horizon - 55 + rand(30)} 100 ${horizon - 40} V140 H0Z`} fill={bottom} />

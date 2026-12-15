@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect } from 'react';
@@ -14,10 +15,10 @@ import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
 const RULES = [
-  '7 đêm, đêm thứ n mỗi người n lá. Lật một lá làm đèn chủ: màu đó ăn mọi màu khác.',
-  'Trước khi đánh, lần lượt đoán mình sẽ ăn mấy nước. Người đoán cuối không được làm tổng bằng đúng số nước.',
-  'Phải theo màu lá dẫn nếu còn. Lá đèn chủ lớn nhất ăn, không có thì lá lớn nhất màu dẫn ăn. 13 lớn nhất.',
-  'Đoán đúng: đèn sáng, được 10 điểm cộng 2 mỗi nước. Trật: trừ 2 điểm mỗi nước lệch.',
+  tr('7 đêm, đêm thứ n mỗi người n lá. Lật một lá làm đèn chủ: màu đó ăn mọi màu khác.'),
+  tr('Trước khi đánh, lần lượt đoán mình sẽ ăn mấy nước. Người đoán cuối không được làm tổng bằng đúng số nước.'),
+  tr('Phải theo màu lá dẫn nếu còn. Lá đèn chủ lớn nhất ăn, không có thì lá lớn nhất màu dẫn ăn. 13 lớn nhất.'),
+  tr('Đoán đúng: đèn sáng, được 10 điểm cộng 2 mỗi nước. Trật: trừ 2 điểm mỗi nước lệch.'),
 ];
 const card = (c: number, onClick?: () => void) => <Face key={c} icon={rankOf(c)} title={<Glyph n="phoHoi" />} color={SUITS[suitOf(c)]!.color} onClick={onClick} />;
 
@@ -46,8 +47,8 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {score} điểm{winners.includes(p) && ' · Thắng!'}</p>
-            <p className="hint">Đoán {bids[p] ?? '?'} · đã ăn {won[p]}{bids[p] !== null && won[p] === bids[p] && ' 🏮'}</p>
+            <p className="name">{tr('{0}{1} · {2} điểm{3}', who(p), isBot(p) && tr(' (máy)'), score, winners.includes(p) && tr(' · Thắng!'))}</p>
+            <p className="hint">{tr('Đoán {0} · đã ăn {1}{2}', bids[p] ?? '?', won[p], bids[p] !== null && won[p] === bids[p] && ' 🏮')}</p>
             {!over && own(p) && (seatHere !== null || p === turn) && (
               <Peek turnKey={`${turn}-${night}`}>
                 <div className="face-row">
@@ -56,20 +57,20 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
                 {p === turn && bidding(state) && (
                   <div className="face-row">
                     {Array.from({ length: night + 1 }, (_, n) => (
-                      <button key={n} className="chip-btn" disabled={!canBid(state, n)} onClick={() => moves.bid!(n)}>Ăn {n}</button>
+                      <button key={n} className="chip-btn" disabled={!canBid(state, n)} onClick={() => moves.bid!(n)}>{tr('Ăn {0}', n)}</button>
                     ))}
                   </div>
                 )}
               </Peek>
             )}
-            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Ván mới</button>}
+            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
           </>
         ),
       }))}>
-      <p className="status">Đêm {night}/{NIGHTS} · đèn chủ <span style={{ color: SUITS[suitOf(trump)]!.color }}>{SUITS[suitOf(trump)]!.name}</span></p>
+      <p className="status">{tr('Đêm {0}/{1} · đèn chủ ', night, NIGHTS)}<span style={{ color: SUITS[suitOf(trump)]!.color }}>{SUITS[suitOf(trump)]!.name}</span></p>
       {old.length > 0 && <Heap small items={old} />}
       <div className="trick">{shown.map((t) => <figure key={t.card} style={flyFrom(places[t.by])}>{card(t.card)}<figcaption>{who(t.by)}</figcaption></figure>)}</div>
-      {!trick.length && last.length > 0 && <p className="hint">Nước vừa rồi</p>}
+      {!trick.length && last.length > 0 && <p className="hint">{tr('Nước vừa rồi')}</p>}
     </Table>
   );
 }

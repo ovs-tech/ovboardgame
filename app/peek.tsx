@@ -1,11 +1,12 @@
 'use client';
 // Bài riêng trên máy chung: úp cho tới khi chủ bài chạm vào xem. Và lá bài chữ + hình dùng cho các game tự làm.
+import { tr } from '../lib/i18n';
 import { useContext, useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { CardAsk, type CardDoc } from './card-info';
 import { Private } from './table';
 
 /** `turnKey` đổi thì úp lại. */
-export function Peek({ label = 'Chạm để xem bài', turnKey, children }: { label?: string; turnKey: unknown; children: ReactNode }) {
+export function Peek({ label = tr('Chạm để xem bài'), turnKey, children }: { label?: string; turnKey: unknown; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [turnKey]);
   if (useContext(Private)) return <>{children}</>;
@@ -13,7 +14,7 @@ export function Peek({ label = 'Chạm để xem bài', turnKey, children }: { l
   return (
     <>
       {children}
-      <button className="link" onClick={() => setOpen(false)}>Úp lại</button>
+      <button className="link" onClick={() => setOpen(false)}>{tr('Úp lại')}</button>
     </>
   );
 }

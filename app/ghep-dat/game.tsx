@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -13,14 +14,14 @@ import { spots as seatSpots, Table } from '../table';
 import { anchor, TileArt } from './tile';
 
 const RULES = [
-  'Tới lượt, đặt mảnh đang lật vào ô sáng sao cho thành khớp thành, đường khớp đường, ruộng khớp ruộng. Bấm Xoay để đổi hướng.',
-  'Sau đó có thể cắm một người lên thành, đường, tu viện hoặc ruộng của mảnh đó, nếu vùng ấy chưa có ai.',
-  'Thành xong: 2 điểm mỗi mảnh và mỗi cờ. Đường xong: 1 điểm mỗi mảnh. Tu viện đủ 8 mảnh quanh: 9 điểm. Người được trả về.',
-  'Người cắm ruộng ở lại tới cuối ván: 3 điểm cho mỗi thành đã xong nằm kề.',
-  'Hết mảnh: vùng dở dang tính 1 điểm mỗi mảnh. Nhiều người cùng vùng thì ai đông hơn lấy điểm, bằng nhau cùng lấy.',
+  tr('Tới lượt, đặt mảnh đang lật vào ô sáng sao cho thành khớp thành, đường khớp đường, ruộng khớp ruộng. Bấm Xoay để đổi hướng.'),
+  tr('Sau đó có thể cắm một người lên thành, đường, tu viện hoặc ruộng của mảnh đó, nếu vùng ấy chưa có ai.'),
+  tr('Thành xong: 2 điểm mỗi mảnh và mỗi cờ. Đường xong: 1 điểm mỗi mảnh. Tu viện đủ 8 mảnh quanh: 9 điểm. Người được trả về.'),
+  tr('Người cắm ruộng ở lại tới cuối ván: 3 điểm cho mỗi thành đã xong nằm kề.'),
+  tr('Hết mảnh: vùng dở dang tính 1 điểm mỗi mảnh. Nhiều người cùng vùng thì ai đông hơn lấy điểm, bằng nhau cùng lấy.'),
 ];
 const PAINT = ['#d64545', '#3d7ec9', '#e8e4da', '#f0b429', '#8b5fbf'];
-const KIND: Record<Kind, string> = { c: 'Thành', r: 'Đường', f: 'Ruộng', m: 'Tu viện' };
+const KIND: Record<Kind, string> = { c: tr('Thành'), r: tr('Đường'), f: tr('Ruộng'), m: tr('Tu viện') };
 
 /** Người cắm: toạ độ vùng rồi xoay theo mảnh. */
 const meeple = (x: number, y: number, tile: number, rot: number, kind: Kind, i: number, color: string, key?: number | string, ghost?: boolean, onClick?: () => void) => {
@@ -78,13 +79,13 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {score} điểm · {supply[p]}♟{winners.includes(p) && ' · Thắng!'}</p>
+            <p className="name">{tr('{0}{1} · {2} điểm · {3}♟{4}', who(p), isBot(p) && tr(' (máy)'), score, supply[p], winners.includes(p) && tr(' · Thắng!'))}</p>
             {human && p === turn && (
               <>
                 <div className="row">
                   <svg viewBox="0 0 100 100" className="held-tile" onClick={turnTile}>{art(0, 0, tile!, rot)}</svg>
-                  <button className="big small" onClick={turnTile}>Xoay ↻</button>
-                  {spot && <button className="big small primary" onClick={() => moves.place!(spot.x, spot.y, rot, claim)}>Đặt</button>}
+                  <button className="big small" onClick={turnTile}>{tr('Xoay ↻')}</button>
+                  {spot && <button className="big small primary" onClick={() => moves.place!(spot.x, spot.y, rot, claim)}>{tr('Đặt')}</button>}
                 </div>
                 {spot && options.length > 0 && (
                   <div className="row">
@@ -98,15 +99,14 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
                 )}
               </>
             )}
-            {over && p === 0 && !me && <button className="big small" onClick={rematch}>Ván mới</button>}
+            {over && p === 0 && !me && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
           </>
         ),
       }))}>
       <GameLog lines={[log]} />
-      <p className="hint">Còn {bag.length + (tile === null ? 0 : 1)} mảnh
-        <button className="link" onClick={() => setZoom(zoom === 1 ? 1.8 : 1)}> {zoom === 1 ? '🔍+' : '🔍−'}</button></p>
+      <p className="hint">{tr('Còn {0} mảnh', bag.length + (tile === null ? 0 : 1))}<button className="link" onClick={() => setZoom(zoom === 1 ? 1.8 : 1)}> {zoom === 1 ? '🔍+' : '🔍−'}</button></p>
       <div className="map">
-        <svg viewBox={`${minX * 100} ${minY * 100} ${(maxX - minX + 1) * 100} ${(maxY - minY + 1) * 100}`} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} role="img" aria-label="Bản đồ">
+        <svg viewBox={`${minX * 100} ${minY * 100} ${(maxX - minX + 1) * 100} ${(maxY - minY + 1) * 100}`} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} role="img" aria-label={tr('Bản đồ')}>
           {board.map((p) => <g key={`${p.x},${p.y}`}>{art(p.x, p.y, p.tile, p.rot)}</g>)}
           {[...new Set(legal.map((l) => `${l.x},${l.y}`))].map((key) => {
             const [x, y] = key.split(',').map(Number) as [number, number];

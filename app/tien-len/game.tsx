@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { bot } from '../../lib/tien-len/bot';
@@ -14,12 +15,12 @@ import { Shell, type Moves } from '../shell';
 import { seating, Table } from '../table';
 
 const RULES = [
-  'Tiến lên miền Nam, mỗi người 13 lá. Người giữ lá nhỏ nhất đi trước và phải đánh kèm lá đó.',
-  'Chạm bài úp để cầm lên, chạm lá để chọn, vuốt về giữa bàn (hoặc bấm Đánh) để ra bài.',
-  'Thứ tự: 3 nhỏ nhất, 2 (heo) lớn nhất; chất ♠ < ♣ < ♦ < ♥.',
-  'Bộ: rác, đôi, ba, tứ quý, sảnh từ 3 lá, đôi thông từ 3 đôi. Sảnh và đôi thông không chứa 2.',
-  '3 đôi thông chặt 1 heo; tứ quý chặt 1 heo, đôi heo, 3 đôi thông; 4 đôi thông chặt cả tứ quý.',
-  'Bỏ lượt thì nghỉ tới hết vòng. Chưa tính tới trắng và thối heo.',
+  tr('Tiến lên miền Nam, mỗi người 13 lá. Người giữ lá nhỏ nhất đi trước và phải đánh kèm lá đó.'),
+  tr('Chạm bài úp để cầm lên, chạm lá để chọn, vuốt về giữa bàn (hoặc bấm Đánh) để ra bài.'),
+  tr('Thứ tự: 3 nhỏ nhất, 2 (heo) lớn nhất; chất ♠ < ♣ < ♦ < ♥.'),
+  tr('Bộ: rác, đôi, ba, tứ quý, sảnh từ 3 lá, đôi thông từ 3 đôi. Sảnh và đôi thông không chứa 2.'),
+  tr('3 đôi thông chặt 1 heo; tứ quý chặt 1 heo, đôi heo, 3 đôi thông; 4 đôi thông chặt cả tứ quý.'),
+  tr('Bỏ lượt thì nghỉ tới hết vòng. Chưa tính tới trắng và thối heo.'),
 ];
 const name = (seat: number) => `${who(seat)}`;
 function Round({ state, moves, rematch, isBot, seat }: {
@@ -73,15 +74,15 @@ function Round({ state, moves, rematch, isBot, seat }: {
           content: (
             <>
               <p className="name">
-                {name(p)}{isBot(p) && ' (máy)'} · {place >= 0 ? (place === 0 ? 'Nhất' : `Hạng ${place + 1}`) : `${hand.length} lá`}
-                {passed[p] && ' · bỏ'}
+                {name(p)}{isBot(p) && tr(' (máy)')} · {place >= 0 ? (place === 0 ? tr('Nhất') : tr('Hạng {0}', place + 1)) : tr('{0} lá', hand.length)}
+                {passed[p] && tr(' · bỏ')}
               </p>
               {!own && (seat !== null || !mine || isBot(p)) ? (
                 <div className="fan tiny">{hand.map((c) => <Card key={c} card={null} />)}</div>
               ) : !own && held !== p ? (
-                <button className="link" aria-label="Cầm bài lên" onClick={() => setHeld(p)}>
+                <button className="link" aria-label={tr('Cầm bài lên')} onClick={() => setHeld(p)}>
                   <span className="fan tight">{hand.map((c) => <Card key={c} card={null} />)}</span>
-                  <span className="hint">Chạm để cầm bài lên</span>
+                  <span className="hint">{tr('Chạm để cầm bài lên')}</span>
                 </button>
               ) : (
                 <>
@@ -89,20 +90,20 @@ function Round({ state, moves, rematch, isBot, seat }: {
                     onPick={(c) => setPicked((list) => (list.includes(c) ? list.filter((x) => x !== c) : [...list, c]))} />
                   {mine && (
                     <div className="row">
-                      <button className="big small" disabled={!table} onClick={() => moves.pass!()}>Bỏ lượt</button>
-                      {seat === null && <button className="big small" onClick={() => setHeld(null)}>Úp bài</button>}
-                      <button className="big small primary" disabled={!ready} onClick={throwPicked}>Đánh</button>
+                      <button className="big small" disabled={!table} onClick={() => moves.pass!()}>{tr('Bỏ lượt')}</button>
+                      {seat === null && <button className="big small" onClick={() => setHeld(null)}>{tr('Úp bài')}</button>}
+                      <button className="big small primary" disabled={!ready} onClick={throwPicked}>{tr('Đánh')}</button>
                     </div>
                   )}
                 </>
               )}
-              {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={rematch}>Chia bài</button>}
+              {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={rematch}>{tr('Chia bài')}</button>}
             </>
           ),
         };
       })}>
       <Heap items={laid} />
-      <p className="hint">{over ? 'Hết ván' : table ? `${name(table.by)} vừa đánh` : `${name(turn)} mở vòng`}</p>
+      <p className="hint">{over ? tr('Hết ván') : table ? tr('{0} vừa đánh', name(table.by)) : tr('{0} mở vòng', name(turn))}</p>
     </Table>
   );
 }

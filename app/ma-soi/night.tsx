@@ -1,5 +1,6 @@
 'use client';
 // Một lượt gọi trong đêm. Vai không còn làm được gì vẫn được gọi rồi tự qua, để không lộ ai đã chết.
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
 import { canAct, holder, mustSteal, neighbours, OPTIONAL, picks, targets, type State, type Step } from '../../lib/ma-soi/rules';
@@ -11,25 +12,25 @@ import type { You } from '../../lib/ma-soi/room';
 
 /** [lời gọi, việc cần làm, nút kết thúc lượt] */
 export const CALLS: Record<Step, [string, string, string]> = {
-  thief: ['Ăn trộm dậy đi', 'Chọn một lá dư để đổi, hoặc giữ lá cũ.', 'Giữ lá cũ'],
-  cupid: ['Thần tình yêu dậy đi', 'Chạm hai người để ghép đôi.', 'Ghép đôi'],
-  lovers: ['Cặp đôi mở mắt', 'Hai người được tô nhận ra nhau.', 'Cặp đôi ngủ đi'],
-  wildchild: ['Đứa trẻ hoang dậy đi', 'Chạm vào thần tượng của bạn.', 'Đứa trẻ hoang ngủ đi'],
-  halfwolf: ['Sói lai dậy đi', 'Chọn phe của bạn.', ''],
-  sisters: ['Hai chị em dậy đi', 'Mở mắt nhận nhau.', 'Hai chị em ngủ đi'],
-  brothers: ['Ba anh em dậy đi', 'Mở mắt nhận nhau.', 'Ba anh em ngủ đi'],
-  seer: ['Tiên tri dậy đi', 'Chạm vào người muốn soi.', 'Tiên tri ngủ đi'],
-  fox: ['Cáo dậy đi', 'Chạm một người để đánh hơi người đó và hai bên.', 'Cáo ngủ đi'],
-  guard: ['Bảo vệ dậy đi', 'Chạm vào người muốn che đêm nay.', 'Bảo vệ ngủ đi'],
-  wolves: ['Sói dậy đi', 'Sói chạm vào người muốn cắn.', 'Sói ngủ đi'],
-  alpha: ['Sói nguyền dậy đi', 'Cắn chết hay biến thành sói?', 'Cứ cắn'],
-  infected: ['Người bị nguyền mở mắt', 'Người được tô từ nay là sói.', 'Ngủ đi'],
-  bigbad: ['Sói to xấu dậy đi', 'Chạm vào người muốn cắn thêm.', 'Sói to xấu ngủ đi'],
-  whitewolf: ['Sói trắng dậy đi', 'Chạm vào một con sói để giết, hoặc bỏ qua.', 'Sói trắng ngủ đi'],
-  witch: ['Phù thủy dậy đi', 'Muốn độc ai thì chạm vào người đó.', 'Phù thủy ngủ đi'],
-  raven: ['Con quạ dậy đi', 'Chạm vào người muốn nguyền, hoặc bỏ qua.', 'Con quạ ngủ đi'],
-  piper: ['Người thổi sáo dậy đi', 'Chạm vào người muốn thôi miên.', 'Người thổi sáo ngủ đi'],
-  charmed: ['Người bị thôi miên mở mắt', 'Những người được tô nhận ra nhau.', 'Ngủ đi'],
+  thief: [tr('Ăn trộm dậy đi'), tr('Chọn một lá dư để đổi, hoặc giữ lá cũ.'), tr('Giữ lá cũ')],
+  cupid: [tr('Thần tình yêu dậy đi'), tr('Chạm hai người để ghép đôi.'), tr('Ghép đôi')],
+  lovers: [tr('Cặp đôi mở mắt'), tr('Hai người được tô nhận ra nhau.'), tr('Cặp đôi ngủ đi')],
+  wildchild: [tr('Đứa trẻ hoang dậy đi'), tr('Chạm vào thần tượng của bạn.'), tr('Đứa trẻ hoang ngủ đi')],
+  halfwolf: [tr('Sói lai dậy đi'), tr('Chọn phe của bạn.'), ''],
+  sisters: [tr('Hai chị em dậy đi'), tr('Mở mắt nhận nhau.'), tr('Hai chị em ngủ đi')],
+  brothers: [tr('Ba anh em dậy đi'), tr('Mở mắt nhận nhau.'), tr('Ba anh em ngủ đi')],
+  seer: [tr('Tiên tri dậy đi'), tr('Chạm vào người muốn soi.'), tr('Tiên tri ngủ đi')],
+  fox: [tr('Cáo dậy đi'), tr('Chạm một người để đánh hơi người đó và hai bên.'), tr('Cáo ngủ đi')],
+  guard: [tr('Bảo vệ dậy đi'), tr('Chạm vào người muốn che đêm nay.'), tr('Bảo vệ ngủ đi')],
+  wolves: [tr('Sói dậy đi'), tr('Sói chạm vào người muốn cắn.'), tr('Sói ngủ đi')],
+  alpha: [tr('Sói nguyền dậy đi'), tr('Cắn chết hay biến thành sói?'), tr('Cứ cắn')],
+  infected: [tr('Người bị nguyền mở mắt'), tr('Người được tô từ nay là sói.'), tr('Ngủ đi')],
+  bigbad: [tr('Sói to xấu dậy đi'), tr('Chạm vào người muốn cắn thêm.'), tr('Sói to xấu ngủ đi')],
+  whitewolf: [tr('Sói trắng dậy đi'), tr('Chạm vào một con sói để giết, hoặc bỏ qua.'), tr('Sói trắng ngủ đi')],
+  witch: [tr('Phù thủy dậy đi'), tr('Muốn độc ai thì chạm vào người đó.'), tr('Phù thủy ngủ đi')],
+  raven: [tr('Con quạ dậy đi'), tr('Chạm vào người muốn nguyền, hoặc bỏ qua.'), tr('Con quạ ngủ đi')],
+  piper: [tr('Người thổi sáo dậy đi'), tr('Chạm vào người muốn thôi miên.'), tr('Người thổi sáo ngủ đi')],
+  charmed: [tr('Người bị thôi miên mở mắt'), tr('Những người được tô nhận ra nhau.'), tr('Ngủ đi')],
 };
 
 /** Ghế được tô sẵn ở các lượt chỉ để nhận mặt. */
@@ -86,11 +87,11 @@ export function Night({ state, moves, you }: {
       <p>{hint}</p>
 
       {able && (step === 'alpha' || step === 'witch') && victim !== null && (step === 'alpha' || state.potions.heal) && (
-        <p className="ms-red">Bầy sói cắn {who(victim)}.</p>
+        <p className="ms-red">{tr('Bầy sói cắn {0}.', who(victim))}</p>
       )}
       {checked && (
         <h2 className={found ? 'ms-red' : 'ms-gold'}>
-          {step === 'seer' ? (found ? 'Là sói' : 'Không phải sói') : found ? 'Có sói' : 'Không có sói'}
+          {step === 'seer' ? (found ? tr('Là sói') : tr('Không phải sói')) : found ? tr('Có sói') : tr('Không có sói')}
         </h2>
       )}
 
@@ -98,25 +99,25 @@ export function Night({ state, moves, you }: {
         : step === 'thief' ? (
           <>
             {state.spare.map((card, i) => (
-              <button key={i} className="ms-button gold" onClick={() => submit([i])}>Lấy {ROLES[card].name}</button>
+              <button key={i} className="ms-button gold" onClick={() => submit([i])}>{tr('Lấy {0}', ROLES[card].name)}</button>
             ))}
             <button className="ms-button" disabled={mustSteal(state)} onClick={() => submit([])}>{done}</button>
           </>
         ) : step === 'halfwolf' ? (
           <>
-            <button className="ms-button gold" onClick={() => submit([0])}>Làm dân làng</button>
-            <button className="ms-button red" onClick={() => submit([1])}>Theo bầy sói</button>
+            <button className="ms-button gold" onClick={() => submit([0])}>{tr('Làm dân làng')}</button>
+            <button className="ms-button red" onClick={() => submit([1])}>{tr('Theo bầy sói')}</button>
           </>
         ) : step === 'alpha' ? (
           <>
-            <button className="ms-button red" onClick={() => submit([1])}>Nguyền thành sói</button>
+            <button className="ms-button red" onClick={() => submit([1])}>{tr('Nguyền thành sói')}</button>
             <button className="ms-button" onClick={() => submit([])}>{done}</button>
           </>
         ) : step === 'witch' ? (
           <>
             {state.potions.heal && victim !== null && (
               <button className="ms-button" aria-pressed={heal} onClick={() => setHeal(!heal)}>
-                {heal ? '✓ Đang dùng bình cứu' : 'Dùng bình cứu'}
+                {heal ? tr('✓ Đang dùng bình cứu') : tr('Dùng bình cứu')}
               </button>
             )}
             <button className="ms-button gold" onClick={() => submit([heal ? 1 : 0, picked[0] ?? -1])}>{done}</button>
@@ -124,20 +125,20 @@ export function Night({ state, moves, you }: {
         ) : reveals && !checked ? (
           <>
             <button className="ms-button gold" disabled={!ready} onClick={() => (you ? moves.probe!(picked[0]) : setChecked(true))}>
-              {step === 'seer' ? 'Soi' : 'Đánh hơi'}
+              {step === 'seer' ? tr('Soi') : tr('Đánh hơi')}
             </button>
-            {step === 'fox' && <button className="ms-button" onClick={() => submit([])}>Bỏ qua</button>}
+            {step === 'fox' && <button className="ms-button" onClick={() => submit([])}>{tr('Bỏ qua')}</button>}
           </>
         ) : (
           <>
             {/* Chưa chọn đủ thì nút mờ; lượt được bỏ qua thì có thêm nút riêng. */}
             <button className="ms-button gold" disabled={!ready} onClick={() => submit(picked)}>{done}</button>
             {count > 0 && OPTIONAL.includes(step) && !checked && (
-              <button className="ms-button" onClick={() => submit([])}>Bỏ qua</button>
+              <button className="ms-button" onClick={() => submit([])}>{tr('Bỏ qua')}</button>
             )}
           </>
         )}
-      {step === 'wolves' && holder(state, 'littlegirl') >= 0 && <small>Cô bé được hé mắt nhìn trộm.</small>}
+      {step === 'wolves' && holder(state, 'littlegirl') >= 0 && <small>{tr('Cô bé được hé mắt nhìn trộm.')}</small>}
     </Ring>
   );
 }

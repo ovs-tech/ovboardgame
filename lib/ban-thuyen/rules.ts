@@ -1,8 +1,9 @@
 // Bắn thuyền: mỗi người giấu một đội thuyền trên biển 10×10, rồi lần lượt bắn vào biển của nhau.
+import { tr } from '../i18n';
 export const SIZE = 10;
 /** Độ dài từng thuyền; thuyền thứ k nằm trên biển với số k + 1. */
 export const SHIPS = [5, 4, 3, 3, 2];
-export const NAMES = ['Thuyền lớn', 'Thuyền chiến', 'Thuyền buồm', 'Thuyền rồng', 'Thuyền nhỏ'];
+export const NAMES = [tr('Thuyền lớn'), tr('Thuyền chiến'), tr('Thuyền buồm'), tr('Thuyền rồng'), tr('Thuyền nhỏ')];
 export const CELLS = SHIPS.reduce((a, b) => a + b, 0);
 
 export type State = {

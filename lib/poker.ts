@@ -1,7 +1,8 @@
 // So bộ bài kiểu xì tố (dùng cho mậu binh, xì tố): 3 lá hoặc 5 lá.
+import { tr } from './i18n';
 import { num } from './cards.ts';
 
-export const HANDS = ['Mậu thầu', 'Đôi', 'Thú', 'Sám', 'Sảnh', 'Thùng', 'Cù lũ', 'Tứ quý', 'Thùng phá sảnh'];
+export const HANDS = [tr('Mậu thầu'), tr('Đôi'), tr('Thú'), tr('Sám'), tr('Sảnh'), tr('Thùng'), tr('Cù lũ'), tr('Tứ quý'), tr('Thùng phá sảnh')];
 
 /** Khoá so bài: [loại, ...số từ quan trọng nhất]. Sảnh và thùng chỉ tính khi đủ 5 lá. */
 export function evaluate(cards: number[]): number[] {

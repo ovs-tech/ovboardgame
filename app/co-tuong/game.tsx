@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { named } from '../../lib/names';
 import { bot } from '../../lib/co-tuong/bot';
 import { CoTuong } from '../../lib/co-tuong/game';
@@ -8,9 +9,9 @@ import { GridGame } from '../grid-game';
 import { Shell } from '../shell';
 
 const RULES = [
-  'Luật cờ tướng chuẩn: cản chân mã, cản mắt tượng, pháo ăn qua ngòi, không được lộ mặt tướng.',
-  'Hết nước đi là thua.',
-  'Hoà khi lặp thế 3 lần hoặc 60 nước không ăn quân (chưa phân xử trường chiếu).',
+  tr('Luật cờ tướng chuẩn: cản chân mã, cản mắt tượng, pháo ăn qua ngòi, không được lộ mặt tướng.'),
+  tr('Hết nước đi là thua.'),
+  tr('Hoà khi lặp thế 3 lần hoặc 60 nước không ăn quân (chưa phân xử trường chiếu).'),
 ];
 const NAMES: Record<string, string> = {
   K: '帥', A: '仕', E: '相', H: '傌', R: '俥', C: '炮', P: '兵',
@@ -36,7 +37,7 @@ export function Game() {
   return (
     <Shell game={CoTuong} players={[2]} rules={RULES} rooms>
       {(state, moves, rematch, isBot, me) => (
-        <GridGame me={me} isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={[named(0, 'Đỏ'), named(1, 'Đen')]}
+        <GridGame me={me} isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={[named(0, tr('Đỏ')), named(1, tr('Đen'))]}
           legal={legalMoves(state)} check={inCheck(state.board, state.turn)}
           cols={9} rows={10} initial={newGame().board} background={background}
           piece={(p) => (

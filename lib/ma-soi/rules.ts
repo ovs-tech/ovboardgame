@@ -1,4 +1,5 @@
 // Luật ma sói, máy làm quản trò: chia vai, đêm gọi từng vai, ngày tranh luận rồi cả làng bỏ phiếu.
+import { tr } from '../i18n';
 import { who } from '../names';
 import { isWolfCard, ROLE_IDS, ROLES, type Role } from './roles.ts';
 
@@ -88,15 +89,15 @@ export function configError(players: number, cards: Role[]): string | null {
   const count = (role: Role) => cards.filter((c) => c === role).length;
   for (const role of ROLE_IDS) {
     const { max = 1, size = 1, name } = ROLES[role] as { max?: number; size?: number; name: string };
-    if (count(role) > max || count(role) % size) return `Số lá ${name} không hợp lệ.`;
+    if (count(role) > max || count(role) % size) return tr('Số lá {0} không hợp lệ.', name);
   }
   const need = players + (count('thief') ? 2 : 0);
   if (cards.length !== need) {
-    return cards.length < need ? `Còn thiếu ${need - cards.length} lá.` : `Đang dư ${cards.length - need} lá.`;
+    return cards.length < need ? tr('Còn thiếu {0} lá.', need - cards.length) : tr('Đang dư {0} lá.', cards.length - need);
   }
   const wolves = cards.filter(isWolfCard).length;
-  if (!wolves) return 'Cần ít nhất một lá sói.';
-  if (wolves * 2 >= players) return 'Sói phải ít hơn một nửa số người.';
+  if (!wolves) return tr('Cần ít nhất một lá sói.');
+  if (wolves * 2 >= players) return tr('Sói phải ít hơn một nửa số người.');
   return null;
 }
 
@@ -303,7 +304,7 @@ function die(s: State, seat: number, cause: Cause) {
   if (s.wolf[seat]) s.wolfDied = true;
   if (role === 'elder' && (cause === 'vote' || cause === 'poison' || cause === 'shot') && !s.powerless) {
     s.powerless = true;
-    s.notes.push('Già làng đã mất: dân làng mất hết phép.');
+    s.notes.push(tr('Già làng đã mất: dân làng mất hết phép.'));
   }
   if (role === 'hunter' && !s.powerless) s.shooters.push(seat);
   if (role === 'knight' && cause === 'wolf' && !s.powerless) {
@@ -341,9 +342,9 @@ function dawn(s: State): State {
 
   const tamer = holder(s, 'bear');
   if (tamer >= 0 && !s.powerless && neighbours(s, tamer).some((i) => s.wolf[i])) {
-    s.notes.push('Con gấu gầm gừ: có sói ở ngay cạnh người dạy gấu.');
+    s.notes.push(tr('Con gấu gầm gừ: có sói ở ngay cạnh người dạy gấu.'));
   }
-  if (s.marked !== null && s.alive[s.marked]) s.notes.push(`Quạ đã nguyền ${who(s.marked)}: thêm 2 phiếu hôm nay.`);
+  if (s.marked !== null && s.alive[s.marked]) s.notes.push(tr('Quạ đã nguyền {0}: thêm 2 phiếu hôm nay.', who(s.marked)));
   s.next = 'day';
   return resume(s);
 }
@@ -413,7 +414,7 @@ export function vote(state: State, target: number | null): State {
     const role = s.roles[target];
     if (role === 'idiot' && !s.idiotShown && !s.powerless) {
       s.idiotShown = true;
-      s.notes.push(`${who(target)} là thằng ngốc: sống tiếp nhưng không được bỏ phiếu nữa.`);
+      s.notes.push(tr('{0} là thằng ngốc: sống tiếp nhưng không được bỏ phiếu nữa.', who(target)));
     } else {
       die(s, target, 'vote');
       if (role === 'angel' && s.night === 1) return finish(s, 'angel');

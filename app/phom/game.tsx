@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { bot } from '../../lib/phom/bot';
@@ -13,12 +14,12 @@ import { Shell, type Moves } from '../shell';
 import { seating, Table } from '../table';
 
 const RULES = [
-  'Người đi trước 10 lá, người khác 9 lá. Phỏm: 3–4 lá cùng số, hoặc từ 3 lá liền nhau cùng chất (A nhỏ nhất).',
-  'Tới lượt: ăn cây người trước vừa đánh (nếu ghép được phỏm) hoặc bốc nọc, rồi đánh một lá.',
-  'Cây đã ăn phải ở trong phỏm, không được đánh đi.',
-  'Mỗi người đánh đủ 4 lá thì hạ bài. Điểm rác: A = 1, J = 11, Q = 12, K = 13. Ít nhất thắng, bằng nhau thì người đi trước thắng.',
-  'Thua mất 1 điểm, móm (không có phỏm) mất 2. Ù (còn tối đa 1 lá rác) thắng ngay, mỗi người mất 2.',
-  'Chưa tính gửi bài, ăn chốt và đền.',
+  tr('Người đi trước 10 lá, người khác 9 lá. Phỏm: 3–4 lá cùng số, hoặc từ 3 lá liền nhau cùng chất (A nhỏ nhất).'),
+  tr('Tới lượt: ăn cây người trước vừa đánh (nếu ghép được phỏm) hoặc bốc nọc, rồi đánh một lá.'),
+  tr('Cây đã ăn phải ở trong phỏm, không được đánh đi.'),
+  tr('Mỗi người đánh đủ 4 lá thì hạ bài. Điểm rác: A = 1, J = 11, Q = 12, K = 13. Ít nhất thắng, bằng nhau thì người đi trước thắng.'),
+  tr('Thua mất 1 điểm, móm (không có phỏm) mất 2. Ù (còn tối đa 1 lá rác) thắng ngay, mỗi người mất 2.'),
+  tr('Chưa tính gửi bài, ăn chốt và đền.'),
 ];
 const name = (seat: number) => `${who(seat)}`;
 
@@ -60,10 +61,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
           active: mine,
           content: (
             <>
-              <p className="name">
-                {name(p)}{isBot(p) && ' (máy)'} · {scores[p]} điểm
-                {final && ` · ${p === result!.winner ? (result!.u ? 'Ù' : 'Thắng') : final.melds.length ? `${final.points} rác` : 'Móm'}`}
-              </p>
+              <p className="name">{tr('{0}{1} · {2} điểm{3}', name(p), isBot(p) && tr(' (máy)'), scores[p], final && ` · ${p === result!.winner ? (result!.u ? tr('Ù') : tr('Thắng')) : final.melds.length ? tr('{0} rác', final.points) : tr('Móm')}`)}</p>
               {final ? (
                 <div className="melds">
                   {final.melds.map((m) => <div key={m.join()}>{pile(m)}</div>)}
@@ -72,14 +70,14 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
               ) : (
                 <>
                   {/* Cây đã ăn lộ cho cả bàn, bài rác đã đánh xếp trước mặt. */}
-                  {eaten[p]!.length > 0 && <div className="row"><span className="hint">Đã ăn</span>{pile(eaten[p]!)}</div>}
+                  {eaten[p]!.length > 0 && <div className="row"><span className="hint">{tr('Đã ăn')}</span>{pile(eaten[p]!)}</div>}
                   {discards[p]!.length > 0 && pile(discards[p]!, p === last && food !== null ? [food] : [])}
                   {!own && (seat !== null || !mine || isBot(p)) ? (
                     <div className="fan tiny">{hand.map((c) => <Card key={c} card={null} />)}</div>
                   ) : !own && held !== p ? (
-                    <button className="link" aria-label="Cầm bài lên" onClick={() => setHeld(p)}>
+                    <button className="link" aria-label={tr('Cầm bài lên')} onClick={() => setHeld(p)}>
                       <span className="fan tight">{hand.map((c) => <Card key={c} card={null} />)}</span>
-                      <span className="hint">Chạm để cầm bài lên</span>
+                      <span className="hint">{tr('Chạm để cầm bài lên')}</span>
                     </button>
                   ) : (
                     <>
@@ -88,25 +86,25 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
                       {mine && <div className="row">
                         {phase === 'take' ? (
                           <>
-                            <button className="big small" onClick={() => moves.draw!()}>Bốc</button>
-                            <button className="big small primary" disabled={food === null} onClick={() => moves.eat!()}>Ăn</button>
+                            <button className="big small" onClick={() => moves.draw!()}>{tr('Bốc')}</button>
+                            <button className="big small primary" disabled={food === null} onClick={() => moves.eat!()}>{tr('Ăn')}</button>
                           </>
                         ) : (
-                          <button className="big small primary" disabled={!ready} onClick={throwPicked}>Đánh</button>
+                          <button className="big small primary" disabled={!ready} onClick={throwPicked}>{tr('Đánh')}</button>
                         )}
-                        {seat === null && <button className="big small" onClick={() => setHeld(null)}>Úp bài</button>}
+                        {seat === null && <button className="big small" onClick={() => setHeld(null)}>{tr('Úp bài')}</button>}
                       </div>}
                     </>
                   )}
                 </>
               )}
-              {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
+              {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={() => moves.again!()}>{tr('Chia bài')}</button>}
             </>
           ),
         };
       })}>
-      <span className="deck" aria-label={`Nọc còn ${deck.length} lá`}><Card card={null} /></span>
-      <p className="hint">{over ? 'Hạ bài' : `Nọc còn ${deck.length} lá`}</p>
+      <span className="deck" aria-label={tr('Nọc còn {0} lá', deck.length)}><Card card={null} /></span>
+      <p className="hint">{over ? tr('Hạ bài') : tr('Nọc còn {0} lá', deck.length)}</p>
     </Table>
   );
 }

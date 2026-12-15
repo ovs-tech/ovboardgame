@@ -1,10 +1,11 @@
 // Thắp đèn: đoán trước mình ăn mấy nước, ăn đúng thì đèn sáng. 7 đêm, đêm n chia n lá.
+import { tr } from '../i18n';
 import { hide } from '../cards.ts';
 export const SUITS = [
-  { name: 'Đỏ', color: '#f0898a' },
-  { name: 'Vàng', color: '#f5d372' },
-  { name: 'Xanh', color: '#8fc4ee' },
-  { name: 'Lục', color: '#9bd8a4' },
+  { name: tr('Đỏ'), color: '#f0898a' },
+  { name: tr('Vàng'), color: '#f5d372' },
+  { name: tr('Xanh'), color: '#8fc4ee' },
+  { name: tr('Lục'), color: '#9bd8a4' },
 ];
 export const NIGHTS = 7;
 export const suitOf = (c: number) => Math.floor(c / 13);

@@ -1,4 +1,5 @@
 // Danh hiệu cuối ván cho biên bản.
+import { tr } from '../i18n';
 import type { Color, State } from './rules.ts';
 
 export function awards({ players, stats }: State): { color: Color; title: string }[] {
@@ -9,9 +10,9 @@ export function awards({ players, stats }: State): { color: Color; title: string
     return counts[color]! ? [{ color, title: title(counts[color]!) }] : [];
   };
   return [
-    ...(stats.first === null ? [] : [{ color: stats.first, title: 'Vua về chuồng' }]),
-    ...most(stats.kicks, (n) => `Sát thủ: đá ${n} lần`),
-    ...most(stats.kicked, (n) => `Bị đá nhiều nhất: ${n} lần`),
-    ...most(stats.waits, (n) => `Xui nhất: ${n} lượt chờ`),
+    ...(stats.first === null ? [] : [{ color: stats.first, title: tr('Vua về chuồng') }]),
+    ...most(stats.kicks, (n) => tr('Sát thủ: đá {0} lần', n)),
+    ...most(stats.kicked, (n) => tr('Bị đá nhiều nhất: {0} lần', n)),
+    ...most(stats.waits, (n) => tr('Xui nhất: {0} lượt chờ', n)),
   ];
 }

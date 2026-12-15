@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { best, bot } from '../../lib/mau-binh/bot';
@@ -13,11 +14,11 @@ import { Shell, type Moves } from '../shell';
 import { seating, Table } from '../table';
 
 const RULES = [
-  'Mỗi người 13 lá, xếp thành chi 1 (5 lá), chi 2 (5 lá), chi 3 (3 lá). Chạm hai lá để đổi chỗ.',
-  'Chi 1 phải mạnh nhất, rồi tới chi 2, chi 3; ngược lại là binh lủng và không nộp được.',
-  'Thứ tự: thùng phá sảnh > tứ quý > cù lũ > thùng > sảnh > sám > thú > đôi > mậu thầu. A-2-3-4-5 là sảnh lớn nhì.',
-  'So từng chi với từng người, mỗi chi 1 điểm; thắng cả 3 chi thì gấp đôi.',
-  'Chưa tính tới trắng và điểm thưởng chi.',
+  tr('Mỗi người 13 lá, xếp thành chi 1 (5 lá), chi 2 (5 lá), chi 3 (3 lá). Chạm hai lá để đổi chỗ.'),
+  tr('Chi 1 phải mạnh nhất, rồi tới chi 2, chi 3; ngược lại là binh lủng và không nộp được.'),
+  tr('Thứ tự: thùng phá sảnh > tứ quý > cù lũ > thùng > sảnh > sám > thú > đôi > mậu thầu. A-2-3-4-5 là sảnh lớn nhì.'),
+  tr('So từng chi với từng người, mỗi chi 1 điểm; thắng cả 3 chi thì gấp đôi.'),
+  tr('Chưa tính tới trắng và điểm thưởng chi.'),
 ];
 // Hàng của từng chi trong mảng đã xếp [chi 3, chi 2, chi 1].
 const ROWS: [number, number][] = [[0, 3], [3, 8], [8, 13]];
@@ -68,37 +69,34 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
         active: !over && !done[p],
         content: (
           <>
-            <p className="name">
-              {who(p)}{isBot(p) && ' (máy)'} · {scores[p]} điểm
-              {over ? ` (${points[p]! > 0 ? '+' : ''}${points[p]})` : done[p] ? ' · đã binh' : ''}
-            </p>
+            <p className="name">{tr('{0}{1} · {2} điểm{3}', who(p), isBot(p) && tr(' (máy)'), scores[p], over ? ` (${points[p]! > 0 ? '+' : ''}${points[p]})` : done[p] ? tr(' · đã binh') : '')}</p>
             {!over && (done[p] || isBot(p) || (seat !== null && p !== seat)) && <div className="fan tiny">{hand.map((c) => <Card key={c} card={null} />)}</div>}
             {!over && !done[p] && !isBot(p) && (seat === null || p === seat) && held !== p && (
-              <button className="link" aria-label="Cầm bài lên" onClick={() => hold(p)}>
+              <button className="link" aria-label={tr('Cầm bài lên')} onClick={() => hold(p)}>
                 <span className="fan tiny">{hand.map((c) => <Card key={c} card={null} />)}</span>
-                <span className="hint">Chạm để cầm bài lên xếp</span>
+                <span className="hint">{tr('Chạm để cầm bài lên xếp')}</span>
               </button>
             )}
             {over && <div className="mini"><Chis cards={done[p]!} /></div>}
-            {over && p === 0 && (seat === null || seat === 0) && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
+            {over && p === 0 && (seat === null || seat === 0) && <button className="big small" onClick={() => moves.again!()}>{tr('Chia bài')}</button>}
           </>
         ),
       }))}>
       {/* Bảng xếp nằm giữa bàn, xoay về phía người đang cầm. */}
       {held !== null && !over && !done[held] ? (
         <div className="arrange" style={{ rotate: places[held]!.startsWith('t') ? '180deg' : '0deg' }}>
-          <p className="hint">{who(held)} · trên xuống: chi 3, chi 2, chi 1</p>
+          <p className="hint">{tr('{0} · trên xuống: chi 3, chi 2, chi 1', who(held))}</p>
           <Chis cards={draft(held)} picked={picked} onPick={(c) => pick(held, c)} />
-          {!valid(draft(held)) && <p className="status">Binh lủng</p>}
+          {!valid(draft(held)) && <p className="status">{tr('Binh lủng')}</p>}
           <div className="row">
-            <button className="big small" onClick={() => setDrafts({ ...drafts, [held]: best(hands[held]!) })}>Xếp giúp</button>
-            <button className="big small" onClick={() => hold(null)}>Úp bài</button>
+            <button className="big small" onClick={() => setDrafts({ ...drafts, [held]: best(hands[held]!) })}>{tr('Xếp giúp')}</button>
+            <button className="big small" onClick={() => hold(null)}>{tr('Úp bài')}</button>
             <button className="big small primary" disabled={!valid(draft(held))}
-              onClick={() => { moves.arrange!(held, draft(held)); hold(null); }}>Xong</button>
+              onClick={() => { moves.arrange!(held, draft(held)); hold(null); }}>{tr('Xong')}</button>
           </div>
         </div>
       ) : (
-        <p className="hint">{over ? 'Lật bài so chi' : 'Ai cũng cầm bài lên xếp rồi bấm Xong'}</p>
+        <p className="hint">{over ? tr('Lật bài so chi') : tr('Ai cũng cầm bài lên xếp rồi bấm Xong')}</p>
       )}
     </Table>
   );

@@ -1,7 +1,8 @@
+import { tr } from '../../lib/i18n';
 import type { Metadata } from 'next';
 import { Game } from './game';
 
-export const metadata: Metadata = { title: 'Mật thám' };
+export const metadata: Metadata = { title: tr('Mật thám') };
 
 export default function Page() {
   return <Game />;

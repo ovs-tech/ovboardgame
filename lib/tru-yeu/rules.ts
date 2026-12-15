@@ -1,4 +1,5 @@
 // Trừ yêu: cả đội cùng đi qua bốn vùng, đánh quái, phá ba ải gác rồi hạ trùm. Cùng thắng cùng thua.
+import { tr } from '../i18n';
 import { BOSSES, HEROES, ITEMS, PACKS, REGIONS, type Card, type Effect, type Monster } from './data.ts';
 
 export const HP = 10;
@@ -105,7 +106,7 @@ function loot(s: State, among: number[]): State {
   const [id, ...pool] = s.pool;
   const seat = among.reduce((a, b) => (s.players[b]!.items.length < s.players[a]!.items.length ? b : a));
   const next = patch(s, seat, { items: [...s.players[seat]!.items, { id: id!, used: false }] });
-  return { ...next, pool, result: [...next.result, `${name(s, seat)} nhặt được ${ITEMS[id!]!.name}.`] };
+  return { ...next, pool, result: [...next.result, tr('{0} nhặt được {1}.', name(s, seat), ITEMS[id!]!.name)] };
 }
 
 function end(s: State, win: boolean, line: string): State {
@@ -123,17 +124,17 @@ function revive(s: State): State {
     let line: string;
     if (next.players[seat]!.gold > 0) {
       next = patch(next, seat, { gold: 0, hp: REVIVE_HP });
-      line = `${name(s, seat)} dốc hết vàng mua lại mạng.`;
+      line = tr('{0} dốc hết vàng mua lại mạng.', name(s, seat));
     } else if (rich !== undefined) {
       next = patch(patch(next, rich, { gold: next.players[rich]!.gold - 1 }), seat, { hp: REVIVE_HP });
-      line = `${name(s, rich)} cho 1 vàng cứu ${name(s, seat)}.`;
+      line = tr('{0} cho 1 vàng cứu {1}.', name(s, rich), name(s, seat));
     } else {
       next = patch(next, seat, { dead: true });
-      line = `${name(s, seat)} gục hẳn.`;
+      line = tr('{0} gục hẳn.', name(s, seat));
     }
     next = { ...next, result: [...next.result, line] };
   }
-  return alive(next).length ? next : end(next, false, 'Cả đội gục ngã. Yêu quái thắng.');
+  return alive(next).length ? next : end(next, false, tr('Cả đội gục ngã. Yêu quái thắng.'));
 }
 
 /** Tới một ô: người kể đổi sang người bên cạnh rồi mở lá. */
@@ -224,7 +225,7 @@ function rollStory(s: State, shuffle: Shuffle): State {
   const value = roll(shuffle, 20);
   const [text, effect] = value >= card.need ? card.ok : card.fail;
   const rolls = s.rolls.map((r, i) => (i === seat ? value : r));
-  const next = apply({ ...dice(s, 20, value), rolls, result: [...s.result, `${name(s, seat)} đổ ${value}: ${text}`] }, [seat], effect);
+  const next = apply({ ...dice(s, 20, value), rolls, result: [...s.result, tr('{0} đổ {1}: {2}', name(s, seat), value, text)] }, [seat], effect);
   const left = alive(next).filter((p) => rolls[p] === null);
   if (left.length) return { ...next, turn: nextSeat(next, seat, left), log: next.result.at(-1)! };
   const done = revive(next);
@@ -293,7 +294,7 @@ function won(s: State): State {
   if (f.where === 'boss') return end(s, true, m.win);
   let next: State = { ...s, result: [...s.result, m.win] };
   for (const seat of f.who) next = patch(next, seat, { gold: next.players[seat]!.gold + m.gold });
-  if (m.gold) next = { ...next, result: [...next.result, `Mỗi người trong trận được ${m.gold} vàng.`] };
+  if (m.gold) next = { ...next, result: [...next.result, tr('Mỗi người trong trận được {0} vàng.', m.gold)] };
   if (m.item) next = loot(next, f.who);
   next = revive(next);
   return next.over ? next : { ...next, phase: 'result', turn: next.teller, log: m.win };
@@ -359,8 +360,8 @@ function rollAttack(s: State, shuffle: Shuffle): State {
   if (stun) next = { ...next, fight: { ...next.fight!, stun: next.fight!.stun + 1 } };
   const attack = attacksOf(p)[f.pick]!.name;
   return strike(next, total, total
-    ? `${name(s, seat)} đổ ${value}, ${attack}: ${f.monster.name} mất ${total} máu${stun ? ' và choáng' : ''}.`
-    : `${name(s, seat)} đổ ${value}, ${attack} trượt.`);
+    ? tr('{0} đổ {1}, {2}: {3} mất {4} máu{5}.', name(s, seat), value, attack, f.monster.name, total, stun ? tr(' và choáng') : '')
+    : tr('{0} đổ {1}, {2} trượt.', name(s, seat), value, attack));
 }
 
 /** Sở trường thay cho đòn đánh, mỗi vùng một lần. */
@@ -376,7 +377,7 @@ export function special(s: State): State {
     next = heal(next, weakest, sp.healOne);
   }
   next = { ...next, fight: { ...next.fight!, stun: next.fight!.stun + (sp.stun ?? 0) } };
-  return strike(next, sp.dmg ?? 0, `${name(s, seat)} dùng ${sp.name}.`);
+  return strike(next, sp.dmg ?? 0, tr('{0} dùng {1}.', name(s, seat), sp.name));
 }
 
 function rollCounter(s: State, shuffle: Shuffle): State {
@@ -392,17 +393,17 @@ function rollCounter(s: State, shuffle: Shuffle): State {
     damage = 0;
   }
   next = heal(next, seat, -damage);
-  const line = !blow.dmg ? `${f.monster.name} đổ ${value}: đánh hụt ${name(s, seat)}.`
-    : !damage ? `${name(s, seat)} chặn được đòn ${blow.name}.`
-    : `${f.monster.name} đổ ${value}, ${blow.name}: ${name(s, seat)} mất ${damage} máu.`;
+  const line = !blow.dmg ? tr('{0} đổ {1}: đánh hụt {2}.', f.monster.name, value, name(s, seat))
+    : !damage ? tr('{0} chặn được đòn {1}.', name(s, seat), blow.name)
+    : tr('{0} đổ {1}, {2}: {3} mất {4} máu.', f.monster.name, value, blow.name, name(s, seat), damage);
   next = { ...next, result: [...next.result, line], log: line };
   if (next.players[seat]!.hp > 0) return pass(next);
   // Gục giữa trận thì đứng ngoài tới hết trận.
   const who = f.who.filter((p) => p !== seat);
-  next = { ...next, fight: { ...next.fight!, who }, result: [...next.result, `${name(s, seat)} gục, đứng ngoài trận này.`] };
+  next = { ...next, fight: { ...next.fight!, who }, result: [...next.result, tr('{0} gục, đứng ngoài trận này.', name(s, seat))] };
   if (who.length) return pass(next);
-  if (f.where !== 'side') return end(next, false, `${f.monster.name} quật ngã cả đội. Yêu quái thắng.`);
-  next = revive({ ...next, result: [...next.result, `${f.monster.name} bỏ đi.`] });
+  if (f.where !== 'side') return end(next, false, tr('{0} quật ngã cả đội. Yêu quái thắng.', f.monster.name));
+  next = revive({ ...next, result: [...next.result, tr('{0} bỏ đi.', f.monster.name)] });
   return next.over ? next : { ...next, phase: 'result', turn: next.teller };
 }
 
@@ -420,7 +421,7 @@ export function throwDie(s: State, shuffle: Shuffle): State {
   const left = f.who.filter((p) => initiative[p] === null);
   if (left.length) return { ...next, turn: nextSeat(s, s.turn, left) };
   const attacker = f.who.reduce((a, b) => (initiative[b]! > initiative[a]! ? b : a));
-  return { ...next, phase: 'attack', turn: attacker, fight: { ...next.fight, attacker }, log: `${name(s, attacker)} ra tay trước.` };
+  return { ...next, phase: 'attack', turn: attacker, fight: { ...next.fight, attacker }, log: tr('{0} ra tay trước.', name(s, attacker)) };
 }
 
 // --- Vàng và bảo vật: cho nhau lúc nào cũng được, mua và lên cấp thì không được giữa trận ---
@@ -432,7 +433,7 @@ export const canTrade = (s: State, seat: number) => canGive(s, seat) && !fightin
 export function buy(s: State, seat: number): State {
   if (!canTrade(s, seat) || s.offer || s.players[seat]!.gold < BUY || !s.pool.length) return s;
   const next = patch(s, seat, { gold: s.players[seat]!.gold - BUY });
-  return { ...next, pool: s.pool.slice(3), offer: { seat, cards: s.pool.slice(0, 3) }, log: `${name(s, seat)} đi mua bảo vật.` };
+  return { ...next, pool: s.pool.slice(3), offer: { seat, cards: s.pool.slice(0, 3) }, log: tr('{0} đi mua bảo vật.', name(s, seat)) };
 }
 
 export function take(s: State, shuffle: Shuffle, seat: number, index: number): State {
@@ -445,13 +446,13 @@ export function take(s: State, shuffle: Shuffle, seat: number, index: number): S
 export function levelUp(s: State, seat: number): State {
   const p = s.players[seat];
   if (!p || !canTrade(s, seat) || p.level !== 1 || p.gold < LEVEL) return s;
-  return { ...patch(s, seat, { gold: p.gold - LEVEL, level: 2, hp: HP }), log: `${name(s, seat)} lên cấp 2.` };
+  return { ...patch(s, seat, { gold: p.gold - LEVEL, level: 2, hp: HP }), log: tr('{0} lên cấp 2.', name(s, seat)) };
 }
 
 export function giveGold(s: State, seat: number, to: number): State {
   if (!canGive(s, seat) || !canGive(s, to) || seat === to || s.players[seat]!.gold < 1) return s;
   const next = patch(s, seat, { gold: s.players[seat]!.gold - 1 });
-  return { ...patch(next, to, { gold: next.players[to]!.gold + 1 }), log: `${name(s, seat)} cho ${name(s, to)} 1 vàng.` };
+  return { ...patch(next, to, { gold: next.players[to]!.gold + 1 }), log: tr('{0} cho {1} 1 vàng.', name(s, seat), name(s, to)) };
 }
 
 export function giveItem(s: State, seat: number, index: number, to: number): State {
@@ -460,7 +461,7 @@ export function giveItem(s: State, seat: number, index: number, to: number): Sta
   let next = patch(s, seat, { items: s.players[seat]!.items.filter((_, i) => i !== index) });
   // Người đang đánh đưa đồ đi thì vị trí trong tay đổi, phải cầm lại.
   if (next.fight?.attacker === seat) next = { ...next, fight: { ...next.fight, ready: null } };
-  return { ...patch(next, to, { items: [...next.players[to]!.items, gear] }), log: `${name(s, seat)} đưa ${ITEMS[gear.id]!.name} cho ${name(s, to)}.` };
+  return { ...patch(next, to, { items: [...next.players[to]!.items, gear] }), log: tr('{0} đưa {1} cho {2}.', name(s, seat), ITEMS[gear.id]!.name, name(s, to)) };
 }
 
 /** Che thứ tự các xấp bài. Bàn còn lại ai cũng thấy. */

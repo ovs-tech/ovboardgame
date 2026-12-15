@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { useEffect } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/caro/bot';
@@ -11,9 +12,9 @@ import { Shell, type Moves } from '../shell';
 import { Table } from '../table';
 
 const RULES = [
-  `Bàn ${SIZE}×${SIZE} ô. Hai người lần lượt đánh một quân vào ô trống: người đi trước cầm X, người sau cầm O.`,
-  `Ai nối được ${WIN} quân liền nhau theo hàng ngang, dọc hoặc chéo trước thì thắng. Nối nhiều hơn ${WIN} quân cũng tính.`,
-  'Kín bàn mà chưa ai nối đủ thì hoà.',
+  tr('Bàn {0}×{1} ô. Hai người lần lượt đánh một quân vào ô trống: người đi trước cầm X, người sau cầm O.', SIZE, SIZE),
+  tr('Ai nối được {0} quân liền nhau theo hàng ngang, dọc hoặc chéo trước thì thắng. Nối nhiều hơn {1} quân cũng tính.', WIN, WIN),
+  tr('Kín bàn mà chưa ai nối đủ thì hoà.'),
 ];
 const COLORS = ['#c8402f', '#23466b'];
 
@@ -38,20 +39,20 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
       <>
         <p className="name">
           <svg viewBox="0 0 1 1" width="22" height="22" style={{ verticalAlign: 'middle' }}><Mark seat={p} /></svg>{' '}
-          {who(p)}{isBot(p) && ' (máy)'}
+          {who(p)}{isBot(p) && tr(' (máy)')}
         </p>
         <p className="status" aria-live="polite">
-          {over ? (winner === null ? 'Hoà!' : winner === p ? 'Thắng!' : 'Thua')
-            : p !== turn ? '' : isBot(p) ? 'Máy đang nghĩ…' : me !== null && me !== p ? 'Đang đi…' : 'Đến lượt bạn'}
+          {over ? (winner === null ? tr('Hoà!') : winner === p ? tr('Thắng!') : tr('Thua'))
+            : p !== turn ? '' : isBot(p) ? tr('Máy đang nghĩ…') : me !== null && me !== p ? tr('Đang đi…') : tr('Đến lượt bạn')}
         </p>
-        {over && (me === null || me === 0) && p === 0 && <button className="big small" onClick={rematch}>Ván mới</button>}
+        {over && (me === null || me === 0) && p === 0 && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
       </>
     ),
   });
 
   return (
     <Table me={me} seats={[seat(0), seat(1)]}>
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="board grid-board caro" role="img" aria-label="Bàn caro">
+      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className="board grid-board caro" role="img" aria-label={tr('Bàn caro')}>
         <rect className="board-base" width={SIZE} height={SIZE} fill="#e9d7a8" />
         <path d={Array.from({ length: SIZE + 1 }, (_, i) => `M${i} 0V${SIZE}M0 ${i}H${SIZE}`).join('')} stroke="#7a5c36" strokeWidth=".04" />
         {board.map((c, i) => {

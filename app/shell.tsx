@@ -4,6 +4,8 @@ import { who } from '../lib/names';
 import { useMemo, type ReactNode } from 'react';
 import { botSeat } from '../lib/bot';
 import type { Base, TurnGame } from '../lib/turn-game';
+import { localGame } from '../lib/i18n';
+import { useLang, useT } from '../lib/i18n/react';
 import { seatMoves, useLocalMatch } from '../lib/use-local-match';
 import { botsOf, TurnBanner } from './bot';
 import { BoxBack, Frame } from './box';
@@ -31,12 +33,14 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   // Giữ nguyên đối tượng giữa các lần vẽ: có game đặt hẹn giờ theo `moves`.
   const moves = useMemo(() => client && seatMoves(client, game.seats), [client, game]);
   const info = gameInfo(game.name!);
+  const t = useT();
+  const local = localGame(useLang(), info);
   useFinish(bgio ? !!bgio.G.over : undefined, () => saveRecords((r) => addPlay(r, game.name!)));
 
   if (rooms && room === undefined) return null;
   if (rooms && room) {
     return (
-      <RoomScreen game={game} rules={rules} room={room} leave={leave} guests={Array.from({ length: room.devices - 1 }, (_, i) => `Người ${i + 2}`)}>
+      <RoomScreen game={game} rules={rules} room={room} leave={leave} guests={Array.from({ length: room.devices - 1 }, (_, i) => t('person', { n: i + 2 }))}>
         {(state, sent) => children(state, sent, () => sent.redeal!(), () => false, room.seat)}
       </RoomScreen>
     );
@@ -46,7 +50,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   if (!match || !bgio || !moves) {
     return (
       <BoxBack info={info} players={players} how={rules}
-        mode={(humans) => <p className="mode">Kiểu chơi: {humans === 1 ? 'một mình' : 'đặt giữa bàn'}</p>}
+        mode={(humans) => <p className="mode">{t('box.mode', { mode: t(humans === 1 ? 'box.modeSolo' : 'box.modeMiddle') })}</p>}
         onRoom={onRoom ?? (rooms ? open : undefined)} roomLabel={roomLabel}
         onOpen={({ players: n, bots }) => start(n, { bots })} />
     );
@@ -55,8 +59,8 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   const state = bgio.G;
   const isBot = (seat: number) => botSeat(seat, match.numPlayers, botsOf(match));
   return (
-    <Frame title={info.name} how={rules} over={!!state.over} onNew={() => start(null)}>
-      {botsOf(match) > 0 && !state.over && <TurnBanner text={`Lượt ${who(state.turn)}${isBot(state.turn) ? ' (máy)' : ''}`} />}
+    <Frame title={local.name} how={rules} over={!!state.over} onNew={() => start(null)}>
+      {botsOf(match) > 0 && !state.over && <TurnBanner text={`${t('game.turn', { who: who(state.turn) })}${isBot(state.turn) ? t('game.bot') : ''}`} />}
       {children(state, moves, () => start(match.numPlayers, match.setupData), isBot, null)}
     </Frame>
   );

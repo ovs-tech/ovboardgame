@@ -1,5 +1,6 @@
 'use client';
 // Tờ hướng dẫn kiểu sách lật: nội dung tự chia trang theo màn hình, vuốt hoặc bấm mũi tên để lật.
+import { tr } from '../lib/i18n';
 import { useContext, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { CardDocs, CardTile } from './card-info';
 import { Cover } from './covers';
@@ -22,21 +23,21 @@ export function Guide({ title, how, house, action, onClose }: {
   const docs = useContext(CardDocs);
   const info = GAMES.find((g) => g.name === title);
 
-  const chapters = ['Cách chơi'];
+  const chapters = [tr('Cách chơi')];
   const blocks: Block[] = [{
     chapter: 0,
     node: (
       <header className="guide-hero">
         {info && <Cover slug={info.slug} className="guide-cover" />}
-        <small>Tờ hướng dẫn</small>
+        <small>{tr('Tờ hướng dẫn')}</small>
         <h2>{title}</h2>
         {info && (
           <>
             <p>{info.about}</p>
             <div>
-              <span>👥 {info.min === info.max ? info.min : `${info.min}–${info.max}`} người</span>
+              <span>{tr('👥 {0} người', info.min === info.max ? info.min : `${info.min}–${info.max}`)}</span>
               <span>⏱️ {info.time}</span>
-              {docs && <span>🃏 {docs.length} loại lá</span>}
+              {docs && <span>{tr('🃏 {0} loại lá', docs.length)}</span>}
             </div>
           </>
         )}
@@ -49,13 +50,13 @@ export function Guide({ title, how, house, action, onClose }: {
     blocks.push({ chapter: 0, node: <div className="guide-step" data-n={n + 1}><div>{lead && <b>{lead}</b>}{rest ?? r}</div></div> });
   });
   if (docs) {
-    const chapter = chapters.push('Từng lá bài') - 1;
+    const chapter = chapters.push(tr('Từng lá bài')) - 1;
     for (const group of new Set(docs.map((d) => d.group))) {
       if (group) blocks.push({ chapter, title: true, node: <h3 className="card-group">{group}</h3> });
       for (const d of docs.filter((x) => x.group === group)) blocks.push({ chapter, tile: true, node: <CardTile doc={d} /> });
     }
   }
-  if (house) blocks.push({ chapter: chapters.push('Luật nhà mình') - 1, alone: true, node: house });
+  if (house) blocks.push({ chapter: chapters.push(tr('Luật nhà mình')) - 1, alone: true, node: house });
 
   const view = useRef<HTMLDivElement>(null);
   const ruler = useRef<HTMLDivElement>(null);
@@ -106,13 +107,13 @@ export function Guide({ title, how, house, action, onClose }: {
     : [sheet(page, 'flat'), sheet(turn.from, 'flip', done)];
 
   return (
-    <div className="sheet-back book-back" role="dialog" aria-modal="true" aria-label={`${title} — tờ hướng dẫn`}
+    <div className="sheet-back book-back" role="dialog" aria-modal="true" aria-label={tr('{0} — tờ hướng dẫn', title)}
       style={{ '--box': info?.color ?? 'var(--accent)' } as CSSProperties}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') go(page + 1);
         if (e.key === 'ArrowLeft') go(page - 1);
       }}>
-      <button className="link sheet-close" onClick={onClose} autoFocus>← Gấp lại</button>
+      <button className="link sheet-close" onClick={onClose} autoFocus>{tr('← Gấp lại')}</button>
       {chapters.length > 1 && (
         <div className="book-marks">
           {chapters.map((name, i) => (
@@ -136,10 +137,10 @@ export function Guide({ title, how, house, action, onClose }: {
         {leaves}
       </div>
       {pages.length > 1 && (
-        <nav className="book-nav" aria-label="Lật trang">
-          <button aria-label="Trang trước" disabled={page === 0} onClick={() => go(page - 1)}>‹</button>
-          <span aria-live="polite">Trang {page + 1}/{pages.length}</span>
-          <button aria-label="Trang sau" disabled={page === pages.length - 1} onClick={() => go(page + 1)}>›</button>
+        <nav className="book-nav" aria-label={tr('Lật trang')}>
+          <button aria-label={tr('Trang trước')} disabled={page === 0} onClick={() => go(page - 1)}>‹</button>
+          <span aria-live="polite">{tr('Trang {0}/{1}', page + 1, pages.length)}</span>
+          <button aria-label={tr('Trang sau')} disabled={page === pages.length - 1} onClick={() => go(page + 1)}>›</button>
         </nav>
       )}
       {action && <button className="primary-btn" onClick={action.run}>{action.label}</button>}

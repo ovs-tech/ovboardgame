@@ -1,4 +1,5 @@
 // Bài sắc màu: đánh cùng màu hoặc cùng số, ai hết bài trước thì thắng.
+import { tr } from '../i18n';
 import { hide } from '../cards.ts';
 export type State = {
   hands: number[][];
@@ -15,7 +16,7 @@ export type State = {
 };
 
 export const COLORS = ['#e5575b', '#f2c53d', '#4cae6c', '#4d8fd6'];
-export const COLOR_NAMES = ['Đỏ', 'Vàng', 'Lá', 'Dương'];
+export const COLOR_NAMES = [tr('Đỏ'), tr('Vàng'), tr('Lá'), tr('Dương')];
 export const SKIP = 10, REVERSE = 11, DRAW2 = 12, WILD = 13, WILD4 = 14;
 export const DECK = Array.from({ length: 108 }, (_, i) => i);
 

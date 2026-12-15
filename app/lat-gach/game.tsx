@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -11,14 +12,14 @@ import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
 const RULES = [
-  'Tới lượt, lấy hết gạch một màu ở một đĩa (phần còn lại dồn ra giữa) hoặc ở giữa bàn.',
-  'Đặt vào một hàng chờ cùng màu; hàng thứ n chứa n viên. Thừa thì rơi xuống sàn, bị trừ điểm.',
-  'Ai lấy ở giữa đầu tiên được đi trước vòng sau nhưng viên đánh dấu nằm trên sàn.',
-  'Hết gạch: hàng chờ đầy chuyển một viên lên tường, được điểm theo số viên liền kề ngang dọc.',
-  'Hết ván khi có người đủ một hàng ngang. Thưởng: hàng +2, cột +7, đủ 5 viên một màu +10.',
+  tr('Tới lượt, lấy hết gạch một màu ở một đĩa (phần còn lại dồn ra giữa) hoặc ở giữa bàn.'),
+  tr('Đặt vào một hàng chờ cùng màu; hàng thứ n chứa n viên. Thừa thì rơi xuống sàn, bị trừ điểm.'),
+  tr('Ai lấy ở giữa đầu tiên được đi trước vòng sau nhưng viên đánh dấu nằm trên sàn.'),
+  tr('Hết gạch: hàng chờ đầy chuyển một viên lên tường, được điểm theo số viên liền kề ngang dọc.'),
+  tr('Hết ván khi có người đủ một hàng ngang. Thưởng: hàng +2, cột +7, đủ 5 viên một màu +10.'),
 ];
 const tile = (t: number, key: number, onClick?: () => void, on?: boolean) => (
-  <button key={key} className="tile-btn" style={{ background: COLORS[t] ?? '#fff', color: '#2a1d16' }} aria-label={`Gạch màu ${t + 1}`} aria-pressed={on} disabled={!onClick} onClick={onClick}>
+  <button key={key} className="tile-btn" style={{ background: COLORS[t] ?? '#fff', color: '#2a1d16' }} aria-label={tr('Gạch màu {0}', t + 1)} aria-pressed={on} disabled={!onClick} onClick={onClick}>
     {t === FIRST ? '1' : ''}
   </button>
 );
@@ -70,17 +71,17 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {b.score} điểm{winners.includes(p) && ' · Thắng!'}</p>
+            <p className="name">{tr('{0}{1} · {2} điểm{3}', who(p), isBot(p) && tr(' (máy)'), b.score, winners.includes(p) && tr(' · Thắng!'))}</p>
             <Wall board={b} color={pick?.[1] ?? null} onRow={human && p === turn && pick ? put : undefined} />
             <div className="row">
-              <span className="hint">Sàn: {b.floor.length ? b.floor.map((t, i) => (t === FIRST ? <b key={i}>①</b> : <span key={i} style={{ color: COLORS[t] }}>■</span>)) : '—'}</span>
-              {human && p === turn && pick && <button className="link" onClick={() => put(-1)}>Bỏ xuống sàn</button>}
+              <span className="hint">{tr('Sàn: ')}{b.floor.length ? b.floor.map((t, i) => (t === FIRST ? <b key={i}>①</b> : <span key={i} style={{ color: COLORS[t] }}>■</span>)) : '—'}</span>
+              {human && p === turn && pick && <button className="link" onClick={() => put(-1)}>{tr('Bỏ xuống sàn')}</button>}
             </div>
-            {over && p === 0 && !me && <button className="big small" onClick={rematch}>Ván mới</button>}
+            {over && p === 0 && !me && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
           </>
         ),
       }))}>
-      <p className="hint">Vòng {round}{pick ? ' · chạm một hàng chờ của bạn' : ''}</p>
+      <p className="hint">{tr('Vòng {0}{1}', round, pick ? tr(' · chạm một hàng chờ của bạn') : '')}</p>
       <div className="dishes">{factories.map((f, i) => source(f, i))}</div>
       {source(center, -1)}
     </Table>

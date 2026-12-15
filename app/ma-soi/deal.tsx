@@ -1,5 +1,6 @@
 'use client';
 // Chuyền máy: mỗi người giữ nút để xem vai của mình.
+import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useState } from 'react';
@@ -21,8 +22,8 @@ export function Deal({ state, moves, seat }: {
   const hide = () => setHeld(false);
   return (
     <div className="ms">
-      <p className="ms-gold">{seat === undefined ? `Chia vai · người ${viewer + 1} trong ${state.players}` : `Đã xem ${state.viewing}/${state.players}`}</p>
-      <h2>{seat === undefined ? `Đưa máy cho ${who(viewer)}` : `Bạn là ${who(viewer)}`}</h2>
+      <p className="ms-gold">{seat === undefined ? tr('Chia vai · người {0} trong {1}', viewer + 1, state.players) : tr('Đã xem {0}/{1}', state.viewing, state.players)}</p>
+      <h2>{seat === undefined ? tr('Đưa máy cho {0}', who(viewer)) : tr('Bạn là {0}', who(viewer))}</h2>
       <div className="ms-card">
         {held ? (
           <>
@@ -30,14 +31,12 @@ export function Deal({ state, moves, seat }: {
             <strong className={role.side === 'village' ? 'ms-gold' : 'ms-red'}>{role.name}</strong>
             <p>{role.hint}</p>
           </>
-        ) : <h2>Vai đang úp</h2>}
+        ) : <h2>{tr('Vai đang úp')}</h2>}
       </div>
       <button className="ms-button gold ms-hold" onPointerDown={show} onPointerUp={hide} onPointerLeave={hide} onPointerCancel={hide}
         onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') show(); }} onKeyUp={hide} onBlur={hide}
-        onContextMenu={(e) => e.preventDefault()}>
-        Giữ để xem vai
-      </button>
-      <button className="ms-button" disabled={!looked} onClick={() => (seat === undefined ? moves.seen!() : moves.ready!(seat))}>Xong, úp lại</button>
+        onContextMenu={(e) => e.preventDefault()}>{tr('Giữ để xem vai')}</button>
+      <button className="ms-button" disabled={!looked} onClick={() => (seat === undefined ? moves.seen!() : moves.ready!(seat))}>{tr('Xong, úp lại')}</button>
     </div>
   );
 }

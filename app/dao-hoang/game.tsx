@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
 import { who as seatName } from '../../lib/names';
 import { useEffect, useState } from 'react';
@@ -15,12 +16,12 @@ import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
 const RULES = [
-  'Đầu ván mỗi người đặt 2 làng, 2 đường: xuôi một vòng rồi ngược lại. Làng thứ hai được nhận tài nguyên quanh nó.',
-  'Đầu lượt đổ xúc xắc: ô trúng số phát tài nguyên, làng được 1, thành được 2.',
-  'Đổ 7: ai quá 7 thẻ bỏ một nửa, người đổ dời tên cướp và lấy một thẻ.',
-  'Đường: 1 gỗ 1 gạch. Làng: gỗ, gạch, lúa, cừu. Thành: 2 lúa 3 quặng. Thẻ phát triển: lúa, cừu, quặng.',
-  'Làng phải cách nhau ít nhất 2 cạnh. Đổi với ngân hàng 4 ăn 1, có cảng thì 3 hoặc 2 ăn 1; cũng được rao đổi với người khác.',
-  'Đường dài nhất (từ 5) và nhiều lính nhất (từ 3) mỗi thứ 2 điểm. Ai đủ 10 điểm trong lượt mình thì thắng.',
+  tr('Đầu ván mỗi người đặt 2 làng, 2 đường: xuôi một vòng rồi ngược lại. Làng thứ hai được nhận tài nguyên quanh nó.'),
+  tr('Đầu lượt đổ xúc xắc: ô trúng số phát tài nguyên, làng được 1, thành được 2.'),
+  tr('Đổ 7: ai quá 7 thẻ bỏ một nửa, người đổ dời tên cướp và lấy một thẻ.'),
+  tr('Đường: 1 gỗ 1 gạch. Làng: gỗ, gạch, lúa, cừu. Thành: 2 lúa 3 quặng. Thẻ phát triển: lúa, cừu, quặng.'),
+  tr('Làng phải cách nhau ít nhất 2 cạnh. Đổi với ngân hàng 4 ăn 1, có cảng thì 3 hoặc 2 ăn 1; cũng được rao đổi với người khác.'),
+  tr('Đường dài nhất (từ 5) và nhiều lính nhất (từ 3) mỗi thứ 2 điểm. Ai đủ 10 điểm trong lượt mình thì thắng.'),
 ];
 const PAINT = ['#d64545', '#3d7ec9', '#f5f0e6', '#f08c2e'];
 const zero = () => [0, 0, 0, 0, 0];
@@ -75,9 +76,9 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
     if (phase === 'discard') {
       return (
         <>
-          <p className="hint">Bỏ {pl.discard} thẻ</p>
+          <p className="hint">{tr('Bỏ {0} thẻ', pl.discard)}</p>
           <Picker value={give} max={pl.res} onChange={setGive} />
-          <button className="big small primary" disabled={give.reduce((a, b) => a + b, 0) !== pl.discard} onClick={() => moves.discard!(p, give)}>Bỏ {show(give)}</button>
+          <button className="big small primary" disabled={give.reduce((a, b) => a + b, 0) !== pl.discard} onClick={() => moves.discard!(p, give)}>{tr('Bỏ {0}', show(give))}</button>
         </>
       );
     }
@@ -86,22 +87,22 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
     return (
       <>
         <p className="hint">
-          {phase === 'setup-village' ? 'Chạm một chấm để đặt làng' : phase === 'setup-road' ? 'Đặt một con đường' : phase === 'robber' ? 'Chạm một ô để dời cướp' : ''}
+          {phase === 'setup-village' ? tr('Chạm một chấm để đặt làng') : phase === 'setup-road' ? tr('Đặt một con đường') : phase === 'robber' ? tr('Chạm một ô để dời cướp') : ''}
         </p>
         {hex !== null && (
-          <div className="row">{victims(state, hex).map((v) => <button key={v} className="big small" onClick={() => moves.rob!(hex, v)}>Cướp {seatName(v)}</button>)}</div>
+          <div className="row">{victims(state, hex).map((v) => <button key={v} className="big small" onClick={() => moves.rob!(hex, v)}>{tr('Cướp {0}', seatName(v))}</button>)}</div>
         )}
-        {phase === 'roll' && <button className="big small primary" onClick={() => moves.roll!()}>Đổ xúc xắc</button>}
+        {phase === 'roll' && <button className="big small primary" onClick={() => moves.roll!()}>{tr('Đổ xúc xắc')}</button>}
         {phase === 'main' && (
           <div className="row">
             {(['road', 'village', 'city'] as const).map((t) => (
               <button key={t} className="chip-btn" aria-pressed={tool === t} disabled={!afford(state, p, COST[t])} onClick={() => setTool(tool === t ? null : t)}>
-                {t === 'road' ? 'Đường' : t === 'village' ? 'Làng' : 'Thành'}
+                {t === 'road' ? tr('Đường') : t === 'village' ? tr('Làng') : tr('Thành')}
               </button>
             ))}
-            <button className="chip-btn" disabled={!state.devs.length || !afford(state, p, COST.dev)} onClick={() => moves.buyDev!()}>Mua thẻ</button>
-            <button className="chip-btn" aria-pressed={tool === 'trade'} onClick={() => setTool(tool === 'trade' ? null : 'trade')}>Đổi</button>
-            <button className="chip-btn" onClick={() => moves.end!()}>Hết lượt</button>
+            <button className="chip-btn" disabled={!state.devs.length || !afford(state, p, COST.dev)} onClick={() => moves.buyDev!()}>{tr('Mua thẻ')}</button>
+            <button className="chip-btn" aria-pressed={tool === 'trade'} onClick={() => setTool(tool === 'trade' ? null : 'trade')}>{tr('Đổi')}</button>
+            <button className="chip-btn" onClick={() => moves.end!()}>{tr('Hết lượt')}</button>
           </div>
         )}
         {(phase === 'main' || phase === 'roll') && !state.played && usable.length > 0 && (
@@ -113,24 +114,24 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         )}
         {phase === 'main' && usable.some((d) => d === 'mua' || d === 'docquyen') && (
           <>
-            <p className="hint">Được mùa, Độc quyền: chọn loại ở đây trước</p>
+            <p className="hint">{tr('Được mùa, Độc quyền: chọn loại ở đây trước')}</p>
             <Picker value={want} max={[2, 2, 2, 2, 2]} onChange={setWant} />
           </>
         )}
         {tool === 'trade' && phase === 'main' && (
           <>
-            <p className="hint">Mình đưa</p>
+            <p className="hint">{tr('Mình đưa')}</p>
             <Picker value={give} max={pl.res} onChange={setGive} />
-            <p className="hint">Mình nhận</p>
+            <p className="hint">{tr('Mình nhận')}</p>
             <Picker value={want} max={[9, 9, 9, 9, 9]} onChange={setWant} />
             <div className="row">
-              <button className="chip-btn" onClick={() => moves.offer!(give, want)}>Rao cho mọi người</button>
-              {offer && <button className="chip-btn" onClick={() => moves.cancel!()}>Huỷ rao</button>}
+              <button className="chip-btn" onClick={() => moves.offer!(give, want)}>{tr('Rao cho mọi người')}</button>
+              {offer && <button className="chip-btn" onClick={() => moves.cancel!()}>{tr('Huỷ rao')}</button>}
             </div>
             <div className="row">
               {give.filter(Boolean).length === 1 && want.filter(Boolean).length === 1 && (() => {
                 const from = give.findIndex(Boolean);
-                return <button className="chip-btn" onClick={() => moves.bank!(from, want.findIndex(Boolean))}>Ngân hàng {rate(state, p, from)} ăn 1</button>;
+                return <button className="chip-btn" onClick={() => moves.bank!(from, want.findIndex(Boolean))}>{tr('Ngân hàng {0} ăn 1', rate(state, p, from))}</button>;
               })()}
             </div>
           </>
@@ -147,28 +148,24 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === who,
         content: (
           <>
-            <p className="name">
-              {seatName(p)}{isBot(p) && ' (máy)'} · {points(state, p, over)} điểm{state.longest === p && ' 🛤️'}{state.army === p && ' 💂'}{winner === p && ' · Thắng!'}
-            </p>
-            <p className="hint">{pl.res.reduce((a, b) => a + b, 0)} thẻ · {pl.devs.length + pl.fresh.length} phát triển · {pl.knights} lính</p>
+            <p className="name">{tr('{0}{1} · {2} điểm{3}{4}{5}', seatName(p), isBot(p) && tr(' (máy)'), points(state, p, over), state.longest === p && ' 🛤️', state.army === p && ' 💂', winner === p && tr(' · Thắng!'))}</p>
+            <p className="hint">{tr('{0} thẻ · {1} phát triển · {2} lính', pl.res.reduce((a, b) => a + b, 0), pl.devs.length + pl.fresh.length, pl.knights)}</p>
             {!over && own(p) && (
-              <Peek turnKey={who} label={acting(p) ? 'Chạm để xem bài và đi' : 'Xem bài của tôi'}>
-                <p className="hint">{show(pl.res)} {pl.devs.map((d, i) => <Glyph key={i} n={d} />)}{pl.fresh.length > 0 && <> (mới: {pl.fresh.map((d, i) => <Glyph key={i} n={d} />)})</>}</p>
+              <Peek turnKey={who} label={acting(p) ? tr('Chạm để xem bài và đi') : tr('Xem bài của tôi')}>
+                <p className="hint">{show(pl.res)} {pl.devs.map((d, i) => <Glyph key={i} n={d} />)}{pl.fresh.length > 0 && <>{tr(' (mới: ')}{pl.fresh.map((d, i) => <Glyph key={i} n={d} />)})</>}</p>
                 {acting(p) && panel(p)}
                 {offer && p !== turn && (
-                  <button className="chip-btn" disabled={!afford(state, p, offer.want)} onClick={() => moves.accept!(p)}>
-                    Đổi: đưa {show(offer.want)}, nhận {show(offer.give)}
-                  </button>
+                  <button className="chip-btn" disabled={!afford(state, p, offer.want)} onClick={() => moves.accept!(p)}>{tr('Đổi: đưa {0}, nhận {1}', show(offer.want), show(offer.give))}</button>
                 )}
               </Peek>
             )}
-            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Ván mới</button>}
+            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
           </>
         ),
       }))}>
       <GameLog lines={[log]} />
-      <p className="hint">{dice.length > 0 && `🎲 ${dice.join(' + ')}`}{offer && ` · rao: ${show(offer.give)} lấy ${show(offer.want)}`}</p>
-      <svg viewBox="-4.8 -4.4 9.6 8.8" className="island" role="img" aria-label="Đảo">
+      <p className="hint">{dice.length > 0 && `🎲 ${dice.join(' + ')}`}{offer && tr(' · rao: {0} lấy {1}', show(offer.give), show(offer.want))}</p>
+      <svg viewBox="-4.8 -4.4 9.6 8.8" className="island" role="img" aria-label={tr('Đảo')}>
         {HEXES.map((h, i) => (
           <g key={i} onClick={human && phase === 'robber' && i !== robber ? () => pickHex(i) : undefined}>
             <polygon points={h.corners.map((v) => `${VERTICES[v]!.x},${VERTICES[v]!.y}`).join(' ')}
