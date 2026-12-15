@@ -3,9 +3,7 @@
 import Link from 'next/link';
 import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { isMuted, setMuted, unlockAudio } from '../lib/feedback';
-<<<<<<< HEAD
 import { Thanks } from './community';
-=======
 import { Thinking } from './bot';
 import { OpenBox, still } from './box-fx';
 import { Cover } from './covers';
@@ -14,7 +12,6 @@ import { Guide } from './guide';
 import { Fit } from './fit';
 import { LogSlot } from './log';
 import { PauseMenu, setPaused } from './pause';
->>>>>>> origin/main
 import { SEATS_KEY, type GameInfo } from './games';
 import { Celebrate } from './skin-fx';
 
@@ -105,11 +102,6 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomL
             options={Array.from({ length: count }, (_, i): [string, number] => [i ? String(i) : 'Không', i])}
             onChange={setFriendBots} />
         )}
-<<<<<<< HEAD
-        {mode?.(seating.players - seating.bots)}
-        <button className="primary-btn open" onClick={open}>Mở hộp</button>
-        <Thanks text="Game còn đang làm dần, góp ý giúp mình nhé." />
-=======
         {mode?.(seating.players - seating.bots, seating.players)}
         <div className="open-row">
           {onRoom && (
@@ -120,7 +112,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomL
           )}
           <button className="primary-btn open" onClick={open}>Mở hộp<small>chơi trên máy này</small></button>
         </div>
->>>>>>> origin/main
+        <Thanks text="Game còn đang làm dần, góp ý giúp mình nhé." />
       </div>
       {guide && <Guide title={info.name} how={how} house={house} onClose={() => setGuide(false)} action={{ label: 'Bày bàn', run: open }} />}
       {unboxing && <OpenBox slug={info.slug} onDone={() => onOpen(seating)} />}
@@ -152,19 +144,6 @@ export function Frame({ title, how, over, onNew, room, items, foot, children }: 
   }, [menu, guide, room]);
   return (
     <main className="screen game" onPointerDown={unlockAudio}>
-<<<<<<< HEAD
-      <header>
-        <button className="link" onClick={() => { if (over || confirm('Bỏ ván đang chơi?')) onNew(); }}>Ván mới</button>
-        <Link href="/" className="back">Cất hộp</Link>
-        <button className="link" aria-label={muted ? 'Bật tiếng' : 'Tắt tiếng'}
-          onClick={() => { setMuted(!muted); setMutedState(!muted); }}>
-          {muted ? '🔇' : '🔊'}
-        </button>
-      </header>
-      {children}
-      {over && <Thanks text="Ván vui chứ?" />}
-      <button className="guide-tab" onClick={() => setGuide(true)}>Tờ hướng dẫn</button>
-=======
       <div className="topbar">
         <button className="menu-btn" aria-label="Menu" aria-haspopup="dialog" onClick={() => setMenu(true)}>☰</button>
         <div className="log-slot" ref={setSlot} />
@@ -177,6 +156,7 @@ export function Frame({ title, how, over, onNew, room, items, foot, children }: 
       {foot}
       <Thinking />
       {over && <Celebrate />}
+      {over && <Thanks text="Ván vui chứ?" />}
       {menu && !guide && (
         <PauseMenu title={title} over={over} muted={muted} room={room} extra={items?.(() => setMenu(false))}
           onMute={() => { setMuted(!muted); setMutedState(!muted); }}
@@ -184,7 +164,6 @@ export function Frame({ title, how, over, onNew, room, items, foot, children }: 
           onNew={onNew && (() => { setMenu(false); onNew(); })}
           onClose={() => setMenu(false)} />
       )}
->>>>>>> origin/main
       {guide && <Guide title={title} how={how} onClose={() => setGuide(false)} />}
     </main>
   );
