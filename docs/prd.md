@@ -2,7 +2,7 @@
 
 ## Tóm tắt
 
-**OV Board Game là webapp gom nhiều board game vào một chiếc điện thoại hoặc tablet.** Một người mở máy, rủ cả nhóm và chơi ngay, không cần mang hộp game.
+**OV Board Game là cả tủ board game trong một chiếc tablet.** Một người mở máy, rủ cả nhóm, chọn một hộp và chơi, với cảm giác như đang chơi board game thật.
 
 | Hạng mục | Nội dung |
 |---|---|
@@ -13,55 +13,90 @@
 
 ## 1. Bối cảnh
 
-Board game vui nhưng cồng kềnh: phải mang theo, bày ra, giữ đủ quân và thống nhất luật. Dự án thay cả tủ game bằng một chiếc máy có sẵn trong túi.
+Board game vui nhưng cồng kềnh: phải mang theo, bày ra, giữ đủ quân và thống nhất luật. Dự án thay cả tủ game bằng một chiếc máy.
 
 Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 
 ## 2. Mục tiêu
 
-1. Rủ là chơi được: từ lúc mở web đến lượt đầu dưới 30 giây.
-2. Cảm giác như chơi thật: tự lắc xúc xắc, tự kéo quân, tự nặn bài, mỗi người một góc máy với nút riêng. Máy chỉ làm phần sổ sách (tính điểm, tiền, qua lượt).
-3. Thêm game mới mà không phải viết lại nền tảng.
-4. Hướng tới tệp người chơi rộng và có khả năng lan truyền.
+1. **Rủ là chơi được:** từ lúc mở app đến lượt đầu dưới 30 giây.
+2. **Như chơi thật:** tự lắc xúc xắc, tự kéo quân, tự nặn bài. Máy làm phần sổ sách (tiền, điểm, qua lượt).
+3. **Không thấy mình đang dùng web:** kệ, hộp, tờ hướng dẫn thay cho trang, menu và hộp thoại.
+4. **Thêm game mới mà không sửa phần dùng chung.**
+5. **Tệp người chơi rộng, có khả năng lan truyền.**
 
 ## 3. Đối tượng
 
-- **Người chơi:** nhóm 2–4 người ngồi cạnh nhau, không cần biết công nghệ.
-- **Chủ máy:** người rủ, chọn game và số người.
-- **Chủ dự án:** thiết kế, phát triển và vận hành.
+- **Người chơi:** nhóm ngồi quanh máy, không cần biết công nghệ. Phần lớn game cho 2–4 người, bài cào tới 6, ma sói cần đông hơn.
+- **Chủ máy:** người rủ, chọn game, số người và luật.
+- **Chủ dự án:** thiết kế, phát triển và vận hành. Người chơi không tự tạo game.
 
 ## 4. Phạm vi
 
 **Trong phạm vi**
-- Tủ game và các board game chơi chung một máy
-- Game mà mọi người đều thấy toàn bộ bàn chơi
-- Game bài chung một máy: bài úp, chủ bài tự nặn hoặc cầm lên xem
+- Game chơi chung một máy, gồm cả game bài úp và game ẩn vai
+- Máy chơi thay người thiếu
 - Game dân gian hoặc tự thiết kế
 
 **Ngoài phạm vi**
-- Chơi online, ghép phòng
+- Chơi online, ghép phòng, dùng điện thoại làm tay cầm
 - Công cụ cho người dùng tự tạo game
 - Game bài đặt tiền
 - Tài khoản, đăng nhập, backend
 - Tên và hình ảnh của board game thương mại
 
-## 5. Yêu cầu chức năng
+## 5. Trải nghiệm
 
-### 5.1 Nền tảng (áp dụng cho mọi game)
+Bản phác thảo: [UI tablet](https://claude.ai/artifact/QFWEfsBoRh5euU48K3pT95). Đây là định hướng, **chưa đưa vào code**.
+
+### 5.1 Luồng chính
+
+Kệ game → rút hộp → mặt sau hộp → tờ hướng dẫn (nếu cần) → bày bàn → chơi → cất hộp.
+
+| Màn | Yêu cầu | Ưu tiên |
+|---|---|---|
+| Kệ game | Hộp đứng trên kệ; ván đang dở nằm mở trên bàn | P0 |
+| Mặt sau hộp | Số người, thời lượng, kiểu chơi hỗ trợ, nút "Mở hộp" | P0 |
+| Tờ hướng dẫn | Hai mặt: *Cách chơi* và *Luật nhà*; mở được cả khi đang chơi; luật khoá khi ván bắt đầu | P0 |
+| Lọc hộp | "Mấy người đang ngồi đây?": hộp hợp nhô ra, hộp khác mờ đi | P1 |
+| Tìm hộp | Chỉ cần khi kệ có trên khoảng 10 hộp | P2 |
+
+### 5.2 Kiểu điều khiển
+
+Mỗi game khai báo các kiểu mình hỗ trợ. App tự chọn kiểu theo số người và loại game.
+
+| Kiểu | Cách bố trí | Ưu tiên |
+|---|---|---|
+| Giữa bàn | Mỗi người một góc hoặc một cạnh, **nút riêng**, chữ xoay về phía người đó | P0 |
+| Một mình | Nút dồn về một phía, hiện máy đang làm gì | P0 |
+| Chuyền tay | Màn che, giữ để xem, thả là úp | P1 |
+| Laptop / TV | Chọn, xác nhận, quay lại bằng phím hoặc remote | P2 |
+
+Ngồi bốn góc hay ngồi hai bên là tuỳ chọn chỗ ngồi của kiểu giữa bàn.
+
+### 5.3 Nguyên tắc chung cho mọi bàn chơi
+
+- Nhìn là biết đang tới lượt ai.
+- Luôn có lối "Cất hộp".
+- Không dùng hộp thoại của trình duyệt, không cuộn trang khi đang chơi.
+- Lời lẽ của bàn chơi: "Mở hộp", "Cất hộp", "Dọn bàn".
+- Hoạt cảnh chuyển màn dưới 0,5 giây và chạm là bỏ qua.
+
+## 6. Yêu cầu chức năng nền tảng
 
 | Mã | Yêu cầu | Trạng thái |
 |---|---|---|
-| F1 | Trang chủ liệt kê các game | Đã có |
+| F1 | Trang chủ liệt kê game | Đã có, chưa theo dạng kệ |
 | F2 | Chọn số người và bắt đầu, không nhập tên | Đã có |
-| F3 | Cho biết đang tới lượt ai, chỉ cho chạm vào nước đi hợp lệ | Đã có |
-| F4 | Người chơi tự kéo quân để đi, máy tự qua lượt khi không có nước | Đã có |
-| F5 | Lưu ván, tải lại trang vẫn chơi tiếp | Đã có |
-| F6 | Báo người thắng và cho chơi lại ngay | Đã có |
-| F8 | Máy chơi thay người thiếu | Đã có |
-| F9 | Hiện phiên bản, tự cập nhật khi có release | Đã có |
+| F3 | Chỉ cho đi nước hợp lệ, tự qua lượt khi không có nước | Đã có |
+| F4 | Tự kéo quân, lắc xúc xắc, nặn bài; mỗi người một góc | Đã có |
+| F5 | Lưu ván, tải lại vẫn chơi tiếp | Đã có |
+| F6 | Máy chơi thay người thiếu | Đã có |
 | F7 | Chơi được khi mất mạng sau lần tải đầu | Đã có, cần HTTPS |
+| F8 | Hiện phiên bản, tự cập nhật khi có bản mới | Đã có |
+| F9 | Âm thanh, rung, đi lại nước vừa rồi | Chưa làm (P1) |
 
-### 5.2 Game
+## 7. Game
 
 | Game | Người chơi | Ưu tiên | Trạng thái |
 |---|---|---|---|
@@ -75,57 +110,65 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 | Cát tê, liêng, xì tố (tố bằng điểm ảo) | 2–6 | P2 | Đã có, chờ chơi thử |
 | Game tự thiết kế | Chưa chốt | P2 | Ý tưởng |
 
-Âm thanh, rung và hoàn tác nước đi là P1.
+### 7.1 Ma sói
 
-## 6. Yêu cầu phi chức năng
+Tablet làm **quản trò**, không ai phải ngồi ngoài.
+
+| Giai đoạn | Máy làm gì |
+|---|---|
+| Chia vai | Chuyền tay một vòng, mỗi người giữ để xem vai |
+| Đêm | Đặt giữa bàn, đọc lời dẫn, vai được gọi chạm chọn |
+| Ngày | Vòng ghế cho biết ai còn sống, đếm giờ tranh luận |
+| Bỏ phiếu | Cả nhóm chỉ tay, một người chạm vào ghế bị loại |
+
+Cần làm rõ trước khi code: danh sách vai, điều kiện thắng, cách sắp chỗ ngồi, và cách che tiếng chạm ban đêm (tiếng động giả, gọi cả vai đã chết với thời gian chờ ngẫu nhiên). Nhân vật phải tự vẽ.
+
+## 8. Yêu cầu phi chức năng
 
 | Mã | Yêu cầu |
 |---|---|
-| N1 | Dùng tốt trên màn điện thoại và tablet, cả iOS lẫn Android |
+| N1 | Dùng tốt trên tablet màn ngang và điện thoại, cả iOS lẫn Android |
 | N2 | Giao diện tiếng Việt |
-| N3 | Lượt thường cần 1 chạm, tối đa 2 |
+| N3 | Không thêm bước xác nhận cho thao tác thường; chỉ hỏi khi mất ván |
 | N4 | Không thu thập dữ liệu cá nhân |
 | N5 | Luật game là hàm thuần, tách khỏi giao diện và có test |
 | N6 | Host được trên dịch vụ web tĩnh bất kỳ |
 
 N1 chưa được thử trên máy thật.
 
-## 7. Kiến trúc và ràng buộc
+## 9. Ràng buộc kỹ thuật
 
-- Next.js (xuất tĩnh), React, TypeScript
-- boardgame.io quản lý lượt, xúc xắc và kết thúc ván
+- Next.js xuất tĩnh, React, TypeScript, boardgame.io
 - localStorage để lưu ván, service worker để chơi offline
 - boardgame.io chưa có bản mới từ cuối 2022
+- Kiến trúc và quy trình thêm game: xem `CLAUDE.md`
+- Luật đang dùng của từng game: xem trong game và `README.md`
 
-**Quy trình thêm một game**
-1. Viết luật trong `lib/<game>/` kèm test
-2. Khai báo game cho boardgame.io, dùng lại `lib/use-local-match.ts`
-3. Dựng giao diện trong `app/<game>/`
-4. Thêm vào danh sách ở `app/page.tsx`
+## 10. Mốc dự án
 
-## 8. Mốc dự án
-
-| Mốc | Kết quả bàn giao | Điều kiện qua mốc |
+| Mốc | Kết quả | Điều kiện qua mốc |
 |---|---|---|
-| M1. Nền tảng và game đầu | Code chạy được, test qua | Đã đạt |
-| M2. Chơi thử | Bản deploy HTTPS, ghi chép từ 5 nhóm chơi | 4/5 nhóm chơi hết ván, 3/5 muốn chơi lại |
-| M3. Chỉnh trải nghiệm | Chế độ nhanh, sửa lỗi từ M2 | Ván 4 người không bị chê dài |
-| M4. Game thứ hai | Game mới trên cùng nền tảng | Không phải sửa lõi để thêm game |
+| M1. Nền tảng và bộ game đầu | 7 game chạy được | Đã đạt |
+| M2. Chơi thử | Bản HTTPS, ghi chép từ 5 nhóm | 4/5 nhóm chơi hết ván, 3/5 muốn chơi lại |
+| M3. Giao diện "tiệm board game" | Kệ, mặt sau hộp, tờ hướng dẫn | Người mới tự mở được game, lượt đầu dưới 30 giây |
+| M4. Ma sói | Chơi trọn ván với 6–8 người | Ban đêm không lộ vai qua thử nghiệm |
 
-Chưa có thời hạn cam kết. Ngưỡng ở M2 là đề xuất.
+Chưa có thời hạn cam kết. Các ngưỡng là đề xuất.
 
-## 9. Rủi ro
+## 11. Rủi ro
 
 | Rủi ro | Cách xử lý |
 |---|---|
-| Nhóm chơi không chịu chụm vào một màn hình nhỏ | Kiểm chứng ở M2, cân nhắc ưu tiên tablet |
-| Ván quá dài (ước tính 30 phút với 4 người) | Chế độ nhanh |
-| Game quen thuộc khó tạo trend | Game thứ hai cần có điểm khác biệt rõ |
+| 7 game nhưng chưa có ghi nhận chơi thử | Làm M2 trước khi thêm game mới |
+| Giả lập thao tác thật (kéo, lắc, nặn) gây khó trên màn nhỏ | Kiểm chứng ở M2 trên tablet và điện thoại |
+| Hiệu ứng "như thật" làm chậm ván | Hoạt cảnh ngắn, bỏ qua được |
+| Ma sói bị lộ vai ban đêm | Thử bằng màn đêm với người thật trước khi code |
 | Vướng bản quyền | Chỉ dùng game dân gian hoặc tự thiết kế |
 | Thư viện lõi ngừng phát triển | Luật tách riêng nên thay được |
 
-## 10. Câu hỏi mở
+## 12. Câu hỏi mở
 
 - Dự án cho vui hay để kiếm tiền?
 - Nhắm nhóm nào trước: bạn bè, gia đình hay đồng nghiệp?
-- Luật cờ cá ngựa hiện tại có đúng ý không? Xem `README.md`.
+- Ma sói có làm trước giao diện kệ game không?
+- Máy chính là tablet thì điện thoại cần được hỗ trợ tới mức nào?
