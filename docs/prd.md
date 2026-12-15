@@ -8,7 +8,7 @@
 |---|---|
 | Sản phẩm | Web tĩnh, cài được như app (PWA), chơi offline |
 | Người làm game | Chủ dự án, người dùng không tự tạo game |
-| Hiện trạng | Nền tảng chạy được, có 32 game, danh sách ở mục 5.2 |
+| Hiện trạng | Nền tảng chạy được, có 33 game, danh sách ở mục 5.2 |
 | Việc kế tiếp | Deploy HTTPS và chơi thử với người thật |
 
 ## 1. Bối cảnh
@@ -84,6 +84,7 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 | Lát gạch, thợ ngọc, ghép đất, đảo khai hoang, kỳ quan | 2–6 | P2 | Đã có, chờ chơi thử |
 | Mật danh, tranh mộng | 3–8 | P2 | Đã có, chờ chơi thử |
 | Game tự thiết kế: mâm cơm nhà, phố chợ, giữ ải, mật thám, thắp đèn | 2–6 | P2 | Đã có, luật cần chơi thử để cân bằng |
+| Trừ yêu: phiêu lưu hợp tác, cả đội đánh quái và hạ trùm | 2–4 | P2 | Đã có, chờ chơi thử |
 
 Âm thanh, rung và hoàn tác nước đi là P1.
 

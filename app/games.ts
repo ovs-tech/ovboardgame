@@ -46,6 +46,7 @@ export const GAMES: GameInfo[] = [
   { slug: 'pho-cho', name: 'Phố chợ', min: 2, max: 4, color: OCHRE, icon: '🏮', about: 'Mua rẻ bán đắt, giao đơn cho khách.', time: '15–25 phút' },
   { slug: 'giu-ai', name: 'Giữ ải', min: 2, max: 2, color: RED, icon: '🏯', about: 'Điều quân giành bảy cửa ải.', time: '10–20 phút' },
   { slug: 'mat-tham', name: 'Mật thám', min: 2, max: 4, color: PLUM, icon: '🔍', about: 'Đoán dãy số kín của đối phương.', time: '10–20 phút' },
+  { slug: 'tru-yeu', name: 'Trừ yêu', min: 2, max: 4, color: GREEN, icon: '🐉', about: 'Cả đội xuyên bốn vùng, đánh quái, hạ trùm.', time: '25–40 phút', outOfTurn: true },
   { slug: 'thap-den', name: 'Thắp đèn', min: 2, max: 6, color: TEAL, icon: '🕯️', about: 'Đoán số nước ăn, đúng thì đèn sáng.', time: '15–25 phút' },
 ];
 

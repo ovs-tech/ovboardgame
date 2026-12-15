@@ -44,6 +44,8 @@ import { bot as thoNgoc } from '../tho-ngoc/bot.ts';
 import { ThoNgoc } from '../tho-ngoc/game.ts';
 import { bot as tiPhu } from '../ti-phu/bot.ts';
 import { TiPhu } from '../ti-phu/game.ts';
+import { actor as yeuActor, bot as yeu } from '../tru-yeu/bot.ts';
+import { TruYeu } from '../tru-yeu/game.ts';
 import { TranhMong } from '../tranh-mong/game.ts';
 import type { TurnGame } from '../turn-game.ts';
 
@@ -87,6 +89,7 @@ const CASES: Case[] = [
   },
   { game: KyQuan, players: 3, next: byTurn(kyQuan), secret: (v, s) => others(v.hands as number[][], s).every(hidden) && others(v.choices as Any[], s).every((c) => !c || c.card === -1) },
   { game: MamCom, players: 3, next: byTurn(mamCom), secret: (v, s) => hidden(v.bag) && others(v.hands as number[][], s).every(hidden) && others(v.picks as Any[], s).every((d) => d === null || d === -1) },
+  { game: TruYeu, players: 3, next: byActor((s) => yeuActor(s)!, yeu), secret: (v) => hidden(v.pool) && (v.decks as number[][]).every(hidden) && (v.beasts as number[][]).every(hidden) },
   { game: ThapDen, players: 3, next: byTurn(thapDen), secret: (v, s) => others(v.hands as number[][], s).every(hidden) },
   { game: GiuAi, players: 2, next: byTurn(giuAi), secret: (v, s) => hidden(v.deck) && others(v.hands as number[][], s).every(hidden) },
   { game: MatTham, players: 3, next: byTurn(matTham), secret: (v, s) => others(v.hands as Any[][], s).every((h) => h.every((t) => t.shown || t.card >= 1000)) },
