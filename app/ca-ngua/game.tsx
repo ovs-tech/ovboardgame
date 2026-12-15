@@ -298,7 +298,8 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
             {!over && cup(state.players[0]!, !botTurn)}
             {!over && !botTurn && <p className="hint" aria-live="polite">{status}</p>}
             {winButton}
-            <button className="outline-btn" disabled={!canUndo} onClick={() => { client.moves.undo!(); reset(); }}>{tr('Đi lại nước vừa rồi')}</button>
+            {/* Trong phòng bàn không lưu nước đi để đi lại. */}
+            {!net && <button className="outline-btn" disabled={!canUndo} onClick={() => { client.moves.undo!(); reset(); }}>{tr('Đi lại nước vừa rồi')}</button>}
           </div>
         </aside>
       </div>
