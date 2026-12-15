@@ -7,7 +7,7 @@ import { PullBox, still } from './box-fx';
 import { Cover } from './covers';
 import { NAMES } from './ca-ngua/board';
 import { readRecords, type Records } from '../lib/share/records';
-import { GAMES, SEATS_KEY, type GameInfo } from './games';
+import { GAMES, saveKey, SEATS_KEY, type GameInfo } from './games';
 import { Scanner } from './scan';
 
 const read = (key: string) => {
@@ -22,7 +22,7 @@ const read = (key: string) => {
 function openBox() {
   let best: { game: GameInfo; id: number; text: string } | null = null;
   for (const game of GAMES) {
-    const key = `ovbg.${game.slug}.${game.slug === 'ca-ngua' ? 'v3' : 'v1'}`;
+    const key = saveKey(game.slug);
     const match = read(key);
     if (!match || (best && Number(match.id) <= best.id)) continue;
     // Local master lưu dạng danh sách [matchID, state].

@@ -373,6 +373,26 @@ const ART: Record<string, () => ReactNode> = {
       <Title lines={['THỢ NGỌC']} y={55} size={38} />
     </>
   ),
+  'noi-gian': () => (
+    <>
+      <rect width="230" height="290" fill={CREAM} />
+      <path d="M0 98L230 150V290H0Z" fill={GOLD} />
+      {/* Một mặt nạ hai nửa: nửa hiền là phe ta, nửa gian là kẻ trà trộn. */}
+      <path d="M34 138Q4 122 -6 150M196 138Q226 122 236 150" fill="none" {...line} strokeWidth={6} />
+      <path d="M115 90Q62 90 26 112Q20 208 115 278Z" fill="#fffaf0" {...line} strokeWidth={5} />
+      <path d="M115 90Q168 90 204 112Q210 208 115 278Z" fill={RED} {...line} strokeWidth={5} />
+      <path d="M48 154Q70 126 96 154Q72 166 48 154Z" fill={INK} />
+      <path d="M46 128Q68 112 98 130" fill="none" {...line} strokeWidth={5} />
+      <path d="M132 156L184 132Q184 168 154 168Q138 168 132 156Z" fill={INK} />
+      <circle cx="160" cy="154" r="5" fill={GOLD} />
+      <path d="M128 130L188 112" fill="none" {...line} strokeWidth={7} />
+      <path d="M66 208Q86 236 115 232" fill="none" {...line} strokeWidth={6} />
+      <path d="M115 232Q148 232 170 200L164 224Q144 250 115 248Z" fill={CREAM} {...line} />
+      <circle cx="60" cy="190" r="10" fill={PINK} />
+      {[LEAF, RED, LEAF].map((c, i) => <circle key={i} cx={22 + i * 19} cy={272} r="7.5" fill={c} {...line} strokeWidth={2.5} />)}
+      <Title lines={['NỘI GIÁN']} y={58} size={45} fill={INDIGO} shadow={RED} />
+    </>
+  ),
   'mat-danh': () => (
     <>
       <rect width="230" height="290" fill="#d9cdb0" />

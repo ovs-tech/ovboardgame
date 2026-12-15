@@ -8,7 +8,7 @@
 |---|---|
 | Sản phẩm | Web tĩnh, cài được như app (PWA), chơi offline |
 | Người làm game | Chủ dự án, người dùng không tự tạo game |
-| Hiện trạng | Nền tảng chạy được, có 31 game, danh sách ở mục 5.2 |
+| Hiện trạng | Nền tảng chạy được, có 32 game, danh sách ở mục 5.2 |
 | Việc kế tiếp | Deploy HTTPS và chơi thử với người thật |
 
 ## 1. Bối cảnh
@@ -78,6 +78,7 @@ Nhu cầu này là giả thuyết, chưa được kiểm chứng.
 | Phỏm, mậu binh | 2–4 | P2 | Đã có, chờ chơi thử |
 | Cát tê, liêng, xì tố (tố bằng điểm ảo) | 2–6 | P2 | Đã có, chờ chơi thử |
 | Ma sói (25 vai, máy làm quản trò) | 5–18 | P2 | Đã có, chờ chơi thử |
+| Nội gián (giấu phe, bỏ phiếu lập đội đi phi vụ) | 5–10 | P2 | Đã có, chờ chơi thử |
 | Ô ăn quan, lô tô, rút gỗ | 2–6 | P2 | Đã có, chờ chơi thử |
 | Bài sắc màu, bom hẹn giờ, đấu súng miền biên | 2–7 | P2 | Đã có, chờ chơi thử |
 | Lát gạch, thợ ngọc, ghép đất, đảo khai hoang, kỳ quan | 2–6 | P2 | Đã có, chờ chơi thử |

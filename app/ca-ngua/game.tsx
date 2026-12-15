@@ -16,7 +16,7 @@ import type { Moves } from '../shell';
 import { botsOf, TurnBanner, useBot } from '../bot';
 import { BoxBack, Chips, Frame } from '../box';
 import { DiceCup, useThrow } from '../dice';
-import { gameInfo } from '../games';
+import { gameInfo, saveKey } from '../games';
 import { useFinish } from '../report';
 import { Table, type Spot } from '../table';
 import { Board, colorName, COLORS, NAMES } from './board';
@@ -87,7 +87,7 @@ export function Game() {
 /** `net`: đang ở trong phòng, bàn và nước đi lấy từ đó thay cho ván lưu trong máy. */
 function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }) {
   // Trong phòng không đụng tới ván một máy đang lưu.
-  const local = useLocalMatch(CaNgua, net ? 'ovbg.ca-ngua.phong' : 'ovbg.ca-ngua.v3');
+  const local = useLocalMatch(CaNgua, net ? 'ovbg.ca-ngua.phong' : saveKey('ca-ngua'));
   const { start } = local;
   const match = net ? { id: 'phong', numPlayers: net.count, setupData: undefined } : local.match;
   const bgio = net ? { G: net.G, ctx: { currentPlayer: String(net.meta.turn) }, _stateID: net.meta.version } : local.state;
