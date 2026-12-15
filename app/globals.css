@@ -760,3 +760,12 @@ button:disabled { cursor: default; }
 @keyframes ty-shake { 25% { transform: translate(-3px, 2px) rotate(-12deg); } 75% { transform: translate(3px, -2px) rotate(12deg); } }
 @keyframes ty-tumble { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .ty-throw.shaking .ty-die, .ty-rolled.tumbling .ty-die { animation: none; } }
+
+/* Cờ caro, bắn thuyền */
+.caro, .sea { touch-action: manipulation; }
+.sea.mini { width: min(46vw, 170px); height: auto; border-radius: 4px; }
+.fleet-tray { flex-wrap: wrap; justify-content: center; }
+.big.small.ship { display: inline-flex; align-items: center; gap: 2px; min-width: 52px; }
+.ship .blk { width: 11px; height: 11px; border-radius: 2px; background: currentColor; }
+.ship b { margin-left: 4px; font-size: 13px; }
+.big.small.ship[aria-pressed='true'] { background: var(--gold); color: var(--ink); }

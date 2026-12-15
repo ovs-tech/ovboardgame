@@ -6,6 +6,10 @@ import { Client } from 'boardgame.io/client';
 import { Local } from 'boardgame.io/multiplayer';
 import { actor as bomActor, bot as bom } from '../bom-hen-gio/bot.ts';
 import { BomHenGio } from '../bom-hen-gio/game.ts';
+import { bot as banThuyen } from '../ban-thuyen/bot.ts';
+import { BanThuyen } from '../ban-thuyen/game.ts';
+import { bot as caro } from '../caro/bot.ts';
+import { Caro } from '../caro/game.ts';
 import { bot as caNgua } from '../ca-ngua/bot.ts';
 import { CaNguaRoom, toState } from '../ca-ngua/game.ts';
 import { legalMoves } from '../ca-ngua/rules.ts';
@@ -91,6 +95,18 @@ const CASES: Case[] = [
   { game: MamCom, players: 3, next: byTurn(mamCom), secret: (v, s) => hidden(v.bag) && others(v.hands as number[][], s).every(hidden) && others(v.picks as Any[], s).every((d) => d === null || d === -1) },
   { game: TruYeu, players: 3, next: byActor((s) => yeuActor(s)!, yeu), secret: (v) => hidden(v.pool) && (v.decks as number[][]).every(hidden) && (v.beasts as number[][]).every(hidden) },
   { game: ThapDen, players: 3, next: byTurn(thapDen), secret: (v, s) => others(v.hands as number[][], s).every(hidden) },
+  { game: Caro, players: 2, next: byTurn(caro) },
+  {
+    // Hai bên xếp thuyền cùng lúc; máy xếp thay rồi bắn. Ghế kia chỉ thấy ô thuyền đã bị bắn trúng.
+    game: BanThuyen, players: 2,
+    next: (views, turn) => {
+      if (views[0].phase === 'ban') return { seat: turn, move: banThuyen(views[turn], () => true)! };
+      // Xếp thuyền: mỗi ghế tự xếp trên bàn của mình.
+      const seat = views.findIndex((v, p) => !v.ready[p]);
+      return { seat, move: banThuyen(views[seat], (p) => p === seat)! };
+    },
+    secret: (v, s) => (v.fleets as number[][]).every((f, p) => p === s || f.every((c, i) => c === 0 || v.hits[p][i] === 2)),
+  },
   { game: GiuAi, players: 2, next: byTurn(giuAi), secret: (v, s) => hidden(v.deck) && others(v.hands as number[][], s).every(hidden) },
   { game: MatTham, players: 3, next: byTurn(matTham), secret: (v, s) => others(v.hands as Any[][], s).every((h) => h.every((t) => t.shown || t.card >= 1000)) },
   {
