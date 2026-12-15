@@ -373,6 +373,23 @@ const ART: Record<string, () => ReactNode> = {
       <Title lines={['THỢ NGỌC']} y={55} size={38} />
     </>
   ),
+  'noi-gian': () => (
+    <>
+      <rect width="230" height="290" fill={INDIGO} />
+      <Rays x={115} y={150} n={14} fill={SKY} o={0.16} />
+      {/* Năm người trong đội, một người bóng đỏ lộ dao sau lưng. */}
+      {[[34, 176, CREAM], [196, 176, CREAM], [74, 196, GOLD], [156, 196, RED]].map(([x, y, c]) => (
+        <Pawn key={x as number} x={x as number} y={y as number} fill={c as string} s={1.9} />
+      ))}
+      <Pawn x={115} y={212} fill={CREAM} s={2.3} />
+      <path d="M186 214L214 150L222 154L200 220Z" fill="#d9dde0" {...line} />
+      <path d="M180 212l28 12" {...line} />
+      <path d="M140 172q16-12 32 0q-4 14-16 6q-12 8-16-6Z" fill={INK} />
+      <path d="M0 252H230V290H0Z" fill={INK} />
+      {[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={24 + i * 30} cy={270} r="10" fill={[LEAF, RED, LEAF, CREAM, CREAM][i]} stroke={CREAM} strokeWidth="2" />)}
+      <Title lines={['NỘI', 'GIÁN']} y={66} size={58} fill={GOLD} />
+    </>
+  ),
   'mat-danh': () => (
     <>
       <rect width="230" height="290" fill="#d9cdb0" />

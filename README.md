@@ -1,6 +1,6 @@
 # OV Board Game
 
-Cả tủ board game trong một chiếc máy, không cần backend: cờ cá ngựa, cờ tỉ phú, cờ vua, cờ tướng, tiến lên, xì lát (xì dách), bài cào, phỏm, mậu binh, cát tê, liêng, xì tố, ma sói, ô ăn quan, lô tô, rút gỗ, bài sắc màu, bom hẹn giờ, đấu súng miền biên, lát gạch, thợ ngọc, mật danh, tranh mộng, ghép đất, đảo khai hoang, kỳ quan, mâm cơm nhà, phố chợ, giữ ải, mật thám, thắp đèn. Luật của từng game hiện ở mục "Luật đang dùng" trong game.
+Cả tủ board game trong một chiếc máy, không cần backend: cờ cá ngựa, cờ tỉ phú, cờ vua, cờ tướng, tiến lên, xì lát (xì dách), bài cào, phỏm, mậu binh, cát tê, liêng, xì tố, ma sói, ô ăn quan, lô tô, rút gỗ, bài sắc màu, bom hẹn giờ, đấu súng miền biên, lát gạch, thợ ngọc, mật danh, tranh mộng, ghép đất, đảo khai hoang, kỳ quan, mâm cơm nhà, phố chợ, giữ ải, mật thám, thắp đèn, nội gián. Luật của từng game hiện ở mục "Luật đang dùng" trong game.
 
 ## Chạy
 

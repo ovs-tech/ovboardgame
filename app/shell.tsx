@@ -8,7 +8,7 @@ import { seatMoves, useLocalMatch } from '../lib/use-local-match';
 import { botsOf, TurnBanner } from './bot';
 import { BoxBack, Frame } from './box';
 import { RoomScreen, useRoom } from './net';
-import { gameInfo } from './games';
+import { gameInfo, saveKey } from './games';
 import { addPlay, saveRecords } from '../lib/share/records';
 import { useFinish } from './report';
 
@@ -27,7 +27,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   children: (state: S, moves: Moves, rematch: () => void, isBot: (seat: number) => boolean, seat: number | null) => ReactNode;
 }) {
   const { room, open, leave } = useRoom(game.name!);
-  const { match, client, state: bgio, start } = useLocalMatch(game, `ovbg.${game.name}.v${game.turn?.activePlayers ? 2 : 1}`);
+  const { match, client, state: bgio, start } = useLocalMatch(game, saveKey(game.name!));
   // Giữ nguyên đối tượng giữa các lần vẽ: có game đặt hẹn giờ theo `moves`.
   const moves = useMemo(() => client && seatMoves(client, game.seats), [client, game]);
   const info = gameInfo(game.name!);
