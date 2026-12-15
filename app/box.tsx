@@ -12,6 +12,7 @@ import { Fit } from './fit';
 import { LogSlot } from './log';
 import { PauseMenu, setPaused } from './pause';
 import { SEATS_KEY, type GameInfo } from './games';
+import { Celebrate } from './skin-fx';
 
 export function Chips<T extends string | number | boolean>({ label, value, options, onChange }: {
   label: string;
@@ -152,6 +153,7 @@ export function Frame({ title, how, over, onNew, room, items, foot, children }: 
       </LogSlot.Provider>
       {foot}
       <Thinking />
+      {over && <Celebrate />}
       {menu && !guide && (
         <PauseMenu title={title} over={over} muted={muted} room={room} extra={items?.(() => setMenu(false))}
           onMute={() => { setMuted(!muted); setMutedState(!muted); }}

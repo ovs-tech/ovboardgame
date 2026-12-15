@@ -10,6 +10,7 @@ import { DiceCup, useThrow } from '../dice';
 import { useDrag } from '../drag';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
+import { PieceHat } from '../skin-fx';
 
 const COLORS = ['#c9363b', '#24784a', '#a86f00', '#2f63b5'];
 const GROUPS = ['#8d6e63', '#38bdf8', '#e879a9', '#fb923c', '#ef4444', '#22c55e'];
@@ -98,7 +99,7 @@ function Property({ state, moves, rematch, isBot, me }: {
   return (
     <Table me={me} seats={seats}>
       <svg viewBox="0 0 8 8" className="board" role="img" aria-label="Bàn cờ mua đất" {...drag.props}>
-        <rect x={1.02} y={1.02} width={5.96} height={5.96} fill="#cfe3cf" />
+        <rect x={1.02} y={1.02} width={5.96} height={5.96} fill="#cfe3cf" className="board-base" />
         {SQUARES.map((q, i) => {
           const [x, y] = cell(i);
           const held = owner[i];
@@ -127,6 +128,7 @@ function Property({ state, moves, rematch, isBot, me }: {
                 transition: isBot(seat) || (me !== null && me !== seat) ? 'transform .5s' : undefined, // quân người khác trượt cho dễ theo dõi
               }}>
               <circle r={0.19} fill={COLORS[seat]} stroke="#1d2433" strokeWidth={0.04} />
+              <PieceHat r={0.19} />
               {mine && <><circle r={0.29} className="halo" /><circle r={0.55} fill="transparent" /></>}
             </g>
           );

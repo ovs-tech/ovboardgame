@@ -50,6 +50,8 @@ The guide (`app/guide.tsx`) is a flip book that paginates its content by measuri
 
 Box covers are hand-drawn SVG in `app/covers.tsx` (one entry per slug, no images or emoji); shelf and unboxing animations are in `app/box-fx.tsx`. Card faces use the hand-drawn glyphs in `app/card-art.tsx`, not emoji.
 
+Skins (`lib/skin/skin.ts`, picked in `app/skin.tsx` from the shelf's `Cài đặt`) restyle only the surroundings: background, window borders, shelf, board surface; never card faces or backs. Each is `app/skins/<id>.css` scoped to `[data-skin='<id>']` with hand-drawn SVGs beside it; give a board's background rect `className="board-base"` so a skin can replace it. Append new skins at the end of `SKINS`: the last one is applied to everyone once, over their earlier choice.
+
 To add a game: the three layers above, then register it in `GAMES` in `app/games.ts`. It should not require changes to the shared code.
 
 ## Constraints

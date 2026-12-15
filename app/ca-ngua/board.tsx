@@ -2,6 +2,7 @@ import { named } from '../../lib/names';
 import { TRACK_CELLS, horseCell, rotate, stairCell, type Cell } from '../../lib/ca-ngua/board';
 import { current, legalMoves, type Color, type State } from '../../lib/ca-ngua/rules';
 import { useDrag } from '../drag';
+import { PieceHat } from '../skin-fx';
 
 export const COLORS = ['#c9363b', '#24784a', '#a86f00', '#2f63b5'] as const;
 export const NAMES = ['Đỏ', 'Xanh lá', 'Vàng', 'Xanh dương'] as const;
@@ -37,12 +38,13 @@ export function Board({ state, horses, busy, onMove, selected }: {
     <>
       <circle r={0.42} fill={COLORS[c]} stroke="#2a1d16" strokeWidth={0.09} />
       <text className="piece">♞</text>
+      <PieceHat r={0.42} />
     </>
   );
 
   return (
     <svg viewBox="0 0 15 15" className="board" role="img" aria-label="Bàn cờ cá ngựa" {...drag.props}>
-      <rect width={15} height={15} rx={0.4} fill="#f4e9d3" />
+      <rect className="board-base" width={15} height={15} rx={0.4} fill="#f4e9d3" />
       {ALL.map((c) => {
         const [x, y] = rotate([2.5, 2.5], c);
         return (
