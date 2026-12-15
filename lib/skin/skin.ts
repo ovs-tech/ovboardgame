@@ -11,6 +11,8 @@ export const LATEST: SkinId = SKINS[SKINS.length - 1]!.id;
 export const SKIN_KEY = 'ovbg.skin';
 /** '0' là tắt hoạt cảnh (tuyết rơi, xe tuần lộc). */
 export const MOTION_KEY = 'ovbg.motion';
+/** '0' là tắt lớp phủ xám trên bàn khi tới lượt máy (mặc định bật). */
+export const BOTDIM_KEY = 'ovbg.botdim';
 
 /** Lưu kèm skin mới nhất lúc chọn, để biết sau đó có skin nào mới ra không. */
 export const saveSkin = (skin: SkinId) => JSON.stringify({ skin, latest: LATEST });

@@ -458,6 +458,11 @@ button:disabled { cursor: default; }
 .records p { margin: 8px 0 0; }
 
 /* Máy đang tính, chuyển lượt */
+/* Tới lượt máy: phủ xám nhẹ lên bàn, không chặn thao tác (ván chưa tới lượt người thì không có gì để chạm). */
+.center { position: relative; }
+.center::after { content: ''; position: absolute; inset: -4px; border-radius: 12px; pointer-events: none; z-index: 5; opacity: 0; transition: opacity .3s;
+  background: #8a8a8c; mix-blend-mode: saturation; }
+[data-botdim='on'] .center.bot-dim::after { opacity: .9; }
 .thinking { position: fixed; z-index: 30; right: 6px; bottom: 6px; overflow: hidden; padding: 6px 10px 9px; border-radius: 99px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px #0006; pointer-events: none; }
 .thinking .dots i { font-style: normal; animation: blink 1s infinite; }
 .thinking .dots i:nth-child(2) { animation-delay: .2s; }
@@ -777,6 +782,7 @@ button:disabled { cursor: default; }
 /* Cờ caro, bắn thuyền */
 .caro, .sea { touch-action: manipulation; }
 .sea.mini { width: min(46vw, 170px); height: auto; border-radius: 4px; }
+.mini-open .sea.mini { zoom: 1; width: min(30vw, 130px); border: 1px solid #fff6; }
 .fleet-tray { flex-wrap: wrap; justify-content: center; }
 .big.small.ship { display: inline-flex; align-items: center; gap: 2px; min-width: 52px; }
 .ship .blk { width: 11px; height: 11px; border-radius: 2px; background: currentColor; }

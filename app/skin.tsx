@@ -4,10 +4,11 @@ import { useEffect, useState } from 'react';
 import { isMuted, setMuted } from '../lib/feedback';
 import { LANGS } from '../lib/i18n';
 import { chooseLang, useLang, useT } from '../lib/i18n/react';
-import { MOTION_KEY, pickSkin, saveSkin, SKIN_KEY, SKINS, type SkinId } from '../lib/skin/skin';
+import { BOTDIM_KEY, MOTION_KEY, pickSkin, saveSkin, SKIN_KEY, SKINS, type SkinId } from '../lib/skin/skin';
 
 function apply(skin: SkinId, motion: boolean) {
   const root = document.documentElement.dataset;
+  root.botdim = localStorage.getItem(BOTDIM_KEY) === '0' ? 'off' : 'on';
   root.skin = skin;
   root.motion = motion ? 'on' : 'off';
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', SKINS.find((s) => s.id === skin)!.color);
@@ -24,6 +25,7 @@ export function SkinSync() {
 export function Settings({ close }: { close: () => void }) {
   const [skin, setSkin] = useState(() => pickSkin(localStorage.getItem(SKIN_KEY)));
   const [motion, setMotion] = useState(motionOn);
+  const [botDim, setBotDim] = useState(() => localStorage.getItem(BOTDIM_KEY) !== '0');
   const [muted, setMutedState] = useState(isMuted);
   const t = useT();
   const lang = useLang();
@@ -52,6 +54,10 @@ export function Settings({ close }: { close: () => void }) {
         <button className="pause-item" aria-pressed={motion}
           onClick={() => { localStorage.setItem(MOTION_KEY, motion ? '0' : '1'); setMotion(!motion); apply(skin, !motion); }}>
           {t('set.motion', { state: t(motion ? 'set.on' : 'set.off') })}
+        </button>
+        <button className="pause-item" aria-pressed={botDim}
+          onClick={() => { localStorage.setItem(BOTDIM_KEY, botDim ? '0' : '1'); setBotDim(!botDim); apply(skin, motion); }}>
+          {t('set.botDim', { state: t(botDim ? 'set.on' : 'set.off') })}
         </button>
         <button className="pause-item" aria-pressed={!muted} onClick={() => { setMuted(!muted); setMutedState(!muted); }}>
           {t(muted ? 'set.soundOff' : 'set.soundOn')}
