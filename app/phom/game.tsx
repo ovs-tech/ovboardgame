@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { bot } from '../../lib/phom/bot';
 import { Phom } from '../../lib/phom/game';
@@ -9,7 +10,7 @@ import { useBot } from '../bot';
 import { Card } from '../cards';
 import { Hand, widen } from '../hand';
 import { Shell, type Moves } from '../shell';
-import { spots, Table } from '../table';
+import { seating, Table } from '../table';
 
 const RULES = [
   'Người đi trước 10 lá, người khác 9 lá. Phỏm: 3–4 lá cùng số, hoặc từ 3 lá liền nhau cùng chất (A nhỏ nhất).',
@@ -19,15 +20,16 @@ const RULES = [
   'Thua mất 1 điểm, móm (không có phỏm) mất 2. Ù (còn tối đa 1 lá rác) thắng ngay, mỗi người mất 2.',
   'Chưa tính gửi bài, ăn chốt và đền.',
 ];
-const name = (seat: number) => `Người ${seat + 1}`;
+const name = (seat: number) => `${who(seat)}`;
 
-function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBot: (seat: number) => boolean; seat: number | null }) {
   const { turn, hands, discards, eaten, scores, over, result, phase, deck, last } = state;
   const [held, setHeld] = useState<number | null>(null);
   const [picked, setPicked] = useState<number | null>(null);
-  const places = spots(hands.length);
+  const places = seating(hands.length, seat);
   const dealAt = result && !isBot(result.winner) ? result.winner : 0;
-  const food = edible(state);
+  // Máy người khác không thấy bài người đang đi nên không tính được cây ăn.
+  const food = seat === null || seat === turn ? edible(state) : null;
 
   useEffect(() => {
     setPicked(null);
@@ -48,9 +50,10 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
   );
 
   return (
-    <Table
+    <Table me={seat}
       seats={hands.map((hand, p) => {
         const mine = !over && p === turn;
+        const own = p === seat && !over;
         const final = over ? split(hand, eaten[p])! : null;
         return {
           at: over ? places[p]! : widen(places, p, turn),
@@ -71,9 +74,9 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
                   {/* Cây đã ăn lộ cho cả bàn, bài rác đã đánh xếp trước mặt. */}
                   {eaten[p]!.length > 0 && <div className="row"><span className="hint">Đã ăn</span>{pile(eaten[p]!)}</div>}
                   {discards[p]!.length > 0 && pile(discards[p]!, p === last && food !== null ? [food] : [])}
-                  {!mine || isBot(p) ? (
+                  {!own && (seat !== null || !mine || isBot(p)) ? (
                     <div className="fan tiny">{hand.map((c) => <Card key={c} card={null} />)}</div>
-                  ) : held !== p ? (
+                  ) : !own && held !== p ? (
                     <button className="link" aria-label="Cầm bài lên" onClick={() => setHeld(p)}>
                       <span className="fan tight">{hand.map((c) => <Card key={c} card={null} />)}</span>
                       <span className="hint">Chạm để cầm bài lên</span>
@@ -82,7 +85,7 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
                     <>
                       <Hand cards={hand} picked={picked === null ? [] : [picked]} onThrow={throwPicked}
                         onPick={(c) => setPicked(picked === c ? null : c)} />
-                      <div className="row">
+                      {mine && <div className="row">
                         {phase === 'take' ? (
                           <>
                             <button className="big small" onClick={() => moves.draw!()}>Bốc</button>
@@ -91,13 +94,13 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
                         ) : (
                           <button className="big small primary" disabled={!ready} onClick={throwPicked}>Đánh</button>
                         )}
-                        <button className="big small" onClick={() => setHeld(null)}>Úp bài</button>
-                      </div>
+                        {seat === null && <button className="big small" onClick={() => setHeld(null)}>Úp bài</button>}
+                      </div>}
                     </>
                   )}
                 </>
               )}
-              {over && p === dealAt && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
+              {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
             </>
           ),
         };
@@ -110,8 +113,8 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
 
 export function Game() {
   return (
-    <Shell game={Phom} rules={RULES}>
-      {(state, moves, _, isBot) => <Round state={state} moves={moves} isBot={isBot} />}
+    <Shell game={Phom} rules={RULES} rooms>
+      {(state, moves, _, isBot, seat) => <Round state={state} moves={moves} isBot={isBot} seat={seat} />}
     </Shell>
   );
 }

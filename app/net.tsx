@@ -1,0 +1,312 @@
+'use client';
+// Kết nối nhiều máy: một máy mở phòng (ghế 0), máy khác vào bằng link có mã phòng và số ghế.
+import { Client } from 'boardgame.io/client';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { setNames, who } from '../lib/names';
+import { netGame, roomMoves, wire } from '../lib/net-match';
+import { createSide, type Side } from '../lib/room-side';
+import type { TurnGame } from '../lib/turn-game';
+import { DebugPanel, log, report, useDebug, watchLink } from './debug';
+import { Frame } from './box';
+import { gameInfo } from './games';
+import { appUrl } from './report';
+import { NameField, RoomMenu } from './room-menu';
+import type { Moves } from './shell';
+
+export interface Room {
+  id: string;
+  seat: number; // 0 là máy chủ phòng
+  devices: number;
+}
+
+/** `?phong=mã&ghe=n&may=số` là máy khách; máy chủ phòng nhớ mã trong phiên để tải lại vẫn đúng phòng. */
+export function useRoom(slug: string) {
+  const key = `ovbg.${slug}.phong`;
+  // undefined: chưa đọc; null: chơi một máy.
+  const [room, setRoom] = useState<Room | null | undefined>(undefined);
+  useEffect(() => {
+    const query = new URLSearchParams(location.search);
+    const id = query.get('phong');
+    const seat = Number(query.get('ghe'));
+    const [own, size] = sessionStorage.getItem(key)?.split(':') ?? [];
+    setRoom(id && seat > 0 ? { id, seat, devices: Number(query.get('may')) } : own ? { id: own, seat: 0, devices: Number(size) } : null);
+  }, [key]);
+  const open = (devices: number) => {
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');
+    sessionStorage.setItem(key, `${id}:${devices}`);
+    setRoom({ id, seat: 0, devices });
+  };
+  const leave = () => {
+    sessionStorage.removeItem(key);
+    history.replaceState(null, '', location.pathname);
+    setRoom(null);
+  };
+  return { room, open, leave };
+}
+
+/** Vì sao chưa vào được phòng: không thấy máy chủ phòng, hay thấy mà hai máy không nối thẳng được. */
+type Stuck = 'host' | 'path' | null;
+
+const STUCK = {
+  host: 'Chưa thấy máy chủ phòng. Trên máy đó, mở lại trang phòng và giữ màn hình sáng.',
+  path: 'Chưa nối được tới máy chủ phòng. Cho hai máy dùng chung một Wi-Fi, hoặc một máy bật điểm phát sóng cho máy kia vào.',
+};
+
+/**
+ * Thư viện P2P không để ý khi máy chủ phòng đóng kết nối (tải lại trang, mất sóng), máy khách sẽ đứng im ở ván cũ.
+ * Bám vào kết nối vừa mở để báo mất và nối lại. Một lần nối hụt nó cũng chờ mãi, nên quá hạn thì bỏ, nối lại.
+ * Máy nào rớt khỏi máy chủ bắt tay (khoá màn hình, chuyển app) cũng phải đăng ký lại: máy chủ phòng rớt thì
+ * không ai tìm ra phòng, máy khách rớt thì mọi lần nối sau đều báo lỗi.
+ * Dựa vào ruột của @boardgame.io/p2p 0.4.4.
+ */
+function rejoining<T extends (opts: any) => any>(factory: T, onStuck: (why: Stuck) => void, onOk: () => void, side: Side): T {
+  return ((opts: unknown) => {
+    const transport = factory(opts);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let missing = false; // máy chủ bắt tay bảo không có phòng này
+
+    const open = transport.connect.bind(transport);
+    transport.connect = () => {
+      open();
+      const peer = transport.peer;
+      peer.on('open', () => log('máy chủ bắt tay: đã đăng ký'));
+      peer.on('error', (e: { type: string }) => log(`PeerJS: ${e.type}`));
+      peer.on('disconnected', () => log('máy chủ bắt tay: rớt'));
+      peer.on('disconnected', () => setTimeout(() => peer.disconnected && !peer.destroyed && peer.reconnect(), 2000));
+      if (transport.isHost) {
+        peer.on('open', onOk);
+        // Đăng ký sau thư viện nên chạy sau nó; thư viện gọi `send` lúc gửi nên vẫn đi qua bản bọc này.
+        peer.on('connection', (link: any) => {
+          const send = link.send.bind(link);
+          link.send = (data: unknown) => send(wire(data));
+          watchLink(link, `ghế ${Number(link.metadata?.playerID) + 1}`);
+          side.accept(link);
+        });
+      } else {
+        peer.on('error', (e: { type: string }) => {
+          if (e.type !== 'peer-unavailable') return;
+          missing = true;
+          clearTimeout(timer);
+          onStuck('host');
+        });
+      }
+    };
+
+    const connect = transport.connectToHost.bind(transport);
+    transport.connectToHost = () => {
+      clearTimeout(timer);
+      const peer = transport.peer;
+      // Đăng ký lại trước đã; đăng ký xong thì thư viện tự gọi lại hàm này.
+      if (peer?.destroyed) return transport.reconnect();
+      if (peer?.disconnected) return peer.reconnect();
+      missing = false;
+      connect();
+      const link = transport.peer?.connections[transport.hostID]?.at(-1);
+      if (!link) return;
+      watchLink(link, 'tới chủ phòng');
+      side.attach(link);
+      let opened = false;
+      timer = setTimeout(() => {
+        if (!transport.peer || missing) return;
+        onStuck('path');
+        log('quá 12 giây chưa nối được, thử lại');
+        // Đọc số liệu xong mới đóng, đóng rồi thì không còn gì để đọc.
+        void report(link.peerConnection, 'tới chủ phòng');
+        setTimeout(() => link.close(), 200);
+        setTimeout(() => transport.peer && transport.connectToHost(), 300);
+      }, 12000);
+      link.once('open', () => {
+        opened = true;
+        clearTimeout(timer);
+        onStuck(null);
+        onOk();
+      });
+      link.once('close', () => {
+        if (!opened || !transport.peer) return; // chưa nối được thì hẹn giờ lo; không còn peer là chính mình rời phòng
+        transport.setConnectionStatus(false);
+        setTimeout(() => transport.peer && transport.connectToHost(), 2000);
+      });
+    };
+
+    const disconnect = transport.disconnect.bind(transport);
+    transport.disconnect = () => {
+      clearTimeout(timer);
+      disconnect();
+    };
+    return transport;
+  }) as T;
+}
+
+/** Phần của ctx mà giao diện cần khi State không tự giữ lượt. */
+export interface Meta {
+  turn: number;
+  version: number;
+}
+
+const NAME = 'ovbg.ten';
+
+interface Roster {
+  names: string[];
+  live: boolean[]; // chỉ máy chủ phòng biết
+  side: Side;
+}
+
+function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devices, room, kicked, onKicked }: {
+  game: TurnGame<S>;
+  setupData?: unknown;
+  devices: number;
+  room: Room;
+  kicked: boolean;
+  onKicked: () => void;
+}) {
+  const [snapshot, setSnapshot] = useState<{ state: S; moves: Moves; online: boolean; meta: Meta } | null>(null);
+  const [roster, setRoster] = useState<Roster | null>(null);
+  const onKick = useRef(onKicked);
+  useEffect(() => { onKick.current = onKicked; });
+  const [error, setError] = useState('');
+  const [stuck, setStuck] = useState<Stuck>(null);
+
+  useEffect(() => {
+    if (kicked) return;
+    let stopped = false;
+    let stop = () => {};
+    const side: Side = createSide({
+      seat: room.seat,
+      devices,
+      name: localStorage.getItem(NAME) ?? '',
+      onChange: (names, live) => {
+        if (stopped) return;
+        setNames(names);
+        setRoster({ names, live, side });
+      },
+      onKicked: () => onKick.current(),
+    });
+    side.start();
+    // Nạp lúc chạy: thư viện P2P chỉ dùng được trong trình duyệt.
+    import('@boardgame.io/p2p').then(({ P2P }) => {
+      if (stopped) return;
+      const client = Client<S>({
+        game: netGame(game, setupData),
+        numPlayers: devices,
+        matchID: room.id,
+        playerID: String(room.seat),
+        multiplayer: rejoining(P2P({ isHost: room.seat === 0, onError: (e) => setError(e.message) }), setStuck, () => setError(''), side),
+        debug: false,
+      });
+      const moves = roomMoves(client, game.seats); // giữ nguyên giữa các lần vẽ
+      const unsubscribe = client.subscribe((s) => {
+        if (!s) return;
+        if (room.seat === 0 && (s.G as { waiting?: boolean }).waiting) setTimeout(() => client.moves.redeal!());
+        setSnapshot({ state: s.G, moves, online: s.isConnected, meta: { turn: Number(s.ctx.currentPlayer), version: s._stateID } });
+      });
+      client.start();
+      stop = () => { unsubscribe(); client.stop(); };
+    }).catch((e) => setError(String(e)));
+    return () => {
+      stopped = true;
+      stop();
+      setNames([]); // ra khỏi phòng thì lại gọi theo số
+    };
+    // setupData đọc một lần lúc mở phòng.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [game, devices, room.id, room.seat, kicked]);
+
+  // Máy chủ phòng khoá màn hình là mất kết nối cả bàn.
+  useEffect(() => {
+    if (room.seat !== 0 || !('wakeLock' in navigator)) return;
+    let lock: WakeLockSentinel | null = null;
+    const keep = () => { navigator.wakeLock.request('screen').then((l) => { lock = l; }).catch(() => {}); };
+    keep();
+    document.addEventListener('visibilitychange', keep);
+    return () => {
+      document.removeEventListener('visibilitychange', keep);
+      lock?.release();
+    };
+  }, [room.seat]);
+
+  const waiting = !snapshot || !!(snapshot.state as { waiting?: boolean }).waiting;
+  const down = waiting || !snapshot!.online;
+  return { snapshot, roster, error, stuck, waiting, down };
+}
+
+/** Màn hình trong phòng: cùng khung và menu như chơi một máy, thêm phần mời người và quản lý phòng. */
+export function RoomScreen<S extends Record<string, unknown>>({ game, setupData, rules, room, leave, guests, note, children }: {
+  game: TurnGame<S>;
+  setupData?: unknown;
+  rules: string[];
+  room: Room;
+  leave: () => void;
+  /** Các máy cần mời, ghế 1 trở đi. */
+  guests: string[];
+  /** Dòng nhắc trên máy khách. */
+  note?: string;
+  children: (state: S, moves: Moves, meta: Meta) => ReactNode;
+}) {
+  // null: tự mở khi còn thiếu người.
+  const [menu, setMenu] = useState<boolean | null>(null);
+  const [debug, toggleDebug] = useDebug();
+  const [kicked, setKicked] = useState(false);
+  const { snapshot, roster, error, stuck, waiting, down } = useNetMatch({
+    game, setupData, devices: room.devices, room, kicked,
+    onKicked: () => {
+      history.replaceState(null, '', location.pathname); // tải lại không tự vào lại
+      setKicked(true);
+    },
+  });
+  const rename = (seat: number, name: string) => {
+    if (seat === room.seat) localStorage.setItem(NAME, name.trim().slice(0, 12));
+    roster!.side.rename(seat, name);
+  };
+  const info = gameInfo(game.name!);
+  const host = room.seat === 0;
+  const over = !down && !!(snapshot!.state as { over?: boolean }).over;
+  const joined = roster ? guests.filter((_, i) => roster.live[i + 1]).length : 0;
+  const open = host && !!roster && (menu ?? joined < guests.length);
+  const myName = roster && (
+    <label className="name-row">
+      Tên của bạn <NameField value={roster.names[room.seat]!} label={who(room.seat)} onSave={(n) => rename(room.seat, n)} />
+    </label>
+  );
+
+  if (kicked) {
+    return (
+      <main className="screen">
+        <p className="status" role="alert">Chủ phòng đã mời bạn ra khỏi phòng.</p>
+        <button className="primary-btn" onClick={leave}>Về hộp</button>
+      </main>
+    );
+  }
+  return (
+    <Frame title={info.name} how={rules} over={over} room
+      onNew={host && over ? () => snapshot!.moves.redeal!() : undefined}
+      foot={debug && <DebugPanel info={`${game.name} · phòng ${room.id} · ghế ${room.seat + 1}/${room.devices}`} />}
+      items={(close) => (
+        <>
+          {host
+            ? <button className="pause-item" onClick={() => { close(); setMenu(true); }}>👥 Quản lý phòng</button>
+            : myName}
+          <button className="pause-item" aria-pressed={debug} onClick={toggleDebug}>🛠 Gỡ lỗi: {debug ? 'bật' : 'tắt'}</button>
+          <button className="pause-item" onClick={() => { if (confirm(host ? 'Đóng phòng? Ván đang chơi sẽ mất.' : 'Rời phòng?')) leave(); }}>
+            🚪 {host ? 'Đóng phòng' : 'Rời phòng'}
+          </button>
+        </>
+      )}>
+      {error && <p className="status" role="alert">Không nối được: {error}</p>}
+      {waiting ? <p className="status">Đang nối vào phòng…</p>
+        : down ? <p className="status">Mất kết nối với phòng, đang nối lại…</p>
+        : null}
+      {stuck && down && <p className="hint" role="status">{STUCK[stuck]}</p>}
+      {host && roster && joined < guests.length && (
+        <button className="outline-btn" aria-haspopup="dialog" onClick={() => setMenu(true)}>Mời người chơi · đã vào {joined}/{guests.length}</button>
+      )}
+      {open && (
+        <RoomMenu names={roster.names} live={roster.live} guests={guests}
+          url={(seat) => appUrl(`/${game.name}/?phong=${room.id}&ghe=${seat}&may=${room.devices}`)}
+          rename={rename} kick={roster.side.kick} close={() => setMenu(false)} />
+      )}
+      {!host && note && <p className="hint">{note}</p>}
+      {!host && roster && !roster.names[room.seat] && myName}
+      {!down && children(snapshot!.state, snapshot!.moves, snapshot!.meta)}
+    </Frame>
+  );
+}

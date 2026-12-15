@@ -1,0 +1,43 @@
+'use client';
+// Chuyền máy: mỗi người giữ nút để xem vai của mình.
+import { Glyph } from '../card-art';
+import { who } from '../../lib/names';
+import { useState } from 'react';
+import { unlockAudio } from '../../lib/feedback';
+import { ROLES } from '../../lib/ma-soi/roles';
+import type { State } from '../../lib/ma-soi/rules';
+import type { Moves } from '../shell';
+
+export function Deal({ state, moves, seat }: {
+  state: State;
+  moves: Moves;
+  seat?: number; // trong phòng: máy này của ai
+}) {
+  const [held, setHeld] = useState(false);
+  const [looked, setLooked] = useState(false);
+  const viewer = seat ?? state.viewing;
+  const role = ROLES[state.roles[viewer]!];
+  const show = () => { unlockAudio(); setHeld(true); setLooked(true); };
+  const hide = () => setHeld(false);
+  return (
+    <div className="ms">
+      <p className="ms-gold">{seat === undefined ? `Chia vai · người ${viewer + 1} trong ${state.players}` : `Đã xem ${state.viewing}/${state.players}`}</p>
+      <h2>{seat === undefined ? `Đưa máy cho ${who(viewer)}` : `Bạn là ${who(viewer)}`}</h2>
+      <div className="ms-card">
+        {held ? (
+          <>
+            <Glyph n={state.roles[viewer]!} />
+            <strong className={role.side === 'village' ? 'ms-gold' : 'ms-red'}>{role.name}</strong>
+            <p>{role.hint}</p>
+          </>
+        ) : <h2>Vai đang úp</h2>}
+      </div>
+      <button className="ms-button gold ms-hold" onPointerDown={show} onPointerUp={hide} onPointerLeave={hide} onPointerCancel={hide}
+        onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') show(); }} onKeyUp={hide} onBlur={hide}
+        onContextMenu={(e) => e.preventDefault()}>
+        Giữ để xem vai
+      </button>
+      <button className="ms-button" disabled={!looked} onClick={() => (seat === undefined ? moves.seen!() : moves.ready!(seat))}>Xong, úp lại</button>
+    </div>
+  );
+}

@@ -14,6 +14,6 @@ const score = (s: State) =>
   }, 0);
 
 export function bot(s: State): BotMove | null {
-  const m = bestStep(s, { legalMoves, advance, score, none: (x) => (inCheck(x.board, x.turn) ? -100000 : 0) });
+  const m = bestStep(s, { legalMoves, advance, score, capture: (p) => VALUE[p.toUpperCase()]! + 1, none: (x) => (inCheck(x.board, x.turn) ? -100000 : 0) });
   return m && ['move', m.from, m.to, m.promo];
 }

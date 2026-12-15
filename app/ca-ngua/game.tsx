@@ -1,20 +1,27 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { botSeat } from '../../lib/bot';
 import { bot } from '../../lib/ca-ngua/bot';
 import { stepToward } from '../../lib/ca-ngua/anim';
-import { CaNgua, toState } from '../../lib/ca-ngua/game';
-import { current, legalMoves } from '../../lib/ca-ngua/rules';
+import { CaNgua, CaNguaRoom, toState, type G } from '../../lib/ca-ngua/game';
+import { current, DEFAULTS, legalMoves, type Options } from '../../lib/ca-ngua/rules';
 import { feedback } from '../../lib/feedback';
+import { decodeHouse } from '../../lib/share/house';
+import { addCaNgua, addPlay, saveRecords } from '../../lib/share/records';
 import { useLocalMatch } from '../../lib/use-local-match';
-import { botsOf, useBot } from '../bot';
+import { RoomScreen, useRoom, type Meta } from '../net';
+import type { Moves } from '../shell';
+import { botsOf, TurnBanner, useBot } from '../bot';
 import { BoxBack, Chips, Frame } from '../box';
 import { DiceCup, useThrow } from '../dice';
-import { gameInfo } from '../games';
+import { gameInfo, saveKey } from '../games';
+import { useFinish } from '../report';
 import { Table, type Spot } from '../table';
-import { Board, COLORS, NAMES } from './board';
+import { Board, colorName, COLORS, NAMES } from './board';
+import { Invite } from './invite';
+import { GameReport, KickSplash, useKick } from './report';
 import { HouseRules, rulesText, useSettings } from './settings';
 
 /** table: bốn góc; sides: ngồi hai bên máy; remote: điều khiển bằng nút (laptop, TV). */
@@ -54,8 +61,38 @@ function useHorses(target: number[][] | undefined) {
   return { horses: shown ?? target, moving: step !== null, place, reset };
 }
 
+/** Bàn của máy này khi chơi trong phòng. */
+interface Net {
+  G: G;
+  moves: Moves;
+  meta: Meta;
+  seat: number;
+  count: number;
+}
+
 export function Game() {
-  const { match, client, state: bgio, start } = useLocalMatch(CaNgua, 'ovbg.ca-ngua.v3');
+  const { room, open, leave } = useRoom('ca-ngua');
+  const [{ autoMove: _, ...options }] = useSettings();
+  if (room === undefined) return null;
+  if (!room) return <Play onRoom={open} />;
+  return (
+    // Luật trong phòng là luật nhà của máy chủ phòng.
+    <RoomScreen game={CaNguaRoom} setupData={options} rules={rulesText(options)} room={room} leave={leave}
+      guests={Array.from({ length: room.devices - 1 }, (_, i) => `Người ${i + 2}`)}>
+      {(G, moves, meta) => <Play net={{ G, moves, meta, seat: room.seat, count: room.devices }} />}
+    </RoomScreen>
+  );
+}
+
+/** `net`: đang ở trong phòng, bàn và nước đi lấy từ đó thay cho ván lưu trong máy. */
+function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }) {
+  // Trong phòng không đụng tới ván một máy đang lưu.
+  const local = useLocalMatch(CaNgua, net ? 'ovbg.ca-ngua.phong' : saveKey('ca-ngua'));
+  const { start } = local;
+  const match = net ? { id: 'phong', numPlayers: net.count, setupData: undefined } : local.match;
+  const bgio = net ? { G: net.G, ctx: { currentPlayer: String(net.meta.turn) }, _stateID: net.meta.version } : local.state;
+  const netMoves = net?.moves;
+  const client = useMemo(() => (netMoves ? { moves: netMoves } : local.client), [netMoves, local.client]);
   const [settings, setSettings] = useSettings();
   const { autoMove, ...options } = settings;
   const state = bgio && toState(bgio.G, bgio.ctx);
@@ -64,9 +101,12 @@ export function Game() {
   const { horses, moving, place, reset } = useHorses(state?.horses);
   const { spin, rolling, throwDice } = useThrow();
   const faces = useRef<number[][]>([]); // mỗi người giữ mặt xúc xắc của mình
-  const busy = moving || rolling;
+  const splash = useKick(state?.stats, !!state && !moving);
+  // Đang diễn cú đá thì máy cũng đứng chờ.
+  const busy = moving || rolling || !!splash.kick;
   const isBot = (seat: number) => !!match && botSeat(seat, match.numPlayers, botsOf(match));
   const botTurn = !!state && state.winner === null && isBot(state.turn);
+  const away = !!net && !!state && net.seat !== state.turn; // lượt của máy khác
   // Máy đổ và chọn ngựa; không có nước nào thì phần tự bỏ lượt bên dưới lo.
   useBot(botTurn && !busy, () => {
     if (!client || !state) return;
@@ -74,7 +114,19 @@ export function Game() {
     const horse = bot(state);
     if (horse !== null) client.moves.moveHorse!(horse);
   }, version);
+  const [hidden, setHidden] = useState(false); // đã gấp biên bản lại
+  const [invite, setInvite] = useState<Options | null>(null);
+  useEffect(() => setInvite(decodeHouse(new URLSearchParams(location.search).get('luat'))), []);
+  useEffect(() => { setHidden(false); splash.reset(); }, [match?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const winner = state?.winner ?? null;
+  // Trong phòng, ván mới không đổi match.id: thấy hết người thắng là dọn lại.
+  useEffect(() => { if (net && winner === null) { setHidden(false); splash.reset(); reset(); } }, [winner]); // eslint-disable-line react-hooks/exhaustive-deps
+  useFinish(state ? winner !== null : undefined, () => {
+    if (net) return saveRecords((r) => addPlay(r, 'ca-ngua'));
+    const kicks = state!.stats?.kicks ?? [];
+    const top = state!.players.reduce((best, c) => ((kicks[c] ?? 0) > (kicks[best] ?? 0) ? c : best));
+    saveRecords((r) => addCaNgua(addPlay(r, 'ca-ngua'), Date.now() - Number(match!.id), NAMES[top], kicks[top] ?? 0));
+  });
   useEffect(() => {
     if (winner !== null && !moving) feedback('win');
   }, [winner, moving]);
@@ -87,8 +139,8 @@ export function Game() {
   const [cursor, setCursor] = useState(0);
   useEffect(() => setCursor(0), [version]);
   const selected = moves.length ? moves[cursor % moves.length]!.horse : undefined;
-  const canRoll = !!state && state.dice === null && state.winner === null && !busy;
-  const canPick = !!state && !busy && !botTurn && moves.length > 0;
+  const canRoll = !!state && state.dice === null && state.winner === null && !busy && !away;
+  const canPick = !!state && !busy && !botTurn && !away && moves.length > 0;
   const cycle = (by: number) => setCursor((n) => (n + by + moves.length) % (moves.length || 1));
   const roll = () => throwDice(() => client!.moves.rollDie!());
   const ok = () => {
@@ -127,17 +179,35 @@ export function Game() {
 
   if (match === undefined || (match && !bgio)) return null;
 
+  // Mở từ link người khác gửi: hỏi trước khi đổi luật của mình.
+  const answer = (house: Options | null) => {
+    if (house) {
+      if (match && !confirm('Bỏ ván đang chơi?')) return;
+      setSettings({ ...settings, ...house });
+      start(null);
+    }
+    history.replaceState(null, '', location.pathname);
+    setInvite(null);
+  };
+  const inviteSheet = invite && (
+    <Invite options={invite} onAccept={() => answer(invite)} onStandard={() => answer(DEFAULTS)} onClose={() => answer(null)} />
+  );
+
   if (!match || !bgio || !client || !state) {
     return (
+      <>
+      {inviteSheet}
       <BoxBack info={gameInfo('ca-ngua')} players={[2, 3, 4]} how={rulesText(options)}
         house={<HouseRules settings={settings} onChange={setSettings} />}
+        onRoom={onRoom}
         mode={(humans) => (
-          <Chips label="Kiểu chơi (tự chọn theo số người)" value={layoutChoice} onChange={setLayoutChoice}
-            options={humans === 1
-              ? [['Một mình', 'table'], ['Dùng nút (TV)', 'remote']]
-              : [['Đặt giữa bàn', 'table'], ...(landscape ? [['Ngồi hai bên', 'sides'] as [string, Layout]] : []), ['Dùng nút (TV)', 'remote']]} />
+            <Chips label="Kiểu chơi (tự chọn theo số người)" value={layoutChoice} onChange={setLayoutChoice}
+              options={humans === 1
+                ? [['Một mình', 'table'], ['Dùng nút (TV)', 'remote']]
+                : [['Đặt giữa bàn', 'table'], ...(landscape ? [['Ngồi hai bên', 'sides'] as [string, Layout]] : []), ['Dùng nút (TV)', 'remote']]} />
         )}
         onOpen={({ players, bots }) => start(players, { ...options, bots, layout: layoutChoice })} />
+      </>
     );
   }
 
@@ -150,6 +220,7 @@ export function Game() {
   const status =
     rolling ? 'Đang đổ…'
     : botTurn ? 'Máy đang đi…'
+    : away ? 'Đang đi…'
     : state.dice === null ? (remote ? 'Bấm OK để đổ' : 'Giữ để lắc, thả để đổ')
     : moves.length === 0 ? 'Không đi được'
     : moves.length === 1 && autoMove ? 'Đang đi…'
@@ -158,16 +229,17 @@ export function Game() {
   const winnerSeat = state.winner === null ? -1 : state.players.indexOf(state.winner);
   const solo = botsOf(match) === match.numPlayers - 1 && !remote;
   const over = state.winner !== null;
-  const rematch = () => start(match.numPlayers, match.setupData);
+  // Trong phòng chỉ máy chủ phòng mở ván mới.
+  const rematch = net ? (net.seat === 0 ? () => net.moves.redeal!() : undefined) : () => start(match.numPlayers, match.setupData);
   const cup = (c: number, mine: boolean) => (
     <DiceCup values={faces.current[c] ?? Array<number>(state.options.dice).fill(c + 1)} spin={mine ? spin : 0}
       enabled={mine && canRoll && !botTurn} onThrow={roll} />
   );
-  const winButton = over && (
-    <button className="primary-btn" onClick={rematch}>{NAMES[state.winner!]} thắng! Chơi lại</button>
+  const winButton = over && rematch && (
+    <button className="primary-btn" onClick={rematch}>{colorName(state.players, state.winner!)} thắng! Chơi lại</button>
   );
   const board = (
-    <Board state={state} horses={horses!} busy={busy || botTurn} selected={remote ? selected : undefined}
+    <Board state={state} horses={horses!} busy={busy || botTurn || away} selected={remote ? selected : undefined}
       onMove={(h, to) => { place(color, h, to); client.moves.moveHorse!(h); }} />
   );
 
@@ -178,7 +250,7 @@ export function Game() {
         {board}
         <aside className="panel">
           <div>
-            <h2 style={{ color: COLORS[over ? state.winner! : color] }}>{over ? `${NAMES[state.winner!]} thắng!` : `Lượt ${NAMES[color]}`}</h2>
+            <h2 style={{ color: COLORS[over ? state.winner! : color] }}>{over ? `${colorName(state.players, state.winner!)} thắng!` : `Lượt ${colorName(state.players, color)}`}</h2>
             {!over && (
               <p className="big-text" aria-live="polite">
                 {state.dice && !rolling && <>Đổ được {state.dice.join(' + ')}.<br /></>}{status}
@@ -234,7 +306,7 @@ export function Game() {
     // Chỗ ngồi của mỗi màu trùng góc chuồng trên bàn.
     const corners: Spot[] = ['tl', 'tr', 'br', 'bl'];
     const sideways = layout === 'sides' && landscape;
-    const endAt = winnerSeat < 0 || isBot(winnerSeat) ? 0 : winnerSeat;
+    const endAt = net || winnerSeat < 0 || isBot(winnerSeat) ? 0 : winnerSeat;
     const seats = state.players.map((c, seat) => {
       const mine = c === color && !over;
       const at = corners[c]!;
@@ -245,7 +317,7 @@ export function Game() {
         angle: sideways ? (at.endsWith('l') ? 90 : -90) : undefined,
         content: (
           <>
-            <p className="name">{NAMES[c]}{isBot(seat) && ' (máy)'}</p>
+            <p className="name">{colorName(state.players, c)}{isBot(seat) && ' (máy)'}</p>
             {mine && cup(c, true)}
             {!over && <p className="hint" aria-live={mine ? 'polite' : undefined}>{mine ? status : 'Chờ lượt'}</p>}
             {over && seat === endAt && winButton}
@@ -253,12 +325,22 @@ export function Game() {
         ),
       };
     });
-    table = <Table seats={seats} className="board-table">{board}</Table>;
+    table = <Table me={net?.seat} seats={seats} className="board-table">{board}</Table>;
   }
 
+  const body = (
+    <>
+      {table}
+      <KickSplash {...splash} players={state.players} />
+      {over && !moving && !hidden && !invite && <GameReport state={state} onRematch={rematch} onClose={() => setHidden(true)} />}
+    </>
+  );
+  if (net) return body;
   return (
     <Frame title="Cờ cá ngựa" how={rulesText(state.options)} over={over} onNew={() => start(null)}>
-      {table}
+      {botsOf(match!) > 0 && !over && <TurnBanner text={`Lượt ${colorName(state.players, state.players[state.turn]!)}${isBot(state.turn) ? ' (máy)' : ''}`} />}
+      {body}
+      {inviteSheet}
     </Frame>
   );
 }

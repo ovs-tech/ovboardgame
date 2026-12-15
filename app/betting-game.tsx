@@ -1,14 +1,16 @@
 'use client';
 // Giao diện chung cho liêng và xì tố: nặn bài úp, tố bằng điểm ảo.
-import type { Game } from 'boardgame.io';
+
+import { who } from '../lib/names';
 import { useEffect } from 'react';
 import { MAX_RAISES, RAISES, toCall, type State } from '../lib/betting';
 import type { BotMove } from '../lib/bot';
+import type { TurnGame } from '../lib/turn-game';
 import { feedback } from '../lib/feedback';
 import { useBot } from './bot';
 import { Card, Squeeze } from './cards';
 import { Shell, type Moves } from './shell';
-import { spots, Table } from './table';
+import { seating, Table } from './table';
 
 interface Props {
   bot: (state: State) => BotMove;
@@ -17,13 +19,14 @@ interface Props {
   label: (hand: number[]) => string;
 }
 
-function Round({ state, moves, isBot, bot, faceUp, label }: Props & {
+function Round({ state, moves, isBot, seat, bot, faceUp, label }: Props & {
   state: State;
   moves: Moves;
   isBot: (seat: number) => boolean;
+  seat: number | null;
 }) {
   const { hands, folded, scores, pot, bets, turn, over, winners } = state;
-  const places = spots(hands.length);
+  const places = seating(hands.length, seat);
   const dealAt = winners[0] !== undefined && !isBot(winners[0]) ? winners[0] : 0;
   const showdown = over && folded.filter((f) => !f).length > 1;
   useBot(!over && isBot(turn), () => {
@@ -37,26 +40,27 @@ function Round({ state, moves, isBot, bot, faceUp, label }: Props & {
   const owe = over ? 0 : toCall(state);
 
   return (
-    <Table
+    <Table me={seat}
       seats={hands.map((hand, p) => {
         const mine = !over && p === turn;
+        const away = isBot(p) || (seat !== null && p !== seat); // bài không được nặn ở máy này
         return {
           at: places[p]!,
           active: mine || winners.includes(p),
           content: (
             <>
               <p className="name">
-                Người {p + 1}{isBot(p) && ' (máy)'} · {scores[p]} điểm
+                {who(p)}{isBot(p) && ' (máy)'} · {scores[p]} điểm
                 {folded[p] ? ' · úp' : bets[p]! > 0 && !over ? ` · bỏ ${bets[p]}` : ''}
                 {showdown && !folded[p] && ` · ${label(hand)}`}{winners.includes(p) && ' · Thắng'}
               </p>
               <div className={`fan wrap${folded[p] ? ' folded' : ''}`}>
                 {hand.map((c, i) => ((showdown && !folded[p]) || faceUp(i)
                   ? <Card key={c} card={c} />
-                  : isBot(p) || folded[p] ? <Card key={c} card={null} />
+                  : away || folded[p] ? <Card key={c} card={null} />
                   : <Squeeze key={c} card={c} />))}
               </div>
-              {mine && !isBot(p) && (
+              {mine && !away && (
                 <div className="row bets">
                   <button className="big small" onClick={() => moves.fold!()}>Úp</button>
                   <button className="big small primary" onClick={() => moves.call!()}>{owe ? `Theo ${owe}` : 'Xem'}</button>
@@ -65,23 +69,23 @@ function Round({ state, moves, isBot, bot, faceUp, label }: Props & {
                   ))}
                 </div>
               )}
-              {over && p === dealAt && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
+              {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
             </>
           ),
         };
       })}>
       <p className="status">Gà: {pot}</p>
-      {!over && <p className="hint">Tới Người {turn + 1}</p>}
+      {!over && <p className="hint">Tới {who(turn)}</p>}
     </Table>
   );
 }
 
-export function BettingGame({ game, title, rules, ...props }: Props & { game: Game<State>; title: string; rules: string[] }) {
+export function BettingGame({ game, title, rules, ...props }: Props & { game: TurnGame<State>; title: string; rules: string[] }) {
   return (
-    <Shell game={game} players={[2, 3, 4, 5, 6]} rules={rules}>
+    <Shell game={game} players={[2, 3, 4, 5, 6]} rules={rules} rooms>
       {/* key theo lá đầu: chia ván mới thì dựng lại lớp lưng bài. */}
-      {(state, moves, _, isBot) => (
-        <Round key={state.hands.map((h) => h[0]).join()} state={state} moves={moves} isBot={isBot} {...props} />
+      {(state, moves, _, isBot, seat) => (
+        <Round key={seat === null ? state.hands.map((h) => h[0]).join() : state.hands[seat]![0]} state={state} moves={moves} isBot={isBot} seat={seat} {...props} />
       )}
     </Shell>
   );

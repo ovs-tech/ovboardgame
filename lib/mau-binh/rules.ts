@@ -1,4 +1,5 @@
 // Luật mậu binh: hàm thuần. 13 lá xếp theo thứ tự [chi 3 (3 lá), chi 2 (5 lá), chi 1 (5 lá)].
+import { hide } from '../cards.ts';
 import { DECK } from '../cards.ts';
 import { compareKeys, evaluate } from '../poker.ts';
 
@@ -41,3 +42,9 @@ export function arrange(s: State, seat: number, cards: number[]): State {
   const points = done.map((mine, p) => done.reduce((sum, other, q) => sum + (p === q ? 0 : duel(mine!, other!)), 0));
   return { ...s, done, points, scores: s.scores.map((n, p) => n + points[p]!), over: true };
 }
+
+export const view = (s: State, seat: number | null): State => s.over ? s : {
+  ...s,
+  hands: s.hands.map((h, p) => (p === seat ? h : hide(h))),
+  done: s.done.map((d, p) => (d && p !== seat ? hide(d) : d)),
+};

@@ -1,5 +1,6 @@
 'use client';
 
+import { named } from '../../lib/names';
 import { bot } from '../../lib/co-tuong/bot';
 import { CoTuong } from '../../lib/co-tuong/game';
 import { inCheck, legalMoves, newGame } from '../../lib/co-tuong/rules';
@@ -21,7 +22,7 @@ const line = (x1: number, y1: number, x2: number, y2: number) => (
 );
 const background = (
   <>
-    <rect width={9} height={10} fill="#ecd9ae" />
+    <rect className="board-base" width={9} height={10} fill="#ecd9ae" />
     {Array.from({ length: 10 }, (_, y) => line(0, y, 8, y))}
     {Array.from({ length: 9 }, (_, x) =>
       // Sông: các đường dọc ở giữa bị ngắt.
@@ -33,9 +34,9 @@ const background = (
 
 export function Game() {
   return (
-    <Shell game={CoTuong} players={[2]} rules={RULES}>
-      {(state, moves, rematch, isBot) => (
-        <GridGame isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={['Đỏ', 'Đen']}
+    <Shell game={CoTuong} players={[2]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => (
+        <GridGame me={me} isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={[named(0, 'Đỏ'), named(1, 'Đen')]}
           legal={legalMoves(state)} check={inCheck(state.board, state.turn)}
           cols={9} rows={10} initial={newGame().board} background={background}
           piece={(p) => (

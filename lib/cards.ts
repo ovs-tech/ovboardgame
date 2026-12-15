@@ -6,3 +6,6 @@ export const rankOf = (card: number) => card >> 2;
 export const cardName = (card: number) => RANKS[rankOf(card)]! + SUITS[card & 3]!;
 /** Số trên lá, át lớn nhất: 2..10, J = 11, Q = 12, K = 13, A = 14. */
 export const num = (card: number) => (rankOf(card) === 12 ? 2 : rankOf(card) + 3);
+
+/** Lá bị che trên máy người khác: số âm, mỗi vị trí một số để làm khoá. Giao diện vẽ số âm thành lưng bài. */
+export const hide = (cards: number[]) => cards.map((_, i) => -1 - i);

@@ -1,4 +1,4 @@
-import type { State } from '../betting.ts';
+import { veil, type State } from '../betting.ts';
 import { turnGame } from '../turn-game.ts';
 import { rules, variant } from './rules.ts';
 
@@ -8,4 +8,4 @@ export const Lieng = turnGame<State>('lieng', (n, random) => rules.deal(n, rando
   fold: (s) => rules.fold(s),
   again: (s, random) =>
     s.over ? rules.deal(s.hands.length, random.Shuffle(variant.deck), s.winners[0]!, s.scores) : s,
-});
+}, { anyone: ['again'], view: (s, seat) => veil(s, seat, () => true) });

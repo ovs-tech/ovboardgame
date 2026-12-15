@@ -1,0 +1,83 @@
+'use client';
+// Cao trào khi đá ngựa và biên bản cuối ván.
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { awards } from '../../lib/ca-ngua/report';
+import type { State, Stats } from '../../lib/ca-ngua/rules';
+import { appUrl, Paper, Qr, SendButton } from '../report';
+import { colorName, COLORS } from './board';
+
+/** Cú đá vừa diễn xong trên bàn, hoặc null. Tự đóng sau vài giây để không phải chạm thêm. */
+export function useKick(stats: Stats | undefined, ready: boolean) {
+  const total = ready ? (stats?.kicks.reduce((a, b) => a + b, 0) ?? 0) : undefined;
+  const seen = useRef<number>(undefined);
+  const [kick, setKick] = useState<Stats['last']>(null);
+  const [replay, setReplay] = useState(0);
+  useEffect(() => {
+    if (total === undefined) return;
+    // Lần đầu (mở ván, tải lại trang) chỉ ghi số; đi lại thì số giảm, không diễn.
+    if (seen.current !== undefined && total > seen.current) setKick(stats!.last);
+    seen.current = total;
+  }, [total]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!kick) return;
+    const timer = setTimeout(() => setKick(null), 4000);
+    return () => clearTimeout(timer);
+  }, [kick, replay]);
+  return {
+    kick, replay,
+    again: () => setReplay((n) => n + 1),
+    close: () => setKick(null),
+    /** Ván mới: đếm lại từ đầu. */
+    reset: () => { seen.current = undefined; setKick(null); },
+  };
+}
+
+export function KickSplash({ kick, replay, again, close, players }: ReturnType<typeof useKick> & { players: readonly number[] }) {
+  if (!kick) return null;
+  return (
+    <div className="splash" role="dialog" aria-label="Đá ngựa">
+      {/* key đổi thì hoạt ảnh chạy lại. */}
+      <div className="splash-shot" key={replay} aria-live="assertive">
+        <strong>ĐÁ!</strong>
+        <span>{colorName(players, kick.by)} tiễn {colorName(players, kick.victim)} về chuồng</span>
+      </div>
+      <div className="splash-actions">
+        <button className="outline-btn" onClick={again}>Xem lại</button>
+        <button className="gold-btn" autoFocus onClick={close}>Chơi tiếp</button>
+      </div>
+    </div>
+  );
+}
+
+export function GameReport({ state, onRematch, onClose }: { state: State; onRematch?: () => void; onClose: () => void }) {
+  const winner = colorName(state.players, state.winner!);
+  const rows = awards(state);
+  const url = appUrl();
+  const text = [`Cờ cá ngựa: ${winner} thắng!`, ...rows.map((r) => `${r.title} — ${colorName(state.players, r.color)}`)].join('\n');
+  return (
+    <Paper label="Biên bản ván" back="Xem bàn cờ" onBack={onClose}>
+      <div className="report-head">
+        <p>Biên bản ván · Cờ cá ngựa</p>
+        <h2 style={{ color: COLORS[state.winner!] }}>{winner} thắng!</h2>
+      </div>
+      <div className="report-body">
+        <ul className="awards">
+          {rows.map((r) => (
+            <li key={r.title}>
+              <span style={{ background: COLORS[r.color] }} />
+              <strong>{r.title}</strong>
+              <b>{colorName(state.players, r.color)}</b>
+            </li>
+          ))}
+        </ul>
+        <Qr url={url} caption="Quét để mang tủ game này về" />
+      </div>
+      <SendButton label="Gửi vào nhóm chat" text={text} url={url} />
+      <div className="report-actions">
+        {onRematch && <button className="primary-btn" autoFocus onClick={onRematch}>Chơi lại</button>}
+        <Link href="/" className="gold-btn">Cất hộp</Link>
+      </div>
+    </Paper>
+  );
+}

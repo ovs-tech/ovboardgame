@@ -1,5 +1,6 @@
 'use client';
 
+import { named } from '../../lib/names';
 import { bot } from '../../lib/co-vua/bot';
 import { CoVua } from '../../lib/co-vua/game';
 import { inCheck, legalMoves, newGame } from '../../lib/co-vua/rules';
@@ -19,9 +20,9 @@ const background = Array.from({ length: 64 }, (_, i) => (
 
 export function Game() {
   return (
-    <Shell game={CoVua} players={[2]} rules={RULES}>
-      {(state, moves, rematch, isBot) => (
-        <GridGame isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={['Trắng', 'Đen']}
+    <Shell game={CoVua} players={[2]} rules={RULES} rooms>
+      {(state, moves, rematch, isBot, me) => (
+        <GridGame me={me} isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={[named(0, 'Trắng'), named(1, 'Đen')]}
           legal={legalMoves(state)} check={inCheck(state.board, state.turn)}
           cols={8} rows={8} initial={newGame().board} background={background}
           piece={(p) => (

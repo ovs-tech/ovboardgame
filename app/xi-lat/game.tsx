@@ -1,5 +1,6 @@
 'use client';
 
+import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { bot } from '../../lib/xi-lat/bot';
 import { XiLat } from '../../lib/xi-lat/game';
@@ -8,7 +9,7 @@ import { feedback } from '../../lib/feedback';
 import { useBot } from '../bot';
 import { Card, Squeeze } from '../cards';
 import { Shell, type Moves } from '../shell';
-import { spots, Table } from '../table';
+import { seating, Table } from '../table';
 
 const RULES = [
   'Bài của ai nằm trước mặt người đó: kéo lưng bài để nặn xem, buông tay là úp lại.',
@@ -20,10 +21,10 @@ const RULES = [
 ];
 const label = (hand: number[]) => ['Quắc', `${points(hand)} điểm`, 'Ngũ linh', 'Xì dách', 'Xì bàng'][rank(hand)[0]]!;
 
-function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (seat: number) => boolean }) {
+function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBot: (seat: number) => boolean; seat: number | null }) {
   const { turn, hands, over, dealer, scores } = state;
   const [short, setShort] = useState<number | null>(null); // người vừa dằn khi chưa đủ tuổi
-  const places = spots(hands.length);
+  const places = seating(hands.length, seat);
   const next = (dealer + 1) % hands.length;
   const dealAt = isBot(next) ? 0 : next; // máy làm cái thì Người 1 chia hộ
   useBot(!over && isBot(turn), () => moves[bot(state)[0]]!(), state);
@@ -32,23 +33,24 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
   }, [over]);
 
   return (
-    <Table
+    <Table me={seat}
       seats={hands.map((hand, p) => {
         const mine = !over && p === turn;
         const machine = isBot(p);
+        const away = machine || (seat !== null && p !== seat); // bài không được nặn ở máy này
         return {
           at: places[p]!,
           active: mine,
           content: (
             <>
               <p className="name">
-                Người {p + 1}{machine && ' (máy)'}{p === dealer && ' (cái)'} · {scores[p]} điểm
+                {who(p)}{machine && ' (máy)'}{p === dealer && ' (cái)'} · {scores[p]} điểm
                 {over && ` · ${label(hand)}${p === dealer ? '' : [', thua', ', hoà', ', thắng'][compare(hand, hands[dealer]!) + 1]}`}
               </p>
               <div className="fan wrap">
-                {hand.map((c) => (over ? <Card key={c} card={c} /> : machine ? <Card key={c} card={null} /> : <Squeeze key={c} card={c} />))}
+                {hand.map((c) => (over ? <Card key={c} card={c} /> : away ? <Card key={c} card={null} /> : <Squeeze key={c} card={c} />))}
               </div>
-              {mine && !machine && (
+              {mine && !away && (
                 <div className="row">
                   <button className="big small" onClick={() => { setShort(null); moves.hit!(); }}>Rút</button>
                   <button className="big small primary"
@@ -56,7 +58,7 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
                 </div>
               )}
               {mine && short === p && <p className="hint">Chưa đủ {minimum(state)}, phải rút</p>}
-              {over && p === dealAt && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
+              {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
             </>
           ),
         };
@@ -71,8 +73,8 @@ function Round({ state, moves, isBot }: { state: State; moves: Moves; isBot: (se
 
 export function Game() {
   return (
-    <Shell game={XiLat} rules={RULES}>
-      {(state, moves, _, isBot) => <Round key={`${state.dealer}-${state.scores.join()}`} state={state} moves={moves} isBot={isBot} />}
+    <Shell game={XiLat} rules={RULES} rooms>
+      {(state, moves, _, isBot, seat) => <Round key={`${state.dealer}-${state.scores.join()}`} state={state} moves={moves} isBot={isBot} seat={seat} />}
     </Shell>
   );
 }
