@@ -1,5 +1,6 @@
 'use client';
 // Cho máy đi. Dùng cho mọi game.
+import { tr } from '../lib/i18n';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { usePaused } from './pause';
 
@@ -43,8 +44,7 @@ export function Thinking() {
   const { ms, id } = useSyncExternalStore(subscribe, () => thinking, () => IDLE);
   if (!ms) return null;
   return (
-    <div className="thinking" key={id} role="status" style={{ '--ms': `${ms}ms` } as CSSProperties}>
-      Máy đang tính<span className="dots" aria-hidden><i>.</i><i>.</i><i>.</i></span>
+    <div className="thinking" key={id} role="status" style={{ '--ms': `${ms}ms` } as CSSProperties}>{tr('Máy đang tính')}<span className="dots" aria-hidden><i>.</i><i>.</i><i>.</i></span>
       <span className="thinking-bar" />
     </div>
   );

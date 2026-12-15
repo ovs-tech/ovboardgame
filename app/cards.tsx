@@ -1,5 +1,6 @@
 'use client';
 // Lá bài và thao tác nặn bài, dùng cho các game bài.
+import { tr } from '../lib/i18n';
 import { useContext, useRef, useState, type CSSProperties } from 'react';
 import { cardName, RANKS, rankOf, SUITS } from '../lib/cards';
 import { feedback, unlockAudio } from '../lib/feedback';
@@ -49,7 +50,7 @@ export function Card({ card, selected, onClick, style }: {
   onClick?: () => void;
   style?: CSSProperties;
 }) {
-  if (card === null || card < 0) return <span className="playing-card back-side" style={style} aria-label="Lá úp" />;
+  if (card === null || card < 0) return <span className="playing-card back-side" style={style} aria-label={tr('Lá úp')} />;
   const className = `playing-card${(card & 3) >= 2 ? ' red' : ''}${selected ? ' selected' : ''}`;
   // Chỉ số ở góc trên trái để nặn hé ra là đọc được.
   const face = (
@@ -76,7 +77,7 @@ export function Squeeze({ card, onOpen }: { card: number; onOpen?: () => void })
     if (open) { feedback('step'); onOpen?.(); }
   };
   return (
-    <span className="squeeze" role="button" tabIndex={0} aria-label="Nặn bài"
+    <span className="squeeze" role="button" tabIndex={0} aria-label={tr('Nặn bài')}
       onPointerDown={(e) => {
         unlockAudio();
         start.current = [e.clientX, e.clientY];

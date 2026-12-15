@@ -1,5 +1,6 @@
 'use client';
 // Quét mã mời ngay trên kệ rồi vào thẳng phòng.
+import { tr } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { invitePath } from '../lib/share/invite';
 import { GAMES } from './games';
@@ -9,7 +10,7 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 export function Scanner({ close }: { close: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const video = useRef<HTMLVideoElement>(null);
-  const [note, setNote] = useState('Đưa mã mời của máy chủ phòng vào khung.');
+  const [note, setNote] = useState(tr('Đưa mã mời của máy chủ phòng vào khung.'));
 
   useEffect(() => {
     if (!dialog.current!.open) dialog.current!.showModal();
@@ -26,7 +27,7 @@ export function Scanner({ close }: { close: () => void }) {
         video.current!.srcObject = stream;
         await video.current!.play();
       } catch {
-        if (!stopped) setNote('Không mở được máy ảnh. Hãy cho phép web dùng máy ảnh, hoặc quét bằng app Máy ảnh của điện thoại.');
+        if (!stopped) setNote(tr('Không mở được máy ảnh. Hãy cho phép web dùng máy ảnh, hoặc quét bằng app Máy ảnh của điện thoại.'));
         return;
       }
       const canvas = document.createElement('canvas');
@@ -44,7 +45,7 @@ export function Scanner({ close }: { close: () => void }) {
             const path = invitePath(found.data, { origin: location.origin, base: BASE }, GAMES.map((g) => g.slug));
             // Tải trang mới để phòng đọc được mã trên địa chỉ.
             if (path) return location.assign(BASE + path);
-            setNote('Mã này không phải mã mời phòng.');
+            setNote(tr('Mã này không phải mã mời phòng.'));
           }
         }
         timer = setTimeout(scan, 150);
@@ -62,10 +63,10 @@ export function Scanner({ close }: { close: () => void }) {
   return (
     <dialog ref={dialog} className="room-menu scanner" onClose={close}>
       <header>
-        <strong>Quét mã vào phòng</strong>
-        <button className="link" onClick={close}>Đóng</button>
+        <strong>{tr('Quét mã vào phòng')}</strong>
+        <button className="link" onClick={close}>{tr('Đóng')}</button>
       </header>
-      <video ref={video} muted playsInline aria-label="Máy ảnh" />
+      <video ref={video} muted playsInline aria-label={tr('Máy ảnh')} />
       <p role="status">{note}</p>
     </dialog>
   );

@@ -1,5 +1,6 @@
 'use client';
 // Chia sẻ luật nhà bằng link và mã QR, và màn người nhận nhìn thấy.
+import { tr } from '../../lib/i18n';
 import { useState } from 'react';
 import type { Options } from '../../lib/ca-ngua/rules';
 import { encodeHouse } from '../../lib/share/house';
@@ -8,11 +9,11 @@ import { appUrl, Paper, Qr, SendButton } from '../report';
 function RuleList({ options }: { options: Options }) {
   const two = options.dice === 2;
   const rows = [
-    ['Ra quân', two ? (options.onlySix ? 'Chỉ đôi' : 'Đôi hoặc 1+6') : options.onlySix ? 'Chỉ 6' : '1 hoặc 6'],
-    ['Ngựa chắn đường', options.jump ? 'Được nhảy qua' : 'Bị chặn'],
-    ['Đá ở ô xuất quân', options.kickStart ? 'Được' : 'Không'],
-    ['Xí ngầu', two ? '2 viên' : '1 viên'],
-    ['Số ngựa', options.quick ? '2 ngựa' : '4 ngựa'],
+    [tr('Ra quân'), two ? (options.onlySix ? tr('Chỉ đôi') : tr('Đôi hoặc 1+6')) : options.onlySix ? tr('Chỉ 6') : tr('1 hoặc 6')],
+    [tr('Ngựa chắn đường'), options.jump ? tr('Được nhảy qua') : tr('Bị chặn')],
+    [tr('Đá ở ô xuất quân'), options.kickStart ? tr('Được') : tr('Không')],
+    [tr('Xí ngầu'), two ? tr('2 viên') : tr('1 viên')],
+    [tr('Số ngựa'), options.quick ? tr('2 ngựa') : tr('4 ngựa')],
   ];
   return (
     <dl className="rule-list">
@@ -26,13 +27,13 @@ export function ShareRules({ options }: { options: Options }) {
   const url = open ? appUrl(`/ca-ngua/?luat=${encodeHouse(options)}`) : '';
   return (
     <>
-      <button className="send-btn" onClick={() => setOpen(true)}>Chia sẻ luật nhà</button>
+      <button className="send-btn" onClick={() => setOpen(true)}>{tr('Chia sẻ luật nhà')}</button>
       {open && (
-        <Paper label="Chia sẻ luật nhà" back="Gấp lại" onBack={() => setOpen(false)}>
-          <h2>Luật nhà mình</h2>
+        <Paper label={tr('Chia sẻ luật nhà')} back={tr('Gấp lại')} onBack={() => setOpen(false)}>
+          <h2>{tr('Luật nhà mình')}</h2>
           <RuleList options={options} />
-          <Qr url={url} caption="Quét để chơi đúng luật này" />
-          <SendButton label="Gửi link luật" text="Chơi cờ cá ngựa theo luật nhà mình nhé" url={url} />
+          <Qr url={url} caption={tr('Quét để chơi đúng luật này')} />
+          <SendButton label={tr('Gửi link luật')} text={tr('Chơi cờ cá ngựa theo luật nhà mình nhé')} url={url} />
         </Paper>
       )}
     </>
@@ -46,11 +47,11 @@ export function Invite({ options, onAccept, onStandard, onClose }: {
   onClose: () => void;
 }) {
   return (
-    <Paper label="Lời mời chơi theo luật nhà" back="Bỏ qua" onBack={onClose}>
-      <h2>Bạn được mời chơi theo luật này</h2>
+    <Paper label={tr('Lời mời chơi theo luật nhà')} back={tr('Bỏ qua')} onBack={onClose}>
+      <h2>{tr('Bạn được mời chơi theo luật này')}</h2>
       <RuleList options={options} />
-      <button className="primary-btn" onClick={onAccept}>Mở hộp với luật này</button>
-      <button className="link" onClick={onStandard}>Dùng luật chuẩn</button>
+      <button className="primary-btn" onClick={onAccept}>{tr('Mở hộp với luật này')}</button>
+      <button className="link" onClick={onStandard}>{tr('Dùng luật chuẩn')}</button>
     </Paper>
   );
 }

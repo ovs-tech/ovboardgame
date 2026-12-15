@@ -1,5 +1,6 @@
 'use client';
 // Nhật ký ván: không chiếm chỗ trên bàn. Một dòng tin mới nhất dưới thanh trên, chạm để mở bảng bên cạnh.
+import { tr } from '../lib/i18n';
 import { createContext, useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { append } from '../lib/log/log';
@@ -25,17 +26,17 @@ export function GameLog({ lines }: { lines: string[] }) {
     <>
       <button className="log-line" aria-expanded={open} onClick={toggle}>
         <span aria-hidden>📜</span>
-        <span className="log-last" aria-live="polite">{history.at(-1) ?? 'Nhật ký ván'}</span>
+        <span className="log-last" aria-live="polite">{history.at(-1) ?? tr('Nhật ký ván')}</span>
       </button>
       {open && (
-        <aside className="log-panel" aria-label="Nhật ký ván">
+        <aside className="log-panel" aria-label={tr('Nhật ký ván')}>
           <header>
-            <b>Nhật ký ván</b>
-            <button className="link" onClick={toggle}>Đóng</button>
+            <b>{tr('Nhật ký ván')}</b>
+            <button className="link" onClick={toggle}>{tr('Đóng')}</button>
           </header>
           {/* Mới nhất ở trên cùng. */}
           <ol reversed>{[...history].reverse().map((line, i) => <li key={history.length - i}>{line}</li>)}</ol>
-          {!history.length && <p>Chưa có gì.</p>}
+          {!history.length && <p>{tr('Chưa có gì.')}</p>}
         </aside>
       )}
     </>,

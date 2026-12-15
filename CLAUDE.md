@@ -9,7 +9,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 OV Board Game is an offline-capable static PWA holding several pass-and-play board games on one phone or tablet. Requirements, scope and milestones (in Vietnamese): @docs/prd.md
 
 - Out of scope: play over the internet (rooms are only for people sitting together), accounts or any backend, betting with money, commercial board game names or art.
-- UI text and code comments are written in Vietnamese.
+- UI text and code comments are written in Vietnamese. The whole app (frame and the text inside each game: rules, log, cards, guide) is translated to en, zh and ja (`lib/i18n/`); box covers (`app/covers.tsx`) and art stay untranslated on purpose, the shelf shows a tooltip with the box name instead.
 - It should feel like playing a real board game: players shake and throw the dice, drag their own pieces, squeeze their cards, and each sits at their own side of the screen with their own controls (no shared action button). The app still does bookkeeping (scores, rent, skipping turns).
 
 ## Commands
@@ -47,6 +47,10 @@ Multi-device rooms (every game): the host phone runs the master in its browser a
 Computer players: `lib/<game>/bot.ts` picks the move (seeing only what that seat may see), the game screen runs it with `useBot` from `app/bot.tsx`; the bot seats are the last ones and are stored in the match's `setupData.bots`.
 
 The guide (`app/guide.tsx`) is a flip book that paginates its content by measuring it (`lib/share/paginate.ts`). Cards with a function declare `CardDoc`s (`app/card-info.tsx`): wrap the game in `CardDocs.Provider` for the guide's per-card tab and pass `info` to `Face` for the `?` button; keep the text in step with `rules.ts`.
+
+Language: `lib/i18n/dict.ts` holds the frame strings (`vi` is the source; the other languages must have identical keys and `{vars}`, checked by a type and `lib/i18n/i18n.test.ts`), `lib/i18n/games.ts` the name and blurb of each box (add a row when adding a game, the test fails otherwise). Components use `useT()` / `useLang()` from `lib/i18n/react.ts`; code outside React uses `t()` (e.g. `who`). The first render is always Vietnamese so the static HTML matches, then switches to the saved or browser language (changing language reloads the page so module-level strings stay consistent).
+
+Text inside games uses `tr('Câu tiếng Việt {0}', arg)` from `lib/i18n`: the Vietnamese sentence is the key into `CATALOG` (`lib/i18n/cat/<game>.ts`, each entry `[en, zh, ja]`, registered in `lib/i18n/cat/index.ts`), and it falls back to the key in `vi`. Write new UI text as `tr(...)` and add an entry in the game's catalog file; `lib/i18n/cover.test.ts` scans every `tr('...')` and fails on a missing entry or mismatched `{n}`. Rule: never compare or look up by a `tr()` result, and put diacritic-free Vietnamese in the catalog by hand (the codemod missed those: `cat/ascii.ts`). Strings baked into the match log (`rules.ts`) use the host's language at the time. `OVBG_LANG=en pnpm test` runs tests in another language (tests that assert Vietnamese text will fail there by design). Mật danh word lists are per language (`lib/mat-danh/words.ts`). The shelf's "Tối nay chơi gì" heading, blurb and picks come from `lib/tonight/tonight.ts` (time of day, weekend, Tết / Trung thu / Noel / New Year up to 2030, seats, play history); tag new games in its lists.
 
 Box covers are hand-drawn SVG in `app/covers.tsx` (one entry per slug, no images or emoji); shelf and unboxing animations are in `app/box-fx.tsx`. Card faces use the hand-drawn glyphs in `app/card-art.tsx`, not emoji.
 

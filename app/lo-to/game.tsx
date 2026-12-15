@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -10,10 +11,10 @@ import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
 const RULES = [
-  'Mỗi người một tờ dò: 3 hàng, mỗi hàng 5 số. Máy xổ số từ 1 đến 90.',
-  'Số vừa xổ có trên tờ thì tự chạm để đánh dấu. Quên thì chạm sau cũng được.',
-  'Đủ 5 số một hàng thì bấm KINH. Hô nhầm bị ghi một lỗi.',
-  'Bật "Xổ tự động" để máy xổ đều, khỏi bấm.',
+  tr('Mỗi người một tờ dò: 3 hàng, mỗi hàng 5 số. Máy xổ số từ 1 đến 90.'),
+  tr('Số vừa xổ có trên tờ thì tự chạm để đánh dấu. Quên thì chạm sau cũng được.'),
+  tr('Đủ 5 số một hàng thì bấm KINH. Hô nhầm bị ghi một lỗi.'),
+  tr('Bật "Xổ tự động" để máy xổ đều, khỏi bấm.'),
 ];
 
 /** `seat` null: một máy cho cả bàn. Trong phòng: máy này chỉ có tờ của ghế `seat`, ghế 0 xổ số. */
@@ -49,7 +50,7 @@ function Round({ state, moves, rematch, isBot = () => false, seat = null }: {
         active: winner === p,
         content: (
           <>
-            <p className="name">{who(p)}{isBot(p) && ' (máy)'}{fouls[p]! > 0 && ` · ${fouls[p]} lỗi`}{winner === p && ' · KINH!'}</p>
+            <p className="name">{who(p)}{isBot(p) && tr(' (máy)')}{fouls[p]! > 0 && tr(' · {0} lỗi', fouls[p])}{winner === p && ' · KINH!'}</p>
             {!isBot(p) && (
               <>
                 <div className="loto">
@@ -57,7 +58,7 @@ function Round({ state, moves, rematch, isBot = () => false, seat = null }: {
                     <button key={i} aria-pressed={marks[p]!.includes(n)} onClick={() => moves.mark!(p, n)}>{n}</button>
                   ) : <span key={i} />)}
                 </div>
-                <button className="big small primary" disabled={over} onClick={() => moves.kinh!(p)}>KINH!</button>
+                <button className="big small primary" disabled={over} onClick={() => moves.kinh!(p)}>{tr('KINH!')}</button>
               </>
             )}
           </>
@@ -65,11 +66,11 @@ function Round({ state, moves, rematch, isBot = () => false, seat = null }: {
       })).filter((_, p) => seat === null || p === seat)}>
       <p className="called" aria-live="polite">{last ?? '—'}</p>
       <p className="hint">{called.slice(-6, -1).reverse().join(' · ')}</p>
-      {seat !== null && over && <p className="status">{who(winner!)} KINH!</p>}
-      {!host ? null : over ? <button className="big small" onClick={rematch}>Ván nữa</button> : (
+      {seat !== null && over && <p className="status">{who(winner!)} {tr('KINH!')}</p>}
+      {!host ? null : over ? <button className="big small" onClick={rematch}>{tr('Ván nữa')}</button> : (
         <div className="row">
-          <button className="big small primary" onClick={() => moves.call!()}>Xổ số</button>
-          <button className="big small" aria-pressed={auto} onClick={() => setAuto(!auto)}>{auto ? 'Dừng' : 'Xổ tự động'}</button>
+          <button className="big small primary" onClick={() => moves.call!()}>{tr('Xổ số')}</button>
+          <button className="big small" aria-pressed={auto} onClick={() => setAuto(!auto)}>{auto ? tr('Dừng') : tr('Xổ tự động')}</button>
         </div>
       )}
     </Table>

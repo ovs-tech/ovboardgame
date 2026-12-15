@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { isMuted, setMuted, unlockAudio } from '../lib/feedback';
 import { Thanks } from './community';
+import { localGame } from '../lib/i18n';
+import { useLang, useT } from '../lib/i18n/react';
 import { Thinking } from './bot';
 import { OpenBox, still } from './box-fx';
 import { Cover } from './covers';
@@ -60,6 +62,8 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomL
   const [soloBots, setSoloBots] = useState(Math.max(Math.min(max - 1, 3), Math.min(...players) - 1));
   const [guide, setGuide] = useState(false);
   const docs = useContext(CardDocs);
+  const t = useT();
+  const local = localGame(useLang(), info);
 
   // Lấy sẵn số người đã chọn ngoài kệ.
   useEffect(() => {
@@ -78,43 +82,43 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomL
 
   return (
     <main className="screen back-screen">
-      <Link href="/" className="back">← Cất lại lên kệ</Link>
+      <Link href="/" className="back">{t('box.shelf')}</Link>
       <div className="box-back" style={{ '--box': info.color } as React.CSSProperties}>
         <div className="box-head">
           <Cover slug={info.slug} className="box-thumb" />
           <div>
-            <h1>{info.name}</h1>
-            <p>{info.about}<br />Ván dài khoảng {info.time}.</p>
+            <h1>{local.name}</h1>
+            <p>{local.about}<br />{t('box.length', { time: local.time })}</p>
           </div>
           <button className="note-card" onClick={() => setGuide(true)}>
-            Tờ hướng dẫn<small>{house ? 'Luật chơi và luật nhà' : docs ? 'Luật chơi và từng lá' : 'Luật chơi'}</small>
+            {t('box.guide')}<small>{t(house ? 'box.guide.house' : docs ? 'box.guide.cards' : 'box.guide.rules')}</small>
           </button>
         </div>
-        <Chips label="Mấy người?" value={solo ? 1 : count}
-          options={[...(bots ? [['1 + máy', 1] as [string, number]] : []), ...players.filter((n) => n > 1).map((n): [string, number] => [String(n), n])]}
+        <Chips label={t('box.players')} value={solo ? 1 : count}
+          options={[...(bots ? [[t('box.solo'), 1] as [string, number]] : []), ...players.filter((n) => n > 1).map((n): [string, number] => [String(n), n])]}
           onChange={(n) => { setSolo(n === 1); if (n > 1) setCount(n); }} />
         {solo ? (max > 2 && (
-          <Chips label="Mấy máy cùng chơi?" value={soloBots}
+          <Chips label={t('box.botCount')} value={soloBots}
             options={Array.from({ length: max - 1 }, (_, i): [string, number] => [String(i + 1), i + 1]).filter(([, n]) => n + 1 >= Math.min(...players))}
             onChange={setSoloBots} />
         )) : bots && (
-          <Chips label="Máy chơi thay mấy người?" value={seating.bots}
-            options={Array.from({ length: count }, (_, i): [string, number] => [i ? String(i) : 'Không', i])}
+          <Chips label={t('box.botFor')} value={seating.bots}
+            options={Array.from({ length: count }, (_, i): [string, number] => [i ? String(i) : t('box.none'), i])}
             onChange={setFriendBots} />
         )}
         {mode?.(seating.players - seating.bots, seating.players)}
         <div className="open-row">
           {onRoom && (
             <button className="primary-btn open many" disabled={seating.bots > 0} onClick={() => { unlockAudio(); onRoom(seating.players); }}>
-              Chơi nhiều máy
-              <small>{seating.bots > 0 ? 'khi không có máy chơi thay' : roomLabel ?? `${seating.players} người, mỗi người một máy`}</small>
+              {t('box.rooms')}
+              <small>{seating.bots > 0 ? t('box.roomsBots') : roomLabel ?? t('box.roomsDefault', { n: seating.players })}</small>
             </button>
           )}
-          <button className="primary-btn open" onClick={open}>Mở hộp<small>chơi trên máy này</small></button>
+          <button className="primary-btn open" onClick={open}>{t('box.open')}<small>{t('box.openSub')}</small></button>
         </div>
         <Thanks text="Game còn đang làm dần, góp ý giúp mình nhé." />
       </div>
-      {guide && <Guide title={info.name} how={how} house={house} onClose={() => setGuide(false)} action={{ label: 'Bày bàn', run: open }} />}
+      {guide && <Guide title={local.name} how={how} house={house} onClose={() => setGuide(false)} action={{ label: t('box.setup'), run: open }} />}
       {unboxing && <OpenBox slug={info.slug} onDone={() => onOpen(seating)} />}
     </main>
   );
@@ -133,6 +137,7 @@ export function Frame({ title, how, over, onNew, room, items, foot, children }: 
   foot?: ReactNode;
   children: ReactNode;
 }) {
+  const t = useT();
   const [muted, setMutedState] = useState(false);
   useEffect(() => setMutedState(isMuted()), []);
   const [guide, setGuide] = useState(false);
@@ -145,7 +150,7 @@ export function Frame({ title, how, over, onNew, room, items, foot, children }: 
   return (
     <main className="screen game" onPointerDown={unlockAudio}>
       <div className="topbar">
-        <button className="menu-btn" aria-label="Menu" aria-haspopup="dialog" onClick={() => setMenu(true)}>☰</button>
+        <button className="menu-btn" aria-label={t('game.menu')} aria-haspopup="dialog" onClick={() => setMenu(true)}>☰</button>
         <div className="log-slot" ref={setSlot} />
         {/* Game không có nhật ký thì chỗ giữa ghi tên game. */}
         <span className="topbar-title">{title}</span>

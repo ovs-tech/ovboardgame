@@ -1,13 +1,14 @@
 // Mâm cơm nhà: chọn một món, chuyền phần còn lại. Ba bữa, mâm đủ món mới ngon.
+import { tr } from '../i18n';
 import { who } from '../names';
 import { hide } from '../cards.ts';
 export const DISHES = [
-  { name: 'Cơm', icon: '🍚', color: '#fff', n: 22 },
-  { name: 'Canh', icon: '🍲', color: '#bfe6c6', n: 18 },
-  { name: 'Món mặn', icon: '🍖', color: '#f5c1a8', n: 22 },
-  { name: 'Rau', icon: '🥬', color: '#d5ecb0', n: 18 },
-  { name: 'Nước mắm', icon: '🍶', color: '#f3d36b', n: 10 },
-  { name: 'Chè', icon: '🍧', color: '#e8cdf0', n: 12 },
+  { name: tr('Cơm'), icon: '🍚', color: '#fff', n: 22 },
+  { name: tr('Canh'), icon: '🍲', color: '#bfe6c6', n: 18 },
+  { name: tr('Món mặn'), icon: '🍖', color: '#f5c1a8', n: 22 },
+  { name: tr('Rau'), icon: '🥬', color: '#d5ecb0', n: 18 },
+  { name: tr('Nước mắm'), icon: '🍶', color: '#f3d36b', n: 10 },
+  { name: tr('Chè'), icon: '🍧', color: '#e8cdf0', n: 12 },
 ];
 export const COM = 0, CANH = 1, MAN = 2, RAU = 3, MAM = 4, CHE = 5;
 export const ROUNDS = 3;
@@ -75,7 +76,7 @@ export function pick(s: State, dish: number): State {
   const gained = trays.map(trayScore);
   const sweets = s.sweets.map((x, p) => x + trays[p]!.filter((d) => d === CHE).length);
   const scores = s.scores.map((x, p) => x + gained[p]!);
-  const log = `Bữa ${s.round}: ${gained.map((g, p) => `${who(p)} +${g}`).join(', ')}`;
+  const log = tr('Bữa {0}: {1}', s.round, gained.map((g, p) => `${who(p)} +${g}`).join(', '));
   if (s.round < ROUNDS) return serve({ ...next, scores, sweets, log, round: s.round + 1 });
 
   // Tráng miệng: nhiều chè nhất +6, ít nhất -6 (từ 3 người).

@@ -1,5 +1,6 @@
 'use client';
 // Các màn quanh bàn tròn: đêm, ngày, bỏ phiếu, thợ săn, trưởng làng, kết thúc.
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -14,13 +15,13 @@ import { useSay } from './say';
 const DEBATE = 180; // giây tranh luận
 
 export const WINNERS: Record<Winner, string> = {
-  village: 'Dân làng thắng',
-  wolf: 'Sói thắng',
-  lovers: 'Cặp đôi thắng',
-  piper: 'Người thổi sáo thắng',
-  whitewolf: 'Sói trắng thắng',
-  angel: 'Thiên thần thắng',
-  none: 'Không còn ai, hòa',
+  village: tr('Dân làng thắng'),
+  wolf: tr('Sói thắng'),
+  lovers: tr('Cặp đôi thắng'),
+  piper: tr('Người thổi sáo thắng'),
+  whitewolf: tr('Sói trắng thắng'),
+  angel: tr('Thiên thần thắng'),
+  none: tr('Không còn ai, hòa'),
 };
 
 /** Đồng hồ tranh luận. ponytail: tải lại trang thì đếm lại từ đầu, không lưu vào ván. */
@@ -39,7 +40,7 @@ function Clock() {
 export function News({ state, when, quiet }: { state: State; when: string; quiet?: boolean }) {
   const names = state.deaths.map((i) =>
     `${who(i)}${state.config.reveal ? ` (${ROLES[state.roles[i]!].name})` : ''}`);
-  const line = names.length ? `${when} làng mất ${names.join(', ')}.` : `${when} không ai bị loại.`;
+  const line = names.length ? tr('{0} làng mất {1}.', when, names.join(', ')) : tr('{0} không ai bị loại.', when);
   useSay(quiet ? '' : [line, ...state.notes].join(' '));
   return (
     <>
@@ -75,13 +76,13 @@ function Choose({ state, title, hint, confirm, other, onConfirm }: {
 /** Đầu đêm: đợi cả làng nhắm mắt rồi mới gọi vai đầu tiên. */
 function Nightfall({ state, moves }: { state: State; moves: Moves }) {
   const [asleep, setAsleep] = useState(false);
-  useSay(asleep ? '' : 'Trời tối rồi. Cả làng nhắm mắt.');
+  useSay(asleep ? '' : tr('Trời tối rồi. Cả làng nhắm mắt.'));
   if (asleep) return <Night key={state.steps.length} state={state} moves={moves} />;
   return (
     <Ring state={state}>
-      <h2>Đêm thứ {state.night}</h2>
-      <p>Đặt máy giữa bàn, cả làng nhắm mắt. Ai được gọi mới mở mắt.</p>
-      <button className="ms-button gold" onClick={() => setAsleep(true)}>Cả làng đã nhắm mắt</button>
+      <h2>{tr('Đêm thứ {0}', state.night)}</h2>
+      <p>{tr('Đặt máy giữa bàn, cả làng nhắm mắt. Ai được gọi mới mở mắt.')}</p>
+      <button className="ms-button gold" onClick={() => setAsleep(true)}>{tr('Cả làng đã nhắm mắt')}</button>
     </Ring>
   );
 }
@@ -90,11 +91,11 @@ function Day({ state, moves }: { state: State; moves: Moves }) {
   const { captain } = state;
   return (
     <Ring state={state}>
-      <h2>Trời sáng rồi</h2>
-      <News state={state} when="Đêm qua" />
+      <h2>{tr('Trời sáng rồi')}</h2>
+      <News state={state} when={tr('Đêm qua')} />
       <Clock />
-      <p>Thời gian tranh luận{captain !== null && ` · Trưởng làng: ${who(captain)}`}</p>
-      <button className="ms-button gold" onClick={() => moves.startVote!()}>Bỏ phiếu</button>
+      <p>{tr('Thời gian tranh luận{0}', captain !== null && tr(' · Trưởng làng: {0}', who(captain)))}</p>
+      <button className="ms-button gold" onClick={() => moves.startVote!()}>{tr('Bỏ phiếu')}</button>
     </Ring>
   );
 }
@@ -108,9 +109,9 @@ function End({ state, moves }: { state: State; moves: Moves }) {
       <Ring state={state}>
         <h2 className={winner === 'village' ? 'ms-gold' : 'ms-red'}>{WINNERS[winner!]}</h2>
         {state.notes.map((n) => <p key={n}>{n}</p>)}
-        <button className="ms-button gold" onClick={() => moves.deal!(config)}>Chơi lại</button>
-        <button className="ms-button" onClick={() => moves.reconfigure!()}>Đổi vai</button>
-        <button className="ms-button" onClick={() => setReport(true)}>Xem biên bản</button>
+        <button className="ms-button gold" onClick={() => moves.deal!(config)}>{tr('Chơi lại')}</button>
+        <button className="ms-button" onClick={() => moves.reconfigure!()}>{tr('Đổi vai')}</button>
+        <button className="ms-button" onClick={() => setReport(true)}>{tr('Xem biên bản')}</button>
       </Ring>
       {report && (
         <VillageReport state={state} title={WINNERS[winner!]} onClose={() => setReport(false)}
@@ -129,37 +130,37 @@ export function Village({ state, moves }: { state: State; moves: Moves }) {
   if (phase === 'captain' || phase === 'successor') {
     return (
       <Choose key={phase} state={state}
-        title={phase === 'captain' ? 'Bầu trưởng làng' : 'Trưởng làng trăn trối'}
-        hint={phase === 'captain' ? 'Cả làng bầu một người.' : 'Trưởng làng vừa mất chỉ người kế vị.'}
-        confirm="Trao chức" onConfirm={(seat) => moves.elect!(seat)} />
+        title={phase === 'captain' ? tr('Bầu trưởng làng') : tr('Trưởng làng trăn trối')}
+        hint={phase === 'captain' ? tr('Cả làng bầu một người.') : tr('Trưởng làng vừa mất chỉ người kế vị.')}
+        confirm={tr('Trao chức')} onConfirm={(seat) => moves.elect!(seat)} />
     );
   }
   if (phase === 'shoot') {
     return (
-      <Choose key={`shoot-${state.shooters[0]}`} state={state} title="Thợ săn nổ súng"
-        hint={`${who(state.shooters[0]!)} là thợ săn, được bắn theo một người.`}
-        confirm="Bắn" onConfirm={(seat) => moves.shoot!(seat)} other={[['Không bắn', () => moves.shoot!(-1)]]} />
+      <Choose key={`shoot-${state.shooters[0]}`} state={state} title={tr('Thợ săn nổ súng')}
+        hint={tr('{0} là thợ săn, được bắn theo một người.', who(state.shooters[0]!))}
+        confirm={tr('Bắn')} onConfirm={(seat) => moves.shoot!(seat)} other={[[tr('Không bắn'), () => moves.shoot!(-1)]]} />
     );
   }
   if (phase === 'vote') {
-    const other: [string, () => void][] = [['Không loại ai', () => moves.vote!(null)]];
-    if (config.cards.includes('scapegoat')) other.unshift(['Hòa phiếu', () => moves.vote!(TIE)]);
+    const other: [string, () => void][] = [[tr('Không loại ai'), () => moves.vote!(null)]];
+    if (config.cards.includes('scapegoat')) other.unshift([tr('Hòa phiếu'), () => moves.vote!(TIE)]);
     const extra = [
-      captain !== null && `Trưởng làng (${who(captain)}): phiếu tính đôi.`,
-      state.marked !== null && state.alive[state.marked] && `${who(state.marked)} bị quạ nguyền: thêm 2 phiếu.`,
+      captain !== null && tr('Trưởng làng ({0}): phiếu tính đôi.', who(captain)),
+      state.marked !== null && state.alive[state.marked] && tr('{0} bị quạ nguyền: thêm 2 phiếu.', who(state.marked)),
     ].filter(Boolean).join(' ');
     return (
-      <Choose key="vote" state={state} title="Cả làng chỉ tay"
-        hint={`Đếm 3, 2, 1 rồi chạm vào người bị chỉ nhiều nhất. ${extra}`}
-        confirm="Loại khỏi làng" onConfirm={(seat) => moves.vote!(seat)} other={other} />
+      <Choose key="vote" state={state} title={tr('Cả làng chỉ tay')}
+        hint={tr('Đếm 3, 2, 1 rồi chạm vào người bị chỉ nhiều nhất. {0}', extra)}
+        confirm={tr('Loại khỏi làng')} onConfirm={(seat) => moves.vote!(seat)} other={other} />
     );
   }
   if (phase === 'dusk') {
     return (
       <Ring state={state}>
-        <h2>Làng đã quyết</h2>
-        <News state={state} when="Chiều nay" />
-        <button className="ms-button gold" onClick={() => moves.sleep!()}>Sang đêm</button>
+        <h2>{tr('Làng đã quyết')}</h2>
+        <News state={state} when={tr('Chiều nay')} />
+        <button className="ms-button gold" onClick={() => moves.sleep!()}>{tr('Sang đêm')}</button>
       </Ring>
     );
   }

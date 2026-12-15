@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
@@ -18,11 +19,11 @@ import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
 const RULES = [
-  'Ba thời đại, mỗi thời đại mỗi người 7 lá. Mỗi lượt chọn kín một lá, cùng lật, rồi chuyền phần còn lại cho hàng xóm.',
-  'Với lá đã chọn: xây nó, úp nó làm một tầng kỳ quan, hoặc bán lấy 3 xu.',
-  'Thiếu tài nguyên thì mua của hai hàng xóm, 2 xu một món (lá buôn bán giảm còn 1). Có lá tiền đề thì xây miễn phí.',
-  'Hết thời đại, so khiên với hai hàng xóm: thắng được 1, 3, 5 điểm theo thời đại, thua trừ 1.',
-  'Cuối ván cộng: quân sự, 3 xu 1 điểm, kỳ quan, công trình, phường hội và học thuật (bình phương mỗi loại, đủ bộ ba thêm 7).',
+  tr('Ba thời đại, mỗi thời đại mỗi người 7 lá. Mỗi lượt chọn kín một lá, cùng lật, rồi chuyền phần còn lại cho hàng xóm.'),
+  tr('Với lá đã chọn: xây nó, úp nó làm một tầng kỳ quan, hoặc bán lấy 3 xu.'),
+  tr('Thiếu tài nguyên thì mua của hai hàng xóm, 2 xu một món (lá buôn bán giảm còn 1). Có lá tiền đề thì xây miễn phí.'),
+  tr('Hết thời đại, so khiên với hai hàng xóm: thắng được 1, 3, 5 điểm theo thời đại, thua trừ 1.'),
+  tr('Cuối ván cộng: quân sự, 3 xu 1 điểm, kỳ quan, công trình, phường hội và học thuật (bình phương mỗi loại, đủ bộ ba thêm 7).'),
 ];
 const SYMBOLS = ['⚕️', '⚙️', '📖', '✳️'];
 const effect = (g: Gain) => [
@@ -32,9 +33,9 @@ const effect = (g: Gain) => [
   g.shields ? '🛡️'.repeat(g.shields) : '',
   g.science !== undefined ? SYMBOLS[g.science] : '',
   g.trade ? (g.trade === 'left' ? '⬅️1💰' : g.trade === 'right' ? '➡️1💰' : '↔️ tinh 1💰') : '',
-  g.per ? `mỗi ${g.per.of.map((t) => (t === 'tang' ? 'tầng' : t === 'thua' ? 'trận thua' : TYPES[t].name)).join('+')}` : '',
+  g.per ? tr('mỗi {0}', g.per.of.map((t) => (t === 'tang' ? tr('tầng') : t === 'thua' ? tr('trận thua') : TYPES[t].name)).join('+')) : '',
 ].filter(Boolean).join(' ');
-const costText = (c: Card) => (c.price ? `${c.price}💰` : c.cost.map((r) => RES[r]).join('')) || 'miễn phí';
+const costText = (c: Card) => (c.price ? `${c.price}💰` : c.cost.map((r) => RES[r]).join('')) || tr('miễn phí');
 
 function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
@@ -66,17 +67,17 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         <div className="face-row">
           {hands[p]!.map((id, i) => (
             <Face key={i} color={TYPES[CARDS[id]!.type].color} info={cardDoc(CARDS[id]!)} picked={picked === id} icon={typeArt(CARDS[id]!)}
-              title={<>{CARDS[id]!.name}<br />{effect(CARDS[id]!)}<br />giá {costText(CARDS[id]!)}</>}
+              title={<>{CARDS[id]!.name}<br />{effect(CARDS[id]!)}<br />{tr('giá {0}', costText(CARDS[id]!))}</>}
               onClick={p === turn ? () => setPicked(id) : undefined} />
           ))}
         </div>
         {c && p === turn && (
           <>
-            {c.from && <p className="hint">Có {c.from} thì xây miễn phí</p>}
+            {c.from && <p className="hint">{tr('Có {0} thì xây miễn phí', c.from)}</p>}
             <div className="row">
-              {option('build', 'Xây')}
-              {next && option('wonder', `Kỳ quan ${next.cost.map((r) => RES[r]).join('')} → ${effect(next)}`)}
-              {option('sell', 'Bán 3💰')}
+              {option('build', tr('Xây'))}
+              {next && option('wonder', tr('Kỳ quan {0} → {1}', next.cost.map((r) => RES[r]).join(''), effect(next)))}
+              {option('sell', tr('Bán 3💰'))}
             </div>
           </>
         )}
@@ -94,19 +95,19 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           active: !over && p === turn,
           content: (
             <>
-              <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {wonderArt(pl.wonder)} {wonder.name} {pl.stages}/3{winners.includes(p) && ' · Thắng!'}</p>
-              <p className="hint">{pl.coins}💰 · {RES[wonder.res]} · quân {pl.military}{choices[p] && ' · đã chọn'}</p>
+              <p className="name">{who(p)}{isBot(p) && tr(' (máy)')} · {wonderArt(pl.wonder)} {wonder.name} {pl.stages}/3{winners.includes(p) && tr(' · Thắng!')}</p>
+              <p className="hint">{tr('{0}💰 · {1} · quân {2}{3}', pl.coins, RES[wonder.res], pl.military, choices[p] && tr(' · đã chọn'))}</p>
               <p className="hint built">{pl.built.map((id) => effect(CARDS[id]!)).join(' · ')}</p>
               {points && <p className="status">{points.total}⭐</p>}
-              {points && <p className="hint">quân {points.military} · xu {points.coins} · kỳ quan {points.wonder} · công trình {points.cards} · học {points.learning}</p>}
+              {points && <p className="hint">{tr('quân {0} · xu {1} · kỳ quan {2} · công trình {3} · học {4}', points.military, points.coins, points.wonder, points.cards, points.learning)}</p>}
               {!over && own(p) && (seatHere !== null || p === turn) && <Peek turnKey={`${turn}-${hands[p]!.length}`}>{panel(p)}</Peek>}
-              {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Ván mới</button>}
+              {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
             </>
           ),
         };
       })}>
-      <p className="status">Thời đại {age}</p>
-      <p className="hint">Chuyền bài {age === 2 ? '↺' : '↻'}</p>
+      <p className="status">{tr('Thời đại {0}', age)}</p>
+      <p className="hint">{tr('Chuyền bài {0}', age === 2 ? '↺' : '↻')}</p>
       {state.laid && (
         <Heap items={state.laid.map((a, i) => ({
           key: `${i}`,

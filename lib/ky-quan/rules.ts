@@ -1,4 +1,5 @@
 // Kỳ quan: ba thời đại, mỗi lượt chọn kín một lá rồi chuyền phần còn lại.
+import { tr } from '../i18n';
 import { who } from '../names';
 import { hide } from '../cards.ts';
 import { CARDS, WONDERS, type Card, type Gain, type Per } from './cards.ts';
@@ -131,7 +132,7 @@ function reveal(s: State): State {
     if (a!.type === 'sell') me.coins += 3;
     else if (a!.type === 'wonder') me.stages++;
     else me.built.push(a!.card);
-    log.push(`${name(p)} ${a!.type === 'build' ? `xây ${CARDS[a!.card]!.name}` : a!.type === 'wonder' ? 'dựng kỳ quan' : 'bán một lá lấy 3 xu'}`);
+    log.push(`${name(p)} ${a!.type === 'build' ? tr('xây {0}', CARDS[a!.card]!.name) : a!.type === 'wonder' ? tr('dựng kỳ quan') : tr('bán một lá lấy 3 xu')}`);
   });
   const laid = [...(s.laid ?? []), ...s.choices.map((a, p) => ({ ...a!, seat: p }))];
   const next: State = { ...s, players, log, laid, choices: s.choices.map(() => null), turn: 0 };
@@ -169,7 +170,7 @@ function war(s: State): State {
     }
     return { ...pl, military, losses };
   });
-  const next = { ...s, players, log: [...s.log, `Hết thời đại ${s.age}, đã phân thắng bại quân sự`] };
+  const next = { ...s, players, log: [...s.log, tr('Hết thời đại {0}, đã phân thắng bại quân sự', s.age)] };
   if (s.age < 3) return next; // game.ts chia bài thời đại mới
   const totals = players.map((_, p) => score(next, p).total * 100 + players[p]!.coins);
   const best = Math.max(...totals);

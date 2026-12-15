@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useState } from 'react';
 import { bot } from '../../lib/bai-cao/bot';
@@ -12,11 +13,11 @@ import { Shell, type Moves } from '../shell';
 import { seating, Table } from '../table';
 
 const RULES = [
-  'Mỗi người 3 lá. Kéo lưng bài từ từ để nặn, kéo quá nửa thì lá lật ra.',
-  'Cộng điểm ba lá, lấy hàng đơn vị: A = 1, 10/J/Q/K tính như 10.',
-  'Sáp (3 lá cùng số) > liêng (3 lá liền nhau, A-2-3 tới Q-K-A) > ba tây (J, Q, K) > số nút.',
-  'Sáp và liêng cùng loại thì so số; ba tây và nút bằng nhau thì hoà.',
-  'Cao nhất được 1 điểm, bằng nhau thì cùng được. Không đặt tiền.',
+  tr('Mỗi người 3 lá. Kéo lưng bài từ từ để nặn, kéo quá nửa thì lá lật ra.'),
+  tr('Cộng điểm ba lá, lấy hàng đơn vị: A = 1, 10/J/Q/K tính như 10.'),
+  tr('Sáp (3 lá cùng số) > liêng (3 lá liền nhau, A-2-3 tới Q-K-A) > ba tây (J, Q, K) > số nút.'),
+  tr('Sáp và liêng cùng loại thì so số; ba tây và nút bằng nhau thì hoà.'),
+  tr('Cao nhất được 1 điểm, bằng nhau thì cùng được. Không đặt tiền.'),
 ];
 
 function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBot: (seat: number) => boolean; seat: number | null }) {
@@ -41,20 +42,18 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
         active: best.includes(p),
         content: (
           <>
-            <p className="name">
-              {who(p)}{isBot(p) && ' (máy)'}{shown[p] && `: ${threeName(hand)}`}{best.includes(p) && ' · Thắng'} · {scores[p]} điểm
-            </p>
+            <p className="name">{tr('{0}{1}{2}{3} · {4} điểm', who(p), isBot(p) && tr(' (máy)'), shown[p] && `: ${threeName(hand)}`, best.includes(p) && tr(' · Thắng'), scores[p])}</p>
             <div className="fan">
               {hand.map((c) => (shown[p] || opened.includes(c)
                 ? <Card key={c} card={c} />
                 : isBot(p) || (seat !== null && p !== seat) ? <Card key={c} card={null} />
                 : <Squeeze key={c} card={c} onOpen={() => open(p, c)} />))}
             </div>
-            {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
+            {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={() => moves.again!()}>{tr('Chia bài')}</button>}
           </>
         ),
       }))}>
-      <p className="hint">{over ? '' : 'Nặn đủ 3 lá của mình'}</p>
+      <p className="hint">{over ? '' : tr('Nặn đủ 3 lá của mình')}</p>
     </Table>
   );
 }

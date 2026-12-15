@@ -1,5 +1,6 @@
 'use client';
 // Kết nối nhiều máy: một máy mở phòng (ghế 0), máy khác vào bằng link có mã phòng và số ghế.
+import { tr } from '../lib/i18n';
 import { Client } from 'boardgame.io/client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { setNames, who } from '../lib/names';
@@ -48,8 +49,8 @@ export function useRoom(slug: string) {
 type Stuck = 'host' | 'path' | null;
 
 const STUCK = {
-  host: 'Chưa thấy máy chủ phòng. Trên máy đó, mở lại trang phòng và giữ màn hình sáng.',
-  path: 'Chưa nối được tới máy chủ phòng. Cho hai máy dùng chung một Wi-Fi, hoặc một máy bật điểm phát sóng cho máy kia vào.',
+  host: tr('Chưa thấy máy chủ phòng. Trên máy đó, mở lại trang phòng và giữ màn hình sáng.'),
+  path: tr('Chưa nối được tới máy chủ phòng. Cho hai máy dùng chung một Wi-Fi, hoặc một máy bật điểm phát sóng cho máy kia vào.'),
 };
 
 /**
@@ -69,9 +70,9 @@ function rejoining<T extends (opts: any) => any>(factory: T, onStuck: (why: Stuc
     transport.connect = () => {
       open();
       const peer = transport.peer;
-      peer.on('open', () => log('máy chủ bắt tay: đã đăng ký'));
+      peer.on('open', () => log(tr('máy chủ bắt tay: đã đăng ký')));
       peer.on('error', (e: { type: string }) => log(`PeerJS: ${e.type}`));
-      peer.on('disconnected', () => log('máy chủ bắt tay: rớt'));
+      peer.on('disconnected', () => log(tr('máy chủ bắt tay: rớt')));
       peer.on('disconnected', () => setTimeout(() => peer.disconnected && !peer.destroyed && peer.reconnect(), 2000));
       if (transport.isHost) {
         peer.on('open', onOk);
@@ -79,7 +80,7 @@ function rejoining<T extends (opts: any) => any>(factory: T, onStuck: (why: Stuc
         peer.on('connection', (link: any) => {
           const send = link.send.bind(link);
           link.send = (data: unknown) => send(wire(data));
-          watchLink(link, `ghế ${Number(link.metadata?.playerID) + 1}`);
+          watchLink(link, tr('ghế {0}', Number(link.metadata?.playerID) + 1));
           side.accept(link);
         });
       } else {
@@ -103,15 +104,15 @@ function rejoining<T extends (opts: any) => any>(factory: T, onStuck: (why: Stuc
       connect();
       const link = transport.peer?.connections[transport.hostID]?.at(-1);
       if (!link) return;
-      watchLink(link, 'tới chủ phòng');
+      watchLink(link, tr('tới chủ phòng'));
       side.attach(link);
       let opened = false;
       timer = setTimeout(() => {
         if (!transport.peer || missing) return;
         onStuck('path');
-        log('quá 12 giây chưa nối được, thử lại');
+        log(tr('quá 12 giây chưa nối được, thử lại'));
         // Đọc số liệu xong mới đóng, đóng rồi thì không còn gì để đọc.
-        void report(link.peerConnection, 'tới chủ phòng');
+        void report(link.peerConnection, tr('tới chủ phòng'));
         setTimeout(() => link.close(), 200);
         setTimeout(() => transport.peer && transport.connectToHost(), 300);
       }, 12000);
@@ -263,41 +264,40 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   const joined = roster ? guests.filter((_, i) => roster.live[i + 1]).length : 0;
   const open = host && !!roster && (menu ?? joined < guests.length);
   const myName = roster && (
-    <label className="name-row">
-      Tên của bạn <NameField value={roster.names[room.seat]!} label={who(room.seat)} onSave={(n) => rename(room.seat, n)} />
+    <label className="name-row">{tr('Tên của bạn ')}<NameField value={roster.names[room.seat]!} label={who(room.seat)} onSave={(n) => rename(room.seat, n)} />
     </label>
   );
 
   if (kicked) {
     return (
       <main className="screen">
-        <p className="status" role="alert">Chủ phòng đã mời bạn ra khỏi phòng.</p>
-        <button className="primary-btn" onClick={leave}>Về hộp</button>
+        <p className="status" role="alert">{tr('Chủ phòng đã mời bạn ra khỏi phòng.')}</p>
+        <button className="primary-btn" onClick={leave}>{tr('Về hộp')}</button>
       </main>
     );
   }
   return (
     <Frame title={info.name} how={rules} over={over} room
       onNew={host && over ? () => snapshot!.moves.redeal!() : undefined}
-      foot={debug && <DebugPanel info={`${game.name} · phòng ${room.id} · ghế ${room.seat + 1}/${room.devices}`} />}
+      foot={debug && <DebugPanel info={tr('{0} · phòng {1} · ghế {2}/{3}', game.name, room.id, room.seat + 1, room.devices)} />}
       items={(close) => (
         <>
           {host
-            ? <button className="pause-item" onClick={() => { close(); setMenu(true); }}>👥 Quản lý phòng</button>
+            ? <button className="pause-item" onClick={() => { close(); setMenu(true); }}>{tr('👥 Quản lý phòng')}</button>
             : myName}
-          <button className="pause-item" aria-pressed={debug} onClick={toggleDebug}>🛠 Gỡ lỗi: {debug ? 'bật' : 'tắt'}</button>
-          <button className="pause-item" onClick={() => { if (confirm(host ? 'Đóng phòng? Ván đang chơi sẽ mất.' : 'Rời phòng?')) leave(); }}>
-            🚪 {host ? 'Đóng phòng' : 'Rời phòng'}
+          <button className="pause-item" aria-pressed={debug} onClick={toggleDebug}>{tr('🛠 Gỡ lỗi: {0}', debug ? tr('bật') : tr('tắt'))}</button>
+          <button className="pause-item" onClick={() => { if (confirm(host ? tr('Đóng phòng? Ván đang chơi sẽ mất.') : tr('Rời phòng?'))) leave(); }}>
+            🚪 {host ? tr('Đóng phòng') : tr('Rời phòng')}
           </button>
         </>
       )}>
-      {error && <p className="status" role="alert">Không nối được: {error}</p>}
-      {waiting ? <p className="status">Đang nối vào phòng…</p>
-        : down ? <p className="status">Mất kết nối với phòng, đang nối lại…</p>
+      {error && <p className="status" role="alert">{tr('Không nối được: {0}', error)}</p>}
+      {waiting ? <p className="status">{tr('Đang nối vào phòng…')}</p>
+        : down ? <p className="status">{tr('Mất kết nối với phòng, đang nối lại…')}</p>
         : null}
       {stuck && down && <p className="hint" role="status">{STUCK[stuck]}</p>}
       {host && roster && joined < guests.length && (
-        <button className="outline-btn" aria-haspopup="dialog" onClick={() => setMenu(true)}>Mời người chơi · đã vào {joined}/{guests.length}</button>
+        <button className="outline-btn" aria-haspopup="dialog" onClick={() => setMenu(true)}>{tr('Mời người chơi · đã vào {0}/{1}', joined, guests.length)}</button>
       )}
       {open && (
         <RoomMenu names={roster.names} live={roster.live} guests={guests}

@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { Glyph, type GlyphName } from '../card-art';
 import { who as seatName } from '../../lib/names';
 import { useEffect, useState } from 'react';
@@ -16,24 +17,24 @@ import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
 const RULES = [
-  'Mỗi người 7 lá và 1 lá Gỡ bom. Tới lượt: đánh bao nhiêu lá tuỳ ý, rồi rút 1 lá để hết lượt.',
-  'Rút trúng Bom: có Gỡ bom thì gỡ và giấu bom lại vào nọc, không có thì bị loại. Người cuối cùng còn lại thắng.',
-  'Ép lượt: khỏi rút, người sau phải rút 2 lượt. Né lượt: khỏi rút một lượt. Xin bài: người bị chọn cho bạn một lá.',
-  'Xáo nọc, Soi 3 lá trên cùng. Chặn!: ai cũng đánh được để huỷ lá vừa ra, kể cả huỷ lá Chặn.',
-  'Hai lá giống nhau: rút trộm một lá. Ba lá giống nhau: đòi đúng một loại lá.',
-  'Đánh bài xong, chờ một nhịp xem có ai Chặn rồi bấm Cho qua.',
+  tr('Mỗi người 7 lá và 1 lá Gỡ bom. Tới lượt: đánh bao nhiêu lá tuỳ ý, rồi rút 1 lá để hết lượt.'),
+  tr('Rút trúng Bom: có Gỡ bom thì gỡ và giấu bom lại vào nọc, không có thì bị loại. Người cuối cùng còn lại thắng.'),
+  tr('Ép lượt: khỏi rút, người sau phải rút 2 lượt. Né lượt: khỏi rút một lượt. Xin bài: người bị chọn cho bạn một lá.'),
+  tr('Xáo nọc, Soi 3 lá trên cùng. Chặn!: ai cũng đánh được để huỷ lá vừa ra, kể cả huỷ lá Chặn.'),
+  tr('Hai lá giống nhau: rút trộm một lá. Ba lá giống nhau: đòi đúng một loại lá.'),
+  tr('Đánh bài xong, chờ một nhịp xem có ai Chặn rồi bấm Cho qua.'),
 ];
-const CAT = 'Không có phép riêng. Đánh đôi giống nhau để rút trộm một lá, đánh ba để đòi đúng một loại lá.';
+const CAT = tr('Không có phép riêng. Đánh đôi giống nhau để rút trộm một lá, đánh ba để đòi đúng một loại lá.');
 const NOTES: Record<Kind, [string, string]> = {
-  bom: ['số người trừ 1', 'Rút trúng mà không có lá Gỡ bom thì bạn bị loại.'],
-  go: ['mỗi người 1 lá, thêm vài lá trong nọc', 'Tự dùng khi bạn rút trúng Bom. Gỡ xong bạn giấu bom lại vào nọc ở chỗ tuỳ chọn.'],
-  ep: ['4 lá', 'Hết lượt mà khỏi rút, người sau phải đi 2 lượt. Đang bị ép còn từ 2 lượt mà ép tiếp thì người sau nhận số còn lại cộng 2.'],
-  ne: ['4 lá', 'Bỏ qua một lượt mà khỏi rút. Đang bị ép thì chỉ né được một lượt.'],
-  xin: ['4 lá', 'Chọn một người. Người đó tự chọn một lá đưa cho bạn.'],
-  xao: ['4 lá', 'Xáo lại cả nọc.'],
-  soi: ['5 lá', 'Xem riêng 3 lá trên cùng của nọc, lá đầu được rút trước.'],
-  chan: ['5 lá', 'Đánh được cả khi không phải lượt mình, để huỷ lá vừa ra. Chặn đè lên lá Chặn thì lá bị chặn lại có hiệu lực.'],
-  meo0: ['4 lá', CAT], meo1: ['4 lá', CAT], meo2: ['4 lá', CAT], meo3: ['4 lá', CAT], meo4: ['4 lá', CAT],
+  bom: [tr('số người trừ 1'), tr('Rút trúng mà không có lá Gỡ bom thì bạn bị loại.')],
+  go: [tr('mỗi người 1 lá, thêm vài lá trong nọc'), tr('Tự dùng khi bạn rút trúng Bom. Gỡ xong bạn giấu bom lại vào nọc ở chỗ tuỳ chọn.')],
+  ep: [tr('4 lá'), tr('Hết lượt mà khỏi rút, người sau phải đi 2 lượt. Đang bị ép còn từ 2 lượt mà ép tiếp thì người sau nhận số còn lại cộng 2.')],
+  ne: [tr('4 lá'), tr('Bỏ qua một lượt mà khỏi rút. Đang bị ép thì chỉ né được một lượt.')],
+  xin: [tr('4 lá'), tr('Chọn một người. Người đó tự chọn một lá đưa cho bạn.')],
+  xao: [tr('4 lá'), tr('Xáo lại cả nọc.')],
+  soi: [tr('5 lá'), tr('Xem riêng 3 lá trên cùng của nọc, lá đầu được rút trước.')],
+  chan: [tr('5 lá'), tr('Đánh được cả khi không phải lượt mình, để huỷ lá vừa ra. Chặn đè lên lá Chặn thì lá bị chặn lại có hiệu lực.')],
+  meo0: [tr('4 lá'), CAT], meo1: [tr('4 lá'), CAT], meo2: [tr('4 lá'), CAT], meo3: [tr('4 lá'), CAT], meo4: [tr('4 lá'), CAT],
 };
 const ART: Record<Kind, GlyphName> = {
   bom: 'bom', go: 'go', ep: 'ep', ne: 'ne', xin: 'xin', xao: 'xao', soi: 'soi', chan: 'chan',
@@ -91,7 +92,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === who,
         content: (
           <>
-            <p className="name">{seatName(p)}{isBot(p) && ' (máy)'} · {alive[p] ? `${h.length} lá` : '💥'}{winner === p && ' · Thắng!'}</p>
+            <p className="name">{seatName(p)}{isBot(p) && tr(' (máy)')} · {alive[p] ? tr('{0} lá', h.length) : '💥'}{winner === p && tr(' · Thắng!')}</p>
             {!over && own(p) && alive[p] && (
               <>
                 {seatHere !== null && p !== favor && !(p === turn && favor === null && !pending && !placing) && (
@@ -99,7 +100,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
                 )}
                 {p === turn && favor === null && !pending && !placing && (
                   <Peek turnKey={turn}>
-                    {seen && <p className="hint">Ba lá trên cùng, lá đầu rút trước</p>}
+                    {seen && <p className="hint">{tr('Ba lá trên cùng, lá đầu rút trước')}</p>}
                     {seen && <div className="face-row">{seen.map((k, i) => card(k, i))}</div>}
                     <div className="face-row">
                       {h.map((k, i) => card(k, i, () => { setTarget(null); setPicked((l) => (l.includes(i) ? l.filter((x) => x !== i) : [...l, i])); }, picked.includes(i)))}
@@ -117,36 +118,36 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
                       </div>
                     )}
                     <div className="row">
-                      {usable && !needs && <button className="big small primary" onClick={() => send(-1)}>Đánh</button>}
-                      <button className="big small" onClick={() => moves.draw!()}>Rút bài</button>
+                      {usable && !needs && <button className="big small primary" onClick={() => send(-1)}>{tr('Đánh')}</button>}
+                      <button className="big small" onClick={() => moves.draw!()}>{tr('Rút bài')}</button>
                     </div>
                   </Peek>
                 )}
                 {p === favor && (
-                  <Peek turnKey={favor} label="Chọn lá cho đi">
+                  <Peek turnKey={favor} label={tr('Chọn lá cho đi')}>
                     <div className="face-row">{h.map((k, i) => card(k, i, () => moves.give!(k)))}</div>
                   </Peek>
                 )}
                 {p === turn && placing && (
                   <div className="row">
-                    <button className="big small" onClick={() => moves.place!(0)}>Trên cùng</button>
-                    <button className="big small" onClick={() => moves.place!(Math.min(2, deck.length))}>Lá thứ 3</button>
-                    <button className="big small" onClick={() => moves.place!()}>Đâu đó</button>
-                    <button className="big small" onClick={() => moves.place!(deck.length)}>Dưới đáy</button>
+                    <button className="big small" onClick={() => moves.place!(0)}>{tr('Trên cùng')}</button>
+                    <button className="big small" onClick={() => moves.place!(Math.min(2, deck.length))}>{tr('Lá thứ 3')}</button>
+                    <button className="big small" onClick={() => moves.place!()}>{tr('Đâu đó')}</button>
+                    <button className="big small" onClick={() => moves.place!(deck.length)}>{tr('Dưới đáy')}</button>
                   </div>
                 )}
-                {pending && h.includes('chan') && <button className="big small" onClick={() => moves.nope!(p)}>✋ Chặn!</button>}
+                {pending && h.includes('chan') && <button className="big small" onClick={() => moves.nope!(p)}>{tr('✋ Chặn!')}</button>}
               </>
             )}
-            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Chơi lại</button>}
+            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>{tr('Chơi lại')}</button>}
           </>
         ),
       }))}>
-      <Face icon={<Glyph n="back" />} title={`Nọc ${deck.length}`} />
+      <Face icon={<Glyph n="back" />} title={tr('Nọc {0}', deck.length)} />
       {laid.length > 0 && <Heap items={laid} />}
       <GameLog lines={[log]} />
-      <p className="hint">{over ? 'Hết ván' : `${seatName(turn)}${owed > 1 ? ` còn ${owed} lượt` : ''}`}</p>
-      {pending && <button className="big small primary" onClick={() => moves.resolve!()}>{pending.nopes % 2 ? 'Đành chịu' : 'Cho qua'}</button>}
+      <p className="hint">{over ? tr('Hết ván') : `${seatName(turn)}${owed > 1 ? tr(' còn {0} lượt', owed) : ''}`}</p>
+      {pending && <button className="big small primary" onClick={() => moves.resolve!()}>{pending.nopes % 2 ? tr('Đành chịu') : tr('Cho qua')}</button>}
     </Table>
   );
 }

@@ -1,3 +1,4 @@
+import { tr } from '../../lib/i18n';
 import { named } from '../../lib/names';
 import { TRACK_CELLS, horseCell, rotate, stairCell, type Cell } from '../../lib/ca-ngua/board';
 import { current, legalMoves, type Color, type State } from '../../lib/ca-ngua/rules';
@@ -5,7 +6,7 @@ import { useDrag } from '../drag';
 import { PieceHat } from '../skin-fx';
 
 export const COLORS = ['#c9363b', '#24784a', '#a86f00', '#2f63b5'] as const;
-export const NAMES = ['Đỏ', 'Xanh lá', 'Vàng', 'Xanh dương'] as const;
+export const NAMES = [tr('Đỏ'), tr('Xanh lá'), tr('Vàng'), tr('Xanh dương')] as const;
 /** Tên gọi của một màu: tên người chơi nếu đã đặt trong phòng. */
 export const colorName = (players: readonly number[], color: number) => named(players.indexOf(color), NAMES[color]!);
 const ALL: Color[] = [0, 1, 2, 3];
@@ -43,7 +44,7 @@ export function Board({ state, horses, busy, onMove, selected }: {
   );
 
   return (
-    <svg viewBox="0 0 15 15" className="board" role="img" aria-label="Bàn cờ cá ngựa" {...drag.props}>
+    <svg viewBox="0 0 15 15" className="board" role="img" aria-label={tr('Bàn cờ cá ngựa')} {...drag.props}>
       <rect className="board-base" width={15} height={15} rx={0.4} fill="#f4e9d3" />
       {ALL.map((c) => {
         const [x, y] = rotate([2.5, 2.5], c);
@@ -75,7 +76,7 @@ export function Board({ state, horses, busy, onMove, selected }: {
           return (
             <g key={`${c}-${i}`} className={pos === -1 ? 'horse home' : 'horse'} style={{ transform: `translate(${mid(x)}px, ${mid(y)}px)` }}
               data-piece={move ? i : undefined} opacity={c === turn && drag.held?.id === i ? 0.3 : 1}
-              role={move ? 'button' : undefined} aria-label={`Ngựa ${NAMES[c]} ${i + 1}`}>
+              role={move ? 'button' : undefined} aria-label={tr('Ngựa {0} {1}', NAMES[c], i + 1)}>
               {move && <circle r={0.62} className="halo" />}
               {move && i === selected && <circle r={0.6} className="capture" />}
               {/* key theo vị trí để hoạt ảnh nhảy chạy lại ở mỗi ô. */}

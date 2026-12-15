@@ -1,5 +1,6 @@
 'use client';
 // Cao trào khi đá ngựa và biên bản cuối ván.
+import { tr } from '../../lib/i18n';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { awards } from '../../lib/ca-ngua/report';
@@ -36,15 +37,15 @@ export function useKick(stats: Stats | undefined, ready: boolean) {
 export function KickSplash({ kick, replay, again, close, players }: ReturnType<typeof useKick> & { players: readonly number[] }) {
   if (!kick) return null;
   return (
-    <div className="splash" role="dialog" aria-label="Đá ngựa">
+    <div className="splash" role="dialog" aria-label={tr('Đá ngựa')}>
       {/* key đổi thì hoạt ảnh chạy lại. */}
       <div className="splash-shot" key={replay} aria-live="assertive">
-        <strong>ĐÁ!</strong>
-        <span>{colorName(players, kick.by)} tiễn {colorName(players, kick.victim)} về chuồng</span>
+        <strong>{tr('ĐÁ!')}</strong>
+        <span>{tr('{0} tiễn {1} về chuồng', colorName(players, kick.by), colorName(players, kick.victim))}</span>
       </div>
       <div className="splash-actions">
-        <button className="outline-btn" onClick={again}>Xem lại</button>
-        <button className="gold-btn" autoFocus onClick={close}>Chơi tiếp</button>
+        <button className="outline-btn" onClick={again}>{tr('Xem lại')}</button>
+        <button className="gold-btn" autoFocus onClick={close}>{tr('Chơi tiếp')}</button>
       </div>
     </div>
   );
@@ -54,12 +55,12 @@ export function GameReport({ state, onRematch, onClose }: { state: State; onRema
   const winner = colorName(state.players, state.winner!);
   const rows = awards(state);
   const url = appUrl();
-  const text = [`Cờ cá ngựa: ${winner} thắng!`, ...rows.map((r) => `${r.title} — ${colorName(state.players, r.color)}`)].join('\n');
+  const text = [tr('Cờ cá ngựa: {0} thắng!', winner), ...rows.map((r) => `${r.title} — ${colorName(state.players, r.color)}`)].join('\n');
   return (
-    <Paper label="Biên bản ván" back="Xem bàn cờ" onBack={onClose}>
+    <Paper label={tr('Biên bản ván')} back={tr('Xem bàn cờ')} onBack={onClose}>
       <div className="report-head">
-        <p>Biên bản ván · Cờ cá ngựa</p>
-        <h2 style={{ color: COLORS[state.winner!] }}>{winner} thắng!</h2>
+        <p>{tr('Biên bản ván · Cờ cá ngựa')}</p>
+        <h2 style={{ color: COLORS[state.winner!] }}>{tr('{0} thắng!', winner)}</h2>
       </div>
       <div className="report-body">
         <ul className="awards">
@@ -71,12 +72,12 @@ export function GameReport({ state, onRematch, onClose }: { state: State; onRema
             </li>
           ))}
         </ul>
-        <Qr url={url} caption="Quét để mang tủ game này về" />
+        <Qr url={url} caption={tr('Quét để mang tủ game này về')} />
       </div>
-      <SendButton label="Gửi vào nhóm chat" text={text} url={url} />
+      <SendButton label={tr('Gửi vào nhóm chat')} text={text} url={url} />
       <div className="report-actions">
-        {onRematch && <button className="primary-btn" autoFocus onClick={onRematch}>Chơi lại</button>}
-        <Link href="/" className="gold-btn">Cất hộp</Link>
+        {onRematch && <button className="primary-btn" autoFocus onClick={onRematch}>{tr('Chơi lại')}</button>}
+        <Link href="/" className="gold-btn">{tr('Cất hộp')}</Link>
       </div>
     </Paper>
   );

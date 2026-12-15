@@ -1,5 +1,6 @@
 'use client';
 // Ma sói mỗi người một máy: máy chủ phòng làm quản trò (đọc lời gọi, chốt việc cả làng), máy nào cũng giữ vai của mình.
+import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
@@ -28,16 +29,14 @@ function Secret({ state, you }: { state: RoomState; you: You }) {
           <p className="ms-face"><Glyph n={state.roles[you.seat]!} /></p>
           <p><strong className="ms-gold">{role.name}</strong></p>
           <p>{role.hint}</p>
-          {you.mates.length > 0 && <p className="ms-red">Bầy sói: {names(you.mates)}</p>}
-          {you.kin.length > 0 && <p>Người nhà: {names(you.kin)}</p>}
-          {you.lover !== null && <p>Bạn đang yêu {who(you.lover)}</p>}
-          {state.charmed[you.seat] && <p>Bạn đã bị thôi miên</p>}
+          {you.mates.length > 0 && <p className="ms-red">{tr('Bầy sói: {0}', names(you.mates))}</p>}
+          {you.kin.length > 0 && <p>{tr('Người nhà: {0}', names(you.kin))}</p>}
+          {you.lover !== null && <p>{tr('Bạn đang yêu {0}', who(you.lover))}</p>}
+          {state.charmed[you.seat] && <p>{tr('Bạn đã bị thôi miên')}</p>}
         </>
       )}
       <button className="ms-button ms-hold" onPointerDown={() => setHeld(true)} onPointerUp={hide} onPointerLeave={hide} onPointerCancel={hide}
-        onContextMenu={(e) => e.preventDefault()}>
-        {who(you.seat)} · giữ để xem vai
-      </button>
+        onContextMenu={(e) => e.preventDefault()}>{tr('{0} · giữ để xem vai', who(you.seat))}</button>
     </div>
   );
 }
@@ -73,7 +72,7 @@ export function RoomTable({ state, moves, seat }: { state: RoomState; moves: Mov
   useEffect(() => { if (phase !== 'end') setReport(true); }, [phase]);
 
   if (phase === 'setup' || !you) {
-    return <div className="ms">{host ? <Setup state={state} moves={moves} /> : <h2>Chờ máy chủ phòng chọn vai…</h2>}</div>;
+    return <div className="ms">{host ? <Setup state={state} moves={moves} /> : <h2>{tr('Chờ máy chủ phòng chọn vai…')}</h2>}</div>;
   }
   if (phase === 'deal') {
     const done = (state as RoomState & { ready?: number[] }).ready?.includes(seat);
@@ -82,7 +81,7 @@ export function RoomTable({ state, moves, seat }: { state: RoomState; moves: Mov
         <div className="ms-bg" />
         <div className="ms">
           {done
-            ? <><h2>Chờ cả làng xem vai</h2><p>Đã xem {state.viewing}/{state.players}</p><Secret state={state} you={you} /></>
+            ? <><h2>{tr('Chờ cả làng xem vai')}</h2><p>{tr('Đã xem {0}/{1}', state.viewing, state.players)}</p><Secret state={state} you={you} /></>
             : <Deal state={state} moves={moves} seat={seat} />}
         </div>
       </>
@@ -97,19 +96,19 @@ export function RoomTable({ state, moves, seat }: { state: RoomState; moves: Mov
         {host && <Caller state={state} moves={moves} />}
         {you.acting
           ? <Night key={`${state.night}-${state.steps.length}`} state={state} moves={mine} you={you} />
-          : <Wait state={state} title={CALLS[state.steps[0]!][0]} hint={`Đêm thứ ${state.night}. Nhắm mắt, nghe gọi tên vai mình thì nhìn máy.`} />}
+          : <Wait state={state} title={CALLS[state.steps[0]!][0]} hint={tr('Đêm thứ {0}. Nhắm mắt, nghe gọi tên vai mình thì nhìn máy.', state.night)} />}
       </>
     );
   } else if (phase === 'shoot') {
     table = state.shooters[0] === seat
       ? <Village state={state} moves={moves} />
-      : <Wait state={state} title="Thợ săn nổ súng" hint={`Chờ ${who(state.shooters[0]!)} chọn trên máy của mình.`} />;
+      : <Wait state={state} title={tr('Thợ săn nổ súng')} hint={tr('Chờ {0} chọn trên máy của mình.', who(state.shooters[0]!))} />;
   } else if (phase === 'end') {
     table = host ? <Village state={state} moves={moves} /> : (
       <>
         <Ring state={state}>
           <h2 className={state.winner === 'village' ? 'ms-gold' : 'ms-red'}>{WINNERS[state.winner!]}</h2>
-          <button className="ms-button" onClick={() => setReport(true)}>Xem biên bản</button>
+          <button className="ms-button" onClick={() => setReport(true)}>{tr('Xem biên bản')}</button>
         </Ring>
         {report && <VillageReport state={state} title={WINNERS[state.winner!]} onClose={() => setReport(false)} />}
       </>
@@ -119,12 +118,12 @@ export function RoomTable({ state, moves, seat }: { state: RoomState; moves: Mov
   } else if (phase === 'day' || phase === 'dusk') {
     table = (
       <Ring state={state}>
-        <h2>{phase === 'day' ? 'Trời sáng rồi' : 'Làng đã quyết'}</h2>
-        <News state={state} when={phase === 'day' ? 'Đêm qua' : 'Chiều nay'} quiet />
+        <h2>{phase === 'day' ? tr('Trời sáng rồi') : tr('Làng đã quyết')}</h2>
+        <News state={state} when={phase === 'day' ? tr('Đêm qua') : tr('Chiều nay')} quiet />
       </Ring>
     );
   } else {
-    table = <Wait state={state} title={phase === 'vote' ? 'Cả làng chỉ tay' : 'Chọn trưởng làng'} hint="Máy chủ phòng bấm kết quả." />;
+    table = <Wait state={state} title={phase === 'vote' ? tr('Cả làng chỉ tay') : tr('Chọn trưởng làng')} hint={tr('Máy chủ phòng bấm kết quả.')} />;
   }
 
   return (

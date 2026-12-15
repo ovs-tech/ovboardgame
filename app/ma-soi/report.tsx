@@ -1,5 +1,6 @@
 'use client';
 // Biên bản làng sau khi ván ma sói kết thúc.
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -18,38 +19,36 @@ export function VillageReport({ state, title, onAgain, onRoles, onClose }: {
   const nights = chronicle(state.log ?? []);
   const url = appUrl('/ma-soi/');
   const text = [
-    `Ma sói: ${title}!`,
-    ...nights.map((n) => `Đêm ${n.night}: ${n.lines.join(' ')}`),
-    ...(actor ? [`Diễn sâu nhất: ${actor}`] : []),
+    tr('Ma sói: {0}!', title),
+    ...nights.map((n) => tr('Đêm {0}: {1}', n.night, n.lines.join(' '))),
+    ...(actor ? [tr('Diễn sâu nhất: {0}', actor)] : []),
   ].join('\n');
   return (
-    <Paper label="Biên bản làng" back="Xem vai cả làng" onBack={onClose}>
+    <Paper label={tr('Biên bản làng')} back={tr('Xem vai cả làng')} onBack={onClose}>
       <div className="report-head">
-        <p>Biên bản làng · Ma sói</p>
+        <p>{tr('Biên bản làng · Ma sói')}</p>
         <h2>{title}</h2>
       </div>
       <dl className="chronicle">
         {nights.map((n) => (
-          <div key={n.night}><dt>Đêm {n.night}</dt><dd>{n.lines.map((l, i) => <p key={i}>{l}</p>)}</dd></div>
+          <div key={n.night}><dt>{tr('Đêm {0}', n.night)}</dt><dd>{n.lines.map((l, i) => <p key={i}>{l}</p>)}</dd></div>
         ))}
       </dl>
       <div className="report-body">
         <div className="report-col">
-          <label className="actor">
-            Diễn sâu nhất:
-            <select value={actor} onChange={(e) => setActor(e.target.value)}>
-              <option value="">Làng bầu…</option>
+          <label className="actor">{tr('Diễn sâu nhất:')}<select value={actor} onChange={(e) => setActor(e.target.value)}>
+              <option value="">{tr('Làng bầu…')}</option>
               {Array.from({ length: state.players }, (_, i) => <option key={i}>{who(i)}</option>)}
             </select>
           </label>
-          <SendButton label="Gửi vào nhóm chat" text={text} url={url} />
+          <SendButton label={tr('Gửi vào nhóm chat')} text={text} url={url} />
         </div>
-        <Qr url={url} caption="Rủ làng khác chơi" />
+        <Qr url={url} caption={tr('Rủ làng khác chơi')} />
       </div>
       <div className="report-actions">
-        {onAgain && <button className="primary-btn" autoFocus onClick={onAgain}>Chơi lại</button>}
-        {onRoles && <button className="gold-btn" onClick={onRoles}>Đổi vai</button>}
-        <Link href="/" className="gold-btn">Cất hộp</Link>
+        {onAgain && <button className="primary-btn" autoFocus onClick={onAgain}>{tr('Chơi lại')}</button>}
+        {onRoles && <button className="gold-btn" onClick={onRoles}>{tr('Đổi vai')}</button>}
+        <Link href="/" className="gold-btn">{tr('Cất hộp')}</Link>
       </div>
     </Paper>
   );

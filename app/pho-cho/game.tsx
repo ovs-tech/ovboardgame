@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect } from 'react';
@@ -12,11 +13,11 @@ import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
 const RULES = [
-  'Buôn bán 10 ngày. Mỗi lượt làm tối đa 3 việc: mua, bán, hoặc giao một đơn hàng.',
-  'Mua theo giá chợ, mua xong giá lên 1. Bán được giá chợ trừ 1, bán xong giá tụt 1. Kho chứa 6 món.',
-  'Giao đơn: đủ đúng các món trên phiếu thì nhận tiền công, đơn mới treo lên.',
-  'Qua ngày, một món hút khách tăng giá, một món ế giảm giá.',
-  'Hết 10 ngày, hàng tồn bán xổ nửa giá. Ai nhiều tiền nhất thắng.',
+  tr('Buôn bán 10 ngày. Mỗi lượt làm tối đa 3 việc: mua, bán, hoặc giao một đơn hàng.'),
+  tr('Mua theo giá chợ, mua xong giá lên 1. Bán được giá chợ trừ 1, bán xong giá tụt 1. Kho chứa 6 món.'),
+  tr('Giao đơn: đủ đúng các món trên phiếu thì nhận tiền công, đơn mới treo lên.'),
+  tr('Qua ngày, một món hút khách tăng giá, một món ế giảm giá.'),
+  tr('Hết 10 ngày, hàng tồn bán xổ nửa giá. Ai nhiều tiền nhất thắng.'),
 ];
 const GOOD_ART = ['lua', 'gom', 'tra', 'phoHoi'] as const;
 const good = (g: number, key?: number) => <Glyph key={key} n={GOOD_ART[g]!} />;
@@ -39,32 +40,32 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">{who(p)}{isBot(p) && ' (máy)'} · {money} xu{winners.includes(p) && ' · Thắng!'}</p>
-            <p className="hint">Kho {stock[p]!.reduce((a, b) => a + b, 0)}/{ROOM}: {bundle(stock[p]!) || 'trống'}</p>
+            <p className="name">{who(p)}{isBot(p) && tr(' (máy)')} · {money} {tr('xu')}{winners.includes(p) && tr(' · Thắng!')}</p>
+            <p className="hint">{tr('Kho')} {stock[p]!.reduce((a, b) => a + b, 0)}/{ROOM}: {bundle(stock[p]!) || tr('trống')}</p>
             {human && p === turn && (
               <>
                 <div className="row bets">
-                  {GOODS.map((g, i) => <button key={i} className="chip-btn" disabled={!acts || money < prices[i]!} onClick={() => moves.buy!(i)}>Mua {good(i)}</button>)}
+                  {GOODS.map((g, i) => <button key={i} className="chip-btn" disabled={!acts || money < prices[i]!} onClick={() => moves.buy!(i)}>{tr('Mua {0}', good(i))}</button>)}
                 </div>
                 <div className="row bets">
-                  {GOODS.map((g, i) => <button key={i} className="chip-btn" disabled={!acts || !stock[p]![i]} onClick={() => moves.sell!(i)}>Bán {good(i)}</button>)}
+                  {GOODS.map((g, i) => <button key={i} className="chip-btn" disabled={!acts || !stock[p]![i]} onClick={() => moves.sell!(i)}>{tr('Bán {0}', good(i))}</button>)}
                 </div>
-                <button className="big small primary" onClick={() => moves.end!()}>Hết lượt (còn {acts} việc)</button>
+                <button className="big small primary" onClick={() => moves.end!()}>{tr('Hết lượt (còn {0} việc)', acts)}</button>
               </>
             )}
-            {over && p === 0 && !me && <button className="big small" onClick={rematch}>Chợ mới</button>}
+            {over && p === 0 && !me && <button className="big small" onClick={rematch}>{tr('Chợ mới')}</button>}
           </>
         ),
       }))}>
-      <p className="status">Ngày {day}/{DAYS}</p>
+      <p className="status">{tr('Ngày {0}/{1}', day, DAYS)}</p>
       <p className="hint">{news}</p>
       <div className="face-row">
-        {GOODS.map((g, i) => <span key={i} className="noble">{good(i)} {prices[i]} xu<small>{g.name}</small></span>)}
+        {GOODS.map((g, i) => <span key={i} className="noble">{good(i)} {prices[i]} {tr('xu')}<small>{g.name}</small></span>)}
       </div>
       <div className="face-row">
         {orders.map((o, i) => (
           <button key={i} className="face-card order" disabled={!human || !acts || !canFill(state, i)} onClick={() => moves.fill!(i)}>
-            <span>{bundle(o.need)}</span><b>{o.pay}</b><span>xu</span>
+            <span>{bundle(o.need)}</span><b>{o.pay}</b><span>{tr('xu')}</span>
           </button>
         ))}
       </div>

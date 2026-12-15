@@ -1,23 +1,24 @@
 // Đảo khai hoang: thu tài nguyên theo xúc xắc, dựng đường, làng, thành; đủ 10 điểm thì thắng.
+import { tr } from '../i18n';
 import { who } from '../names';
 import { COAST, EDGES, edgesAt, HEXES, neighbours, VERTICES } from './board.ts';
 
 export const RES = [
-  { name: 'Gỗ', icon: '🌲', color: '#3f7d46' },
-  { name: 'Gạch', icon: '🧱', color: '#c0653d' },
-  { name: 'Lúa', icon: '🌾', color: '#e0b84a' },
-  { name: 'Cừu', icon: '🐑', color: '#9ccf6b' },
-  { name: 'Quặng', icon: '⛰️', color: '#8a8f99' },
+  { name: tr('Gỗ'), icon: '🌲', color: '#3f7d46' },
+  { name: tr('Gạch'), icon: '🧱', color: '#c0653d' },
+  { name: tr('Lúa'), icon: '🌾', color: '#e0b84a' },
+  { name: tr('Cừu'), icon: '🐑', color: '#9ccf6b' },
+  { name: tr('Quặng'), icon: '⛰️', color: '#8a8f99' },
 ];
 export const DESERT = 5;
 export const COST = { road: [1, 1, 0, 0, 0], village: [1, 1, 1, 1, 0], city: [0, 0, 2, 0, 3], dev: [0, 0, 1, 1, 1] };
 export type Dev = 'linh' | 'diem' | 'duong' | 'mua' | 'docquyen';
 export const DEVS: Record<Dev, { name: string; icon: string }> = {
-  linh: { name: 'Lính canh', icon: '💂' },
-  diem: { name: 'Công trạng', icon: '🏅' },
-  duong: { name: 'Mở 2 đường', icon: '🛤️' },
-  mua: { name: 'Được mùa', icon: '🎁' },
-  docquyen: { name: 'Độc quyền', icon: '📜' },
+  linh: { name: tr('Lính canh'), icon: '💂' },
+  diem: { name: tr('Công trạng'), icon: '🏅' },
+  duong: { name: tr('Mở 2 đường'), icon: '🛤️' },
+  mua: { name: tr('Được mùa'), icon: '🎁' },
+  docquyen: { name: tr('Độc quyền'), icon: '📜' },
 };
 
 export interface Player {
@@ -187,7 +188,7 @@ export function road(s: State, e: number): State {
 export function roll(s: State, dice: number[]): State {
   if (s.over || s.phase !== 'roll') return s;
   const total = sum(dice);
-  const next: State = { ...s, dice, log: `${name(s.turn)} đổ được ${total}` };
+  const next: State = { ...s, dice, log: tr('{0} đổ được {1}', name(s.turn), total) };
   if (total === 7) {
     const players = s.players.map((pl) => ({ ...pl, discard: sum(pl.res) > 7 ? Math.floor(sum(pl.res) / 2) : 0 }));
     return { ...next, players, after: 'main', phase: players.some((pl) => pl.discard) ? 'discard' : 'robber' };
@@ -227,7 +228,7 @@ export function rob(s: State, shuffle: Shuffle, hex: number, from: number | null
   one[got] = 1;
   next.players = pay(next, from, one);
   next.players = gain(next, s.turn, one);
-  return { ...next, log: `${name(s.turn)} cướp một thẻ của ${name(from)}` };
+  return { ...next, log: tr('{0} cướp một thẻ của {1}', name(s.turn), name(from)) };
 }
 
 export function buyDev(s: State): State {
@@ -247,7 +248,7 @@ export function useDev(s: State, card: Dev, a = 0, b = 0): State {
   if (s.over || s.played || card === 'diem' || !pl.devs.includes(card) || (s.phase !== 'main' && !early)) return s;
   const devs = [...pl.devs];
   devs.splice(devs.indexOf(card), 1);
-  let next: State = { ...s, played: true, players: patch(s, p, { devs }), log: `${name(p)} dùng ${DEVS[card].name}` };
+  let next: State = { ...s, played: true, players: patch(s, p, { devs }), log: tr('{0} dùng {1}', name(p), DEVS[card].name) };
   if (card === 'linh') {
     next.players = patch(next, p, { knights: pl.knights + 1 });
     next = { ...next, after: early ? 'roll' : 'main', phase: 'robber' };
@@ -290,7 +291,7 @@ export const cancel = (s: State): State => (s.offer ? { ...s, offer: null } : s)
 export function accept(s: State, p: number): State {
   const o = s.offer;
   if (s.over || !o || p === s.turn || !s.players[p] || !afford(s, p, o.want) || !afford(s, s.turn, o.give)) return s;
-  let next: State = { ...s, offer: null, log: `${name(p)} đồng ý đổi` };
+  let next: State = { ...s, offer: null, log: tr('{0} đồng ý đổi', name(p)) };
   next.players = pay(next, s.turn, o.give);
   next.players = gain(next, s.turn, o.want);
   next.players = pay(next, p, o.want);

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import { Baloo_2, Be_Vietnam_Pro } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { bootData, bootScript } from '../lib/skin/skin';
+import { LangSync } from '../lib/i18n/react';
 import { OfflineReady } from './offline-ready';
 import { SkinSync } from './skin';
 import { TapSpark } from './skin-fx';
@@ -39,6 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         {children}
         <OfflineReady />
         <SkinSync />
+        <LangSync />
         <TapSpark />
       </body>
     </html>

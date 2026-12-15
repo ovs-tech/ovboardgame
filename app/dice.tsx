@@ -1,5 +1,6 @@
 'use client';
 // Xúc xắc 3D: giữ để lắc trong tay, thả ra để đổ.
+import { tr } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { feedback, unlockAudio } from '../lib/feedback';
 
@@ -56,7 +57,7 @@ export function DiceCup({ values, spin, enabled, onThrow }: {
   }, [shaking]);
   return (
     <button className={shaking ? 'cup shaking' : 'cup'} disabled={!enabled}
-      aria-label={`Xúc xắc ${values.join(' và ')}. Giữ để lắc, thả để đổ.`}
+      aria-label={tr('Xúc xắc {0}. Giữ để lắc, thả để đổ.', values.join(tr(' và ')))}
       onPointerDown={() => { unlockAudio(); setShaking(true); }}
       onPointerLeave={() => setShaking(false)}
       onPointerCancel={() => setShaking(false)}

@@ -1,5 +1,6 @@
 // Máy nghĩ: negamax cắt tỉa alpha-beta, đào sâu dần trong một khoảng thời gian, cho các game hai người mở bài.
 
+import { tr } from './i18n';
 export interface Searchable<S, M> {
   moves: (s: S) => M[]; // hết ván thì trả mảng rỗng
   apply: (s: S, m: M) => S;
@@ -8,7 +9,7 @@ export interface Searchable<S, M> {
   noisy?: (s: S, m: M) => number; // > 0 là nước ăn quân: xét trước, và xét tiếp ở đáy cây cho khỏi ăn hớ
 }
 
-const TIMEOUT = Symbol('hết giờ');
+const TIMEOUT = Symbol(tr('hết giờ'));
 const NOISY_DEPTH = 4;
 
 export function search<S, M>(root: S, side: number, game: Searchable<S, M>, { maxDepth = 8, ms = 600 } = {}): M | null {

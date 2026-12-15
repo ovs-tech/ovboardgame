@@ -1,6 +1,7 @@
 'use client';
 // Giao diện chung cho liêng và xì tố: nặn bài úp, tố bằng điểm ảo.
 
+import { tr } from '../lib/i18n';
 import { who } from '../lib/names';
 import { useEffect } from 'react';
 import { MAX_RAISES, RAISES, toCall, type State } from '../lib/betting';
@@ -49,11 +50,7 @@ function Round({ state, moves, isBot, seat, bot, faceUp, label }: Props & {
           active: mine || winners.includes(p),
           content: (
             <>
-              <p className="name">
-                {who(p)}{isBot(p) && ' (máy)'} · {scores[p]} điểm
-                {folded[p] ? ' · úp' : bets[p]! > 0 && !over ? ` · bỏ ${bets[p]}` : ''}
-                {showdown && !folded[p] && ` · ${label(hand)}`}{winners.includes(p) && ' · Thắng'}
-              </p>
+              <p className="name">{tr('{0}{1} · {2} điểm{3}{4}{5}', who(p), isBot(p) && tr(' (máy)'), scores[p], folded[p] ? tr(' · úp') : bets[p]! > 0 && !over ? tr(' · bỏ {0}', bets[p]) : '', showdown && !folded[p] && ` · ${label(hand)}`, winners.includes(p) && tr(' · Thắng'))}</p>
               <div className={`fan wrap${folded[p] ? ' folded' : ''}`}>
                 {hand.map((c, i) => ((showdown && !folded[p]) || faceUp(i)
                   ? <Card key={c} card={c} />
@@ -62,20 +59,20 @@ function Round({ state, moves, isBot, seat, bot, faceUp, label }: Props & {
               </div>
               {mine && !away && (
                 <div className="row bets">
-                  <button className="big small" onClick={() => moves.fold!()}>Úp</button>
-                  <button className="big small primary" onClick={() => moves.call!()}>{owe ? `Theo ${owe}` : 'Xem'}</button>
+                  <button className="big small" onClick={() => moves.fold!()}>{tr('Úp')}</button>
+                  <button className="big small primary" onClick={() => moves.call!()}>{owe ? `Theo ${owe}` : tr('Xem')}</button>
                   {state.raises < MAX_RAISES && RAISES.map((n) => (
-                    <button key={n} className="big small" onClick={() => moves.raise!(n)}>Tố {n}</button>
+                    <button key={n} className="big small" onClick={() => moves.raise!(n)}>{tr('Tố {0}', n)}</button>
                   ))}
                 </div>
               )}
-              {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={() => moves.again!()}>Chia bài</button>}
+              {over && (seat === null ? p === dealAt : seat === 0 && p === 0) && <button className="big small" onClick={() => moves.again!()}>{tr('Chia bài')}</button>}
             </>
           ),
         };
       })}>
-      <p className="status">Gà: {pot}</p>
-      {!over && <p className="hint">Tới {who(turn)}</p>}
+      <p className="status">{tr('Gà: {0}', pot)}</p>
+      {!over && <p className="hint">{tr('Tới {0}', who(turn))}</p>}
     </Table>
   );
 }

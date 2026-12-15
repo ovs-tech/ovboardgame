@@ -1,11 +1,12 @@
 'use client';
 // Menu phòng của máy chủ phòng: đặt tên, mời thêm, mời ra. Và ô tên dùng chung với máy khách.
+import { tr } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Qr, SendButton } from './report';
 
 export function NameField({ value, label, onSave }: { value: string; label: string; onSave: (name: string) => void }) {
   return (
-    <input className="name-field" key={value} defaultValue={value} placeholder={label} aria-label={`Tên ${label}`} maxLength={12}
+    <input className="name-field" key={value} defaultValue={value} placeholder={label} aria-label={tr('Tên {0}', label)} maxLength={12}
       enterKeyHint="done" onKeyDown={(e) => { if (e.key === 'Enter') e.currentTarget.blur(); }}
       onBlur={(e) => { if (e.target.value.trim() !== value) onSave(e.target.value); }} />
   );
@@ -30,29 +31,29 @@ export function RoomMenu({ names, live, guests, url, rename, kick, close }: {
   return (
     <dialog ref={ref} className="room-menu" onClose={close}>
       <header>
-        <strong>Phòng · đã vào {guests.length - waiting.length}/{guests.length}</strong>
-        <button className="link" onClick={close}>Đóng</button>
+        <strong>{tr('Phòng · đã vào {0}/{1}', guests.length - waiting.length, guests.length)}</strong>
+        <button className="link" onClick={close}>{tr('Đóng')}</button>
       </header>
       <ul>
         <li>
-          <NameField value={names[0]!} label="Người 1" onSave={(n) => rename(0, n)} />
-          <span>chủ phòng</span>
+          <NameField value={names[0]!} label={tr('Người 1')} onSave={(n) => rename(0, n)} />
+          <span>{tr('chủ phòng')}</span>
         </li>
         {guests.map((_, i) => (
           <li key={i}>
             <NameField value={names[i + 1]!} label={label(i + 1)} onSave={(n) => rename(i + 1, n)} />
             {live[i + 1]
-              ? <button className="link" onClick={() => { if (confirm(`Mời ${names[i + 1] || label(i + 1)} ra khỏi phòng?`)) kick(i + 1); }}>Mời ra</button>
-              : <button className="link" aria-pressed={invite === i + 1} onClick={() => setPicked(i + 1)}>Mã mời</button>}
+              ? <button className="link" onClick={() => { if (confirm(tr('Mời {0} ra khỏi phòng?', names[i + 1] || label(i + 1)))) kick(i + 1); }}>{tr('Mời ra')}</button>
+              : <button className="link" aria-pressed={invite === i + 1} onClick={() => setPicked(i + 1)}>{tr('Mã mời')}</button>}
           </li>
         ))}
       </ul>
       {invite !== undefined && (
         <div className="invite">
-          <Qr url={url(invite)} caption={`${names[invite] || label(invite)} quét`} />
-          <SendButton label="Gửi link" text={`Vào phòng, bạn là ${names[invite] || label(invite)}`} url={url(invite)} />
+          <Qr url={url(invite)} caption={tr('{0} quét', names[invite] || label(invite))} />
+          <SendButton label={tr('Gửi link')} text={tr('Vào phòng, bạn là {0}', names[invite] || label(invite))} url={url(invite)} />
           {/* Máy vào hụt vẫn giữ chỗ trong ván; mời ra để làm sạch ghế. */}
-          <button className="link" onClick={() => kick(invite)}>Làm trống ghế này</button>
+          <button className="link" onClick={() => kick(invite)}>{tr('Làm trống ghế này')}</button>
         </div>
       )}
     </dialog>

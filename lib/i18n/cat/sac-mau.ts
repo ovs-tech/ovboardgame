@@ -1,0 +1,33 @@
+// Bản dịch chữ của game "sac-mau" (en, zh, ja). Khoá là câu tiếng Việt gốc.
+import type { Cat } from '.';
+
+export default {
+  "Mỗi người 7 lá. Đánh lá cùng màu hoặc cùng số, cùng hình với lá trên cùng. Hết bài trước thì thắng.": ["Everyone gets 7 cards. Play a card matching the top card's colour, number or symbol. First to empty their hand wins.","每人 7 张牌。出与最上面那张同色、同数字或同图案的牌。最先出完手牌的人获胜。","全員7枚。一番上のカードと同じ色・数字・絵柄のカードを出します。最初に手札をなくした人の勝ち。"],
+  "⊘ người sau mất lượt. ⇄ đổi chiều (2 người thì như mất lượt). +2: người sau rút 2 và mất lượt.": ["⊘ the next player loses a turn. ⇄ reverses direction (with 2 players it acts like a skip). +2: the next player draws 2 and loses a turn.","⊘ 下家跳过一回合。⇄ 反转方向（2 人时等于跳过）。+2：下家抽 2 张并跳过回合。","⊘ 次の人は休み。⇄ 向きが逆転（2人ならスキップと同じ）。+2：次の人は2枚引いて休み。"],
+  "Lá đổi màu đánh lúc nào cũng được. Đổi màu +4 chỉ được đánh khi không còn lá nào đúng màu.": ["Wild cards can be played any time. Wild +4 may only be played when you have no card of the current colour.","变色牌随时可以出。变色 +4 只有在没有当前颜色的牌时才能出。","ワイルドはいつでも出せます。ワイルド+4は、今の色のカードを持っていないときだけ出せます。"],
+  "Không đánh được thì rút 1 lá; lá đó đánh được thì đánh luôn hoặc giữ lại.": ["If you can't play, draw 1 card; if it can be played, play it or keep it.","出不了就抽 1 张；抽到的牌能出就出，也可以留着。","出せないときは1枚引き、そのカードが出せるなら出すか持ち続けます。"],
+  "Trước khi đánh còn 1 lá phải bấm \"Còn một lá!\". Quên mà bị bắt trước khi người sau đi thì rút 2.": ["With 1 card left you must press \"One card left!\" before playing. Forget and get caught before the next player moves and you draw 2.","出牌前只剩 1 张时必须按“只剩一张！”。忘了并在下家行动前被抓到，要抽 2 张。","残り1枚になるときは出す前に「残り1枚！」を押します。忘れて次の人が動く前に指摘されたら2枚引きます。"],
+  "Mất lượt": ["Skip","跳过","スキップ"],
+  "8 lá": ["8 cards","8 张","8枚"],
+  "Người kế tiếp mất lượt. Chỉ đánh được khi cùng màu, hoặc lá trên cùng cũng là Mất lượt.": ["The next player loses a turn. Playable on the same colour, or on another Skip.","下家跳过一回合。可以出在同色牌或另一张跳过牌上。","次の人は休み。同じ色か、別のスキップの上に出せます。"],
+  "Đổi chiều": ["Reverse","反转","リバース"],
+  "Đảo chiều đi quanh bàn. Chơi 2 người thì người kia mất lượt.": ["Reverses the direction round the table. With 2 players the other loses a turn.","反转出牌方向。2 人时对方跳过一回合。","回る向きを逆にします。2人のときは相手が休み。"],
+  "Rút hai": ["Draw two","加两张","ドロー2"],
+  "Người kế tiếp rút 2 lá và mất lượt.": ["The next player draws 2 cards and loses a turn.","下家抽 2 张牌并跳过回合。","次の人は2枚引いて休み。"],
+  "Đổi màu": ["Wild","变色","ワイルド"],
+  "Đánh lúc nào cũng được, rồi chọn màu đi tiếp.": ["Playable any time, then choose the colour to continue with.","随时可出，然后选择接下来的颜色。","いつでも出せて、続ける色を選びます。"],
+  "Đổi màu +4": ["Wild +4","变色 +4","ワイルド+4"],
+  "Chọn màu đi tiếp, người kế tiếp rút 4 lá và mất lượt. Chỉ được đánh khi trên tay không còn lá nào đúng màu đang đi.": ["Choose the next colour; the next player draws 4 cards and loses a turn. Only playable when you have no card of the current colour.","选择接下来的颜色，下家抽 4 张牌并跳过回合。只有手里没有当前颜色的牌时才能出。","次の色を選び、次の人は4枚引いて休み。手札に今の色のカードがないときだけ出せます。"],
+  "Lá số": ["Number card","数字牌","数字カード"],
+  "76 lá": ["76 cards","76 张","76枚"],
+  "Không có phép. Đánh khi cùng màu hoặc cùng số với lá trên cùng.": ["No power. Play it on the same colour or the same number as the top card.","没有效果。出在与最上面那张同色或同数字的牌上。","特別な効果なし。一番上と同じ色か同じ数字に出せます。"],
+  "{0}{1} · {2} lá{3}{4}": ["{0}{1} · {2} cards{3}{4}","{0}{1} · {2} 张{3}{4}","{0}{1} · {2}枚{3}{4}"],
+  " · đã hô": [" · called"," · 已喊"," · 宣言済み"],
+  "Giữ lại": ["Keep it","留着","持っておく"],
+  "Còn một lá!": ["One card left!","只剩一张！","残り1枚！"],
+  "Bắt lỗi {0}": ["Catch {0}","抓{0}","{0}を指摘"],
+  "Màu đang đi: {0} {1}": ["Current colour: {0} {1}","当前颜色：{0} {1}","今の色：{0} {1}"],
+  "Bài sắc màu": ["Colour Cards","彩色牌","カラーカード"],
+  "Lá": ["Card","牌","カード"],
+  "Dương": ["Blue","蓝","青"],
+} satisfies Cat;

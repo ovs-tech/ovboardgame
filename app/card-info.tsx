@@ -1,5 +1,6 @@
 'use client';
 // Công dụng lá bài: dấu ? trên lá mở bản phóng to, tờ hướng dẫn liệt kê đủ từng lá.
+import { tr } from '../lib/i18n';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Rotation } from './table';
@@ -24,7 +25,7 @@ export function CardAsk({ doc, className = 'card-ask', children = '?' }: { doc: 
   const angle = useContext(Rotation);
   return (
     <>
-      <button type="button" className={className} aria-label={`Công dụng: ${doc.name}`} onClick={() => setOpen(true)}>{children}</button>
+      <button type="button" className={className} aria-label={tr('Công dụng: {0}', doc.name)} onClick={() => setOpen(true)}>{children}</button>
       {open && createPortal(
         <div className="card-pop-back" role="dialog" aria-modal="true" aria-label={doc.name} onClick={(e) => { e.stopPropagation(); setOpen(false); }}>
           <div className="card-pop" style={{ rotate: `${angle}deg` }}>
@@ -34,7 +35,7 @@ export function CardAsk({ doc, className = 'card-ask', children = '?' }: { doc: 
               {doc.tag && <small>{doc.tag}</small>}
             </div>
             <p>{doc.note}</p>
-            <button type="button" className="chip-btn" autoFocus>Đóng</button>
+            <button type="button" className="chip-btn" autoFocus>{tr('Đóng')}</button>
           </div>
         </div>,
         document.body,

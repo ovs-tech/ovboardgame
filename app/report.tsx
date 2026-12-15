@@ -1,5 +1,6 @@
 'use client';
 // Phần chung của biên bản và thư mời: tờ giấy, mã QR, gửi vào nhóm chat.
+import { tr } from '../lib/i18n';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { encode } from 'uqr';
 
@@ -29,7 +30,7 @@ export function Qr({ url, caption }: { url: string; caption: string }) {
   const path = data.flatMap((row, y) => row.map((on, x) => (on ? `M${x} ${y}h1v1h-1z` : ''))).join('');
   return (
     <figure className="qr">
-      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={`Mã QR: ${url}`} shapeRendering="crispEdges">
+      <svg viewBox={`0 0 ${size} ${size}`} role="img" aria-label={tr('Mã QR: {0}', url)} shapeRendering="crispEdges">
         <rect width={size} height={size} fill="#fff" />
         <path d={path} fill="#2a1d16" />
       </svg>
@@ -46,10 +47,10 @@ export function SendButton({ label, text, url }: { label: string; text: string; 
       if (navigator.share) await navigator.share({ text, url });
       else {
         await navigator.clipboard.writeText(`${text}\n${url}`);
-        setNote('Đã chép, dán vào nhóm chat nhé.');
+        setNote(tr('Đã chép, dán vào nhóm chat nhé.'));
       }
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setNote(`Không gửi được. Link: ${url}`);
+      if ((e as Error).name !== 'AbortError') setNote(tr('Không gửi được. Link: {0}', url));
     }
   };
   return (

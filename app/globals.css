@@ -195,6 +195,19 @@ input.pull-tab { width: 200px; user-select: text; }
 .open-box strong { display: block; font: 800 24px var(--display); }
 .open-box b { font: 800 22px var(--display); padding: 12px 28px; border-radius: 14px; background: var(--accent); color: #fff; }
 
+/* Tối nay chơi gì: gợi ý theo giờ */
+.tonight { display: flex; flex-direction: column; gap: 12px; padding: 16px clamp(14px, 3vw, 24px); border-radius: 18px; background: var(--wood-2); border: 2px solid var(--gold); }
+.tonight-sub { margin: 0; font-size: 17px; line-height: 1.5; color: var(--gold); }
+.tonight-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 12px; align-items: stretch; }
+.tonight-card { --side: color-mix(in srgb, var(--box) 55%, #000); display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 14px; background: var(--paper); color: var(--ink); border-left: 10px solid var(--box); box-shadow: 0 8px 16px rgba(0,0,0,.4); text-decoration: none; transition: translate .2s; }
+.tonight-card:hover, .tonight-card:focus-visible { translate: 0 -4px; }
+.tonight-cover { flex: none; width: 64px; height: auto; aspect-ratio: 23 / 29; border-radius: 4px; }
+.tonight-card span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.tonight-card strong { font: 800 20px var(--display); color: var(--box); }
+.tonight-card em { font-style: normal; font-weight: 600; font-size: 15px; }
+.tonight-card small { font-size: 13px; color: var(--muted); }
+.tonight-dice { align-self: center; justify-self: start; }
+
 /* Mặt sau hộp */
 .back-screen { max-width: 1000px; }
 .box-back { width: 100%; display: flex; flex-direction: column; gap: 20px; padding: clamp(20px, 4vw, 48px); border-radius: 20px; background: var(--paper); color: var(--ink); border-right: 18px solid var(--box); box-shadow: 0 30px 60px rgba(0,0,0,.55); }
@@ -769,3 +782,10 @@ button:disabled { cursor: default; }
 .ship .blk { width: 11px; height: 11px; border-radius: 2px; background: currentColor; }
 .ship b { margin-left: 4px; font-size: 13px; }
 .big.small.ship[aria-pressed='true'] { background: var(--gold); color: var(--ink); }
+/* Chú thích tên hộp trên kệ (bìa không dịch). Chỉ hiện khi rê chuột hoặc focus bàn phím. */
+.slot { position: relative; }
+.box-tip { position: absolute; left: 50%; bottom: 100%; z-index: 5; translate: -50% 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 12px; border-radius: 10px; background: #1b130c; color: #fff; border: 1px solid var(--gold); box-shadow: 0 6px 16px #0008; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s, translate .15s; }
+.box-tip b { font-size: 15px; }
+.box-tip small { font-size: 12px; opacity: .7; }
+@media (hover: hover) { .slot:hover .box-tip { opacity: 1; translate: -50% 0; } }
+.slot:focus-within .box-tip { opacity: 1; translate: -50% 0; }

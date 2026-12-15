@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { botSeat } from '../../lib/bot';
@@ -78,7 +79,7 @@ export function Game() {
   return (
     // Luật trong phòng là luật nhà của máy chủ phòng.
     <RoomScreen game={CaNguaRoom} setupData={options} rules={rulesText(options)} room={room} leave={leave}
-      guests={Array.from({ length: room.devices - 1 }, (_, i) => `Người ${i + 2}`)}>
+      guests={Array.from({ length: room.devices - 1 }, (_, i) => tr('Người {0}', i + 2))}>
       {(G, moves, meta) => <Play net={{ G, moves, meta, seat: room.seat, count: room.devices }} />}
     </RoomScreen>
   );
@@ -182,7 +183,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
   // Mở từ link người khác gửi: hỏi trước khi đổi luật của mình.
   const answer = (house: Options | null) => {
     if (house) {
-      if (match && !confirm('Bỏ ván đang chơi?')) return;
+      if (match && !confirm(tr('Bỏ ván đang chơi?'))) return;
       setSettings({ ...settings, ...house });
       start(null);
     }
@@ -201,10 +202,10 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
         house={<HouseRules settings={settings} onChange={setSettings} />}
         onRoom={onRoom}
         mode={(humans) => (
-            <Chips label="Kiểu chơi (tự chọn theo số người)" value={layoutChoice} onChange={setLayoutChoice}
+            <Chips label={tr('Kiểu chơi (tự chọn theo số người)')} value={layoutChoice} onChange={setLayoutChoice}
               options={humans === 1
-                ? [['Một mình', 'table'], ['Dùng nút (TV)', 'remote']]
-                : [['Đặt giữa bàn', 'table'], ...(landscape ? [['Ngồi hai bên', 'sides'] as [string, Layout]] : []), ['Dùng nút (TV)', 'remote']]} />
+                ? [[tr('Một mình'), 'table'], [tr('Dùng nút (TV)'), 'remote']]
+                : [[tr('Đặt giữa bàn'), 'table'], ...(landscape ? [[tr('Ngồi hai bên'), 'sides'] as [string, Layout]] : []), [tr('Dùng nút (TV)'), 'remote']]} />
         )}
         onOpen={({ players, bots }) => start(players, { ...options, bots, layout: layoutChoice })} />
       </>
@@ -218,13 +219,13 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
   else if (rolling && last) faces.current[color] = last;
   const remote = layout === 'remote';
   const status =
-    rolling ? 'Đang đổ…'
-    : botTurn ? 'Máy đang đi…'
-    : away ? 'Đang đi…'
-    : state.dice === null ? (remote ? 'Bấm OK để đổ' : 'Giữ để lắc, thả để đổ')
-    : moves.length === 0 ? 'Không đi được'
-    : moves.length === 1 && autoMove ? 'Đang đi…'
-    : remote ? 'Chọn ngựa để đi' : 'Kéo ngựa tới ô của nó';
+    rolling ? tr('Đang đổ…')
+    : botTurn ? tr('Máy đang đi…')
+    : away ? tr('Đang đi…')
+    : state.dice === null ? (remote ? tr('Bấm OK để đổ') : tr('Giữ để lắc, thả để đổ'))
+    : moves.length === 0 ? tr('Không đi được')
+    : moves.length === 1 && autoMove ? tr('Đang đi…')
+    : remote ? tr('Chọn ngựa để đi') : tr('Kéo ngựa tới ô của nó');
 
   const winnerSeat = state.winner === null ? -1 : state.players.indexOf(state.winner);
   const solo = botsOf(match) === match.numPlayers - 1 && !remote;
@@ -236,7 +237,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
       enabled={mine && canRoll && !botTurn} onThrow={roll} />
   );
   const winButton = over && rematch && (
-    <button className="primary-btn" onClick={rematch}>{colorName(state.players, state.winner!)} thắng! Chơi lại</button>
+    <button className="primary-btn" onClick={rematch}>{tr('{0} thắng! Chơi lại', colorName(state.players, state.winner!))}</button>
   );
   const board = (
     <Board state={state} horses={horses!} busy={busy || botTurn || away} selected={remote ? selected : undefined}
@@ -250,22 +251,22 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
         {board}
         <aside className="panel">
           <div>
-            <h2 style={{ color: COLORS[over ? state.winner! : color] }}>{over ? `${colorName(state.players, state.winner!)} thắng!` : `Lượt ${colorName(state.players, color)}`}</h2>
+            <h2 style={{ color: COLORS[over ? state.winner! : color] }}>{over ? tr('{0} thắng!', colorName(state.players, state.winner!)) : tr('Lượt {0}', colorName(state.players, color))}</h2>
             {!over && (
               <p className="big-text" aria-live="polite">
-                {state.dice && !rolling && <>Đổ được {state.dice.join(' + ')}.<br /></>}{status}
+                {state.dice && !rolling && <>{tr('Đổ được {0}.', state.dice.join(' + '))}<br /></>}{status}
               </p>
             )}
           </div>
           {!over && cup(color, true)}
           <div className="remote">
             <div>
-              <button aria-label="Ngựa trước" disabled={!canPick} onClick={() => cycle(-1)}>◀</button>
-              <button aria-label="Ngựa sau" disabled={!canPick} onClick={() => cycle(1)}>▶</button>
+              <button aria-label={tr('Ngựa trước')} disabled={!canPick} onClick={() => cycle(-1)}>◀</button>
+              <button aria-label={tr('Ngựa sau')} disabled={!canPick} onClick={() => cycle(1)}>▶</button>
             </div>
             {over ? winButton : (
               <button className="ok" disabled={botTurn || !(canRoll || canPick)} onClick={ok}>
-                {state.dice === null ? 'OK: đổ xúc xắc' : 'OK: đi ngựa này'}
+                {state.dice === null ? tr('OK: đổ xúc xắc') : tr('OK: đi ngựa này')}
               </button>
             )}
           </div>
@@ -285,19 +286,17 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
             {state.players.slice(1).map((c, i) => (
               <li key={c} className={state.turn === i + 1 && !over ? 'active' : undefined}>
                 <span style={{ background: COLORS[c] }} />
-                <strong>Máy {NAMES[c]}</strong>
-                <small>{state.turn === i + 1 && !over ? (rolling ? 'Đang đổ…' : 'Đang đi…') : 'Chờ lượt'}</small>
+                <strong>{tr('Máy {0}', NAMES[c])}</strong>
+                <small>{state.turn === i + 1 && !over ? (rolling ? tr('Đang đổ…') : tr('Đang đi…')) : tr('Chờ lượt')}</small>
               </li>
             ))}
           </ul>
           <div className="mine" style={{ '--seat': COLORS[state.players[0]!] } as React.CSSProperties}>
-            <h2>{over ? (winnerSeat === 0 ? 'Bạn thắng!' : 'Máy thắng') : botTurn ? 'Máy đang đi' : 'Lượt của bạn'}</h2>
+            <h2>{over ? (winnerSeat === 0 ? tr('Bạn thắng!') : tr('Máy thắng')) : botTurn ? tr('Máy đang đi') : tr('Lượt của bạn')}</h2>
             {!over && cup(state.players[0]!, !botTurn)}
             {!over && !botTurn && <p className="hint" aria-live="polite">{status}</p>}
             {winButton}
-            <button className="outline-btn" disabled={!canUndo} onClick={() => { client.moves.undo!(); reset(); }}>
-              Đi lại nước vừa rồi
-            </button>
+            <button className="outline-btn" disabled={!canUndo} onClick={() => { client.moves.undo!(); reset(); }}>{tr('Đi lại nước vừa rồi')}</button>
           </div>
         </aside>
       </div>
@@ -317,9 +316,9 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
         angle: sideways ? (at.endsWith('l') ? 90 : -90) : undefined,
         content: (
           <>
-            <p className="name">{colorName(state.players, c)}{isBot(seat) && ' (máy)'}</p>
+            <p className="name">{colorName(state.players, c)}{isBot(seat) && tr(' (máy)')}</p>
             {mine && cup(c, true)}
-            {!over && <p className="hint" aria-live={mine ? 'polite' : undefined}>{mine ? status : 'Chờ lượt'}</p>}
+            {!over && <p className="hint" aria-live={mine ? 'polite' : undefined}>{mine ? status : tr('Chờ lượt')}</p>}
             {over && seat === endAt && winButton}
           </>
         ),
@@ -337,8 +336,8 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
   );
   if (net) return body;
   return (
-    <Frame title="Cờ cá ngựa" how={rulesText(state.options)} over={over} onNew={() => start(null)}>
-      {botsOf(match!) > 0 && !over && <TurnBanner text={`Lượt ${colorName(state.players, state.players[state.turn]!)}${isBot(state.turn) ? ' (máy)' : ''}`} />}
+    <Frame title={tr('Cờ cá ngựa')} how={rulesText(state.options)} over={over} onNew={() => start(null)}>
+      {botsOf(match!) > 0 && !over && <TurnBanner text={tr('Lượt {0}{1}', colorName(state.players, state.players[state.turn]!), isBot(state.turn) ? tr(' (máy)') : '')} />}
       {body}
       {inviteSheet}
     </Frame>

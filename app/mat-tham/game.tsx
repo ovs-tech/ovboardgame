@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -13,10 +14,10 @@ import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
 const RULES = [
-  '24 thẻ: số 0–11, hai màu đen trắng. Mỗi người giữ một hàng thẻ kín xếp tăng dần từ trái sang, cùng số thì đen trước.',
-  'Đầu lượt rút một thẻ, rồi chỉ một thẻ kín của người khác và đoán số. Màu thì ai cũng thấy.',
-  'Đoán trúng: thẻ đó bị lật, được đoán tiếp hoặc thôi (thẻ vừa rút cắm vào hàng, vẫn kín).',
-  'Đoán trật: thẻ vừa rút cắm vào hàng và bị lật. Ai bị lật hết thì thua.',
+  tr('24 thẻ: số 0–11, hai màu đen trắng. Mỗi người giữ một hàng thẻ kín xếp tăng dần từ trái sang, cùng số thì đen trước.'),
+  tr('Đầu lượt rút một thẻ, rồi chỉ một thẻ kín của người khác và đoán số. Màu thì ai cũng thấy.'),
+  tr('Đoán trúng: thẻ đó bị lật, được đoán tiếp hoặc thôi (thẻ vừa rút cắm vào hàng, vẫn kín).'),
+  tr('Đoán trật: thẻ vừa rút cắm vào hàng và bị lật. Ai bị lật hết thì thua.'),
 ];
 
 function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
@@ -40,7 +41,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">{who(p)}{isBot(p) && ' (máy)'}{winner === p && ' · Thắng!'}</p>
+            <p className="name">{who(p)}{isBot(p) && tr(' (máy)')}{winner === p && tr(' · Thắng!')}</p>
             <div className="row spies">
               {hand.map((t, i) => (
                 <button key={t.card} disabled={!human || p === turn || t.shown} aria-pressed={aim?.[0] === p && aim[1] === i} onClick={() => setAim([p, i])}>
@@ -49,17 +50,17 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
               ))}
             </div>
             {!over && own(p) && (
-              <Peek turnKey={turn} label="Xem hàng của tôi">
+              <Peek turnKey={turn} label={tr('Xem hàng của tôi')}>
                 <div className="row spies">{hand.map((t) => <span key={t.card}>{face(t.card, String(numberOf(t.card)))}</span>)}</div>
-                {p === turn && drawn !== null && <p className="hint">Vừa rút: {face(drawn, String(numberOf(drawn)))}</p>}
+                {p === turn && drawn !== null && <p className="hint">{tr('Vừa rút: {0}', face(drawn, String(numberOf(drawn))))}</p>}
               </Peek>
             )}
-            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>Ván mới</button>}
+            {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
           </>
         ),
       }))}>
       <GameLog lines={[log]} />
-      <p className="hint">Chạm một thẻ kín của người khác để đoán · nọc {deck.length}</p>
+      <p className="hint">{tr('Chạm một thẻ kín của người khác để đoán · nọc {0}', deck.length)}</p>
       {human && aim && (
         <div className="face-row">
           {Array.from({ length: 12 }, (_, n) => (
@@ -67,7 +68,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           ))}
         </div>
       )}
-      {human && hit && <button className="big small" onClick={() => moves.stop!()}>Thôi, hết lượt</button>}
+      {human && hit && <button className="big small" onClick={() => moves.stop!()}>{tr('Thôi, hết lượt')}</button>}
     </Table>
   );
 }

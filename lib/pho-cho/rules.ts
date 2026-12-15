@@ -1,9 +1,10 @@
 // Phố chợ: mua rẻ bán đắt, giao đơn cho khách. Sau 10 ngày ai nhiều tiền nhất thắng.
+import { tr } from '../i18n';
 export const GOODS = [
-  { name: 'Lụa', icon: '🧵' },
-  { name: 'Gốm', icon: '🏺' },
-  { name: 'Trà', icon: '🍵' },
-  { name: 'Đèn', icon: '🏮' },
+  { name: tr('Lụa'), icon: '🧵' },
+  { name: tr('Gốm'), icon: '🏺' },
+  { name: tr('Trà'), icon: '🍵' },
+  { name: tr('Đèn'), icon: '🏮' },
 ];
 export const DAYS = 10, ROOM = 6, ACTIONS = 3, TOP = 9;
 export interface Order { need: number[]; pay: number }
@@ -36,7 +37,7 @@ export function deal(count: number, roll: Roll): State {
     stock: Array.from({ length: count }, () => [0, 0, 0, 0]),
     coins: Array(count).fill(15),
     orders: [order(roll), order(roll), order(roll)],
-    day: 1, acts: ACTIONS, news: 'Chợ mở cửa', turn: 0, winners: [], over: false,
+    day: 1, acts: ACTIONS, news: tr('Chợ mở cửa'), turn: 0, winners: [], over: false,
   };
 }
 
@@ -95,5 +96,5 @@ export function end(s: State, roll: Roll): State {
   const cold = (hot + 1 + ((roll() - 1) % 3)) % 4;
   const rise = 1 + ((roll() - 1) % 3);
   const prices = s.prices.map((v, g) => Math.max(1, Math.min(TOP, v + (g === hot ? rise : g === cold ? -rise : 0))));
-  return { ...s, turn, prices, day: s.day + 1, acts: ACTIONS, news: `${GOODS[hot]!.name} hút khách, ${GOODS[cold]!.name} ế` };
+  return { ...s, turn, prices, day: s.day + 1, acts: ACTIONS, news: tr('{0} hút khách, {1} ế', GOODS[hot]!.name, GOODS[cold]!.name) };
 }

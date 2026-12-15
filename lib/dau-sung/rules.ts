@@ -1,9 +1,10 @@
 // Đấu súng miền biên: vai ẩn, bắn nhau theo tầm. Hàm thuần.
+import { tr } from '../i18n';
 import { who } from '../names';
 import { CARDS, CUONG, DECK, HAU, HEROES, KEN, LANG, LE, LI, MA, THUNG, TRANG, TRUM, XA, type Kind } from './cards.ts';
 
 export type Role = 'canhsat' | 'pho' | 'cuop' | 'phan';
-export const ROLE_NAMES: Record<Role, string> = { canhsat: 'Cảnh trưởng', pho: 'Cảnh phó', cuop: 'Cướp', phan: 'Kẻ hai mang' };
+export const ROLE_NAMES: Record<Role, string> = { canhsat: tr('Cảnh trưởng'), pho: tr('Cảnh phó'), cuop: tr('Cướp'), phan: tr('Kẻ hai mang') };
 
 export interface Player {
   role: Role;
@@ -93,11 +94,11 @@ const isGun = (k: Kind) => CARDS[k].range !== undefined;
 function damage(s: State, p: number, n: number, by: number | null, shuffle: Shuffle) {
   const pl = s.players[p]!;
   pl.life -= n;
-  say(s, `${name(p)} mất ${n} máu`);
+  say(s, tr('{0} mất {1} máu', name(p), n));
   while (pl.life <= 0 && alive(s).length >= 2 && pl.hand.includes('ruou')) {
     toss(s, p, 'ruou');
     pl.life++;
-    say(s, `${name(p)} nốc rượu gượng dậy`);
+    say(s, tr('{0} nốc rượu gượng dậy', name(p)));
   }
   if (pl.life > 0) {
     if (pl.hero === LI) take(s, p, n, shuffle);
@@ -108,7 +109,7 @@ function damage(s: State, p: number, n: number, by: number | null, shuffle: Shuf
     return;
   }
   pl.life = 0;
-  say(s, `${name(p)} gục, là ${ROLE_NAMES[pl.role]}`);
+  say(s, tr('{0} gục, là {1}', name(p), ROLE_NAMES[pl.role]));
   const loot = [...pl.hand, ...pl.gear];
   pl.hand = [];
   pl.gear = [];
@@ -128,8 +129,8 @@ function damage(s: State, p: number, n: number, by: number | null, shuffle: Shuf
 
 function judge(s: State) {
   const left = alive(s).map((p) => s.players[p]!.role);
-  if (!left.includes('canhsat')) s.winner = left.length === 1 && left[0] === 'phan' ? 'Kẻ hai mang' : 'Bọn cướp';
-  else if (!left.includes('cuop') && !left.includes('phan')) s.winner = 'Phe Cảnh trưởng';
+  if (!left.includes('canhsat')) s.winner = left.length === 1 && left[0] === 'phan' ? tr('Kẻ hai mang') : tr('Bọn cướp');
+  else if (!left.includes('cuop') && !left.includes('phan')) s.winner = tr('Phe Cảnh trưởng');
   if (s.winner) {
     s.over = true;
     s.pending = null;
@@ -148,7 +149,7 @@ function advance(s: State, shuffle: Shuffle) {
       pl.gear.splice(pl.gear.indexOf('thuocno'), 1);
       if (flip(shuffle, 6)) {
         s.discard.push('thuocno');
-        say(s, `Thuốc nổ phát nổ ở ${name(at)}!`);
+        say(s, tr('Thuốc nổ phát nổ ở {0}!', name(at)));
         damage(s, at, 3, null, shuffle);
         if (pl.life <= 0) continue;
       } else {
@@ -161,10 +162,10 @@ function advance(s: State, shuffle: Shuffle) {
       pl.gear.splice(pl.gear.indexOf('traigiam'), 1);
       s.discard.push('traigiam');
       if (!flip(shuffle, 4)) {
-        say(s, `${name(at)} ngồi trại giam, mất lượt`);
+        say(s, tr('{0} ngồi trại giam, mất lượt', name(at)));
         continue;
       }
-      say(s, `${name(at)} vượt ngục`);
+      say(s, tr('{0} vượt ngục', name(at)));
     }
     take(s, at, 2, shuffle);
     return;
@@ -185,7 +186,7 @@ function barrel(s: State, shuffle: Shuffle) {
   const tries = Number(pl.gear.includes('thung')) + Number(pl.hero === THUNG);
   for (let i = 0; i < tries; i++) {
     if (!flip(shuffle, 4)) continue;
-    say(s, `${name(p.queue[0]!)} nấp sau thùng gỗ`);
+    say(s, tr('{0} nấp sau thùng gỗ', name(p.queue[0]!)));
     if (--p.need === 0) return advanceQueue(s, shuffle);
   }
 }
@@ -240,7 +241,7 @@ export function play(state: State, shuffle: Shuffle, kind: Kind, target = -1, pi
   const me = s.players[s.turn]!;
   const others = clockwise(s, s.turn).slice(1);
   me.hand.splice(me.hand.indexOf(kind), 1);
-  say(s, `${name(s.turn)} dùng ${CARDS[kind].name}${target >= 0 ? ` vào ${name(target)}` : ''}`);
+  say(s, tr('{0} dùng {1}{2}', name(s.turn), CARDS[kind].name, target >= 0 ? tr(' vào {0}', name(target)) : ''));
   if (CARDS[kind].gear) {
     if (kind === 'traigiam') s.players[target]!.gear.push(kind);
     else {

@@ -1,3 +1,4 @@
+import { tr } from '../i18n';
 import { who } from '../names';
 // Luật cờ tỉ phú (bản tự thiết kế, địa danh Việt Nam): hàm thuần. Máy làm ngân hàng.
 
@@ -9,17 +10,17 @@ export type Square =
 
 const city = (name: string, price: number, group: number): Square => ({ kind: 'city', name, price, group });
 const port = (name: string): Square => ({ kind: 'port', name, price: 150 });
-const chance: Square = { kind: 'chance', name: 'Cơ hội' };
+const chance: Square = { kind: 'chance', name: tr('Cơ hội') };
 
 export const SQUARES: Square[] = [
-  { kind: 'start', name: 'Xuất phát' },
-  city('Cà Mau', 60, 0), city('Cần Thơ', 70, 0), chance, city('Vũng Tàu', 100, 1), port('Bến xe'), city('Biên Hoà', 110, 1),
-  { kind: 'rest', name: 'Trà đá' },
-  city('Đà Lạt', 130, 2), chance, city('Nha Trang', 140, 2), port('Ga tàu'), city('Pleiku', 150, 2), { kind: 'tax', name: 'Thuế', amount: 100 },
-  { kind: 'rest', name: 'Nghỉ mát' },
-  city('Đà Nẵng', 180, 3), city('Hội An', 190, 3), chance, city('Huế', 200, 3), port('Cảng'), city('Vinh', 210, 4),
-  { kind: 'jam', name: 'Kẹt xe' },
-  city('Hạ Long', 230, 4), chance, city('Hải Phòng', 260, 5), port('Sân bay'), city('Hà Nội', 300, 5), city('TP.HCM', 320, 5),
+  { kind: 'start', name: tr('Xuất phát') },
+  city(tr('Cà Mau'), 60, 0), city(tr('Cần Thơ'), 70, 0), chance, city(tr('Vũng Tàu'), 100, 1), port(tr('Bến xe')), city(tr('Biên Hoà'), 110, 1),
+  { kind: 'rest', name: tr('Trà đá') },
+  city(tr('Đà Lạt'), 130, 2), chance, city(tr('Nha Trang'), 140, 2), port(tr('Ga tàu')), city(tr('Pleiku'), 150, 2), { kind: 'tax', name: tr('Thuế'), amount: 100 },
+  { kind: 'rest', name: tr('Nghỉ mát') },
+  city(tr('Đà Nẵng'), 180, 3), city(tr('Hội An'), 190, 3), chance, city(tr('Huế'), 200, 3), port(tr('Cảng')), city(tr('Vinh'), 210, 4),
+  { kind: 'jam', name: tr('Kẹt xe') },
+  city(tr('Hạ Long'), 230, 4), chance, city(tr('Hải Phòng'), 260, 5), port(tr('Sân bay')), city(tr('Hà Nội'), 300, 5), city('TP.HCM', 320, 5),
 ];
 
 export const START_MONEY = 1000;
@@ -29,8 +30,8 @@ export const ROUNDS = 20;
 
 /** Thẻ cơ hội: cộng/trừ tiền. */
 export const CARDS: [string, number][] = [
-  ['Trúng vé số', 120], ['Lì xì Tết', 60], ['Bán được mẻ cà phê', 90], ['Được hoàn thuế', 40],
-  ['Đám cưới bạn thân', -50], ['Sửa xe máy', -40], ['Phạt không đội mũ bảo hiểm', -70], ['Mời cả xóm đi nhậu', -100],
+  [tr('Trúng vé số'), 120], [tr('Lì xì Tết'), 60], [tr('Bán được mẻ cà phê'), 90], [tr('Được hoàn thuế'), 40],
+  [tr('Đám cưới bạn thân'), -50], [tr('Sửa xe máy'), -40], [tr('Phạt không đội mũ bảo hiểm'), -70], [tr('Mời cả xóm đi nhậu'), -100],
 ];
 
 export type State = {
@@ -109,16 +110,16 @@ function cover(s: State, seat: number): State {
     const i = mine[0];
     if (i === undefined) {
       // ponytail: chủ đất vẫn nhận đủ tiền thuê, ngân hàng chịu phần thiếu.
-      return say({ ...s, out: set(s.out, seat, true) }, `${who(seat)} phá sản.`);
+      return say({ ...s, out: set(s.out, seat, true) }, tr('{0} phá sản.', who(seat)));
     }
     s = pay(s, seat, worth(s, i) / 2);
-    s = say({ ...s, owner: set(s.owner, i, null), houses: set(s.houses, i, 0) }, `Bán ${SQUARES[i]!.name}.`);
+    s = say({ ...s, owner: set(s.owner, i, null), houses: set(s.houses, i, 0) }, tr('Bán {0}.', SQUARES[i]!.name));
   }
   return s;
 }
 
 function finish(s: State, winner: number): State {
-  return say({ ...s, over: true, winner, dice: null, phase: 'roll' }, `${who(winner)} thắng!`);
+  return say({ ...s, over: true, winner, dice: null, phase: 'roll' }, tr('{0} thắng!', who(winner)));
 }
 
 /** Chuyển lượt: tự bỏ qua người phá sản và người đang mất lượt. */
@@ -132,7 +133,7 @@ function endTurn(s: State): State {
     if (s.out[turn]) continue;
     if (!skip[turn]) break;
     skip = set(skip, turn, false);
-    s = say(s, `${who(turn)} mất lượt.`);
+    s = say(s, tr('{0} mất lượt.', who(turn)));
   }
   if (round > ROUNDS) return finish(s, alive.reduce((best, p) => (assets(s, p) > assets(s, best) ? p : best)));
   return { ...s, turn, round, skip, dice: null, phase: 'roll' };
@@ -150,18 +151,18 @@ export function move(s: State, card: number): State {
   const raw = s.pos[seat]! + s.dice!.reduce((a, b) => a + b, 0);
   const to = raw % SQUARES.length;
   s = { ...s, pos: set(s.pos, seat, to) };
-  if (raw >= SQUARES.length) s = say(pay(s, seat, SALARY), `Qua Xuất phát, nhận ${SALARY}.`);
+  if (raw >= SQUARES.length) s = say(pay(s, seat, SALARY), tr('Qua Xuất phát, nhận {0}.', SALARY));
   const square = SQUARES[to]!;
   const owner = s.owner[to];
-  if (square.kind === 'tax') s = say(pay(s, seat, -square.amount), `Đóng thuế ${square.amount}.`);
-  if (square.kind === 'jam') s = say({ ...s, skip: set(s.skip, seat, true) }, 'Kẹt xe, mất lượt sau.');
+  if (square.kind === 'tax') s = say(pay(s, seat, -square.amount), tr('Đóng thuế {0}.', square.amount));
+  if (square.kind === 'jam') s = say({ ...s, skip: set(s.skip, seat, true) }, tr('Kẹt xe, mất lượt sau.'));
   if (square.kind === 'chance') {
     const [text, amount] = CARDS[card % CARDS.length]!;
     s = say(pay(s, seat, amount), `${text}: ${amount > 0 ? '+' : ''}${amount}.`);
   }
   if (owner !== null && owner !== undefined && owner !== seat) {
     const due = rent(s, to);
-    s = say(pay(pay(s, seat, -due), owner, due), `Trả ${who(owner)} ${due} tiền thuê ${square.name}.`);
+    s = say(pay(pay(s, seat, -due), owner, due), tr('Trả {0} {1} tiền thuê {2}.', who(owner), due, square.name));
   }
   s = cover(s, seat);
   return !s.out[seat] && offer(s) ? { ...s, phase: 'buy' } : endTurn(s);
@@ -179,7 +180,7 @@ export function decide(s: State, yes: boolean): State {
     ...pay(s, seat, -price),
     owner: set(s.owner, i, seat),
     houses: built ? set(s.houses, i, s.houses[i]! + 1) : s.houses,
-    note: `${who(seat)} ${built ? 'xây nhà ở' : 'mua'} ${SQUARES[i]!.name}.`,
+    note: `${who(seat)} ${built ? tr('xây nhà ở') : 'mua'} ${SQUARES[i]!.name}.`,
   };
   return endTurn(next);
 }
