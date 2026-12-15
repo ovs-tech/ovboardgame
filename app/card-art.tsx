@@ -190,6 +190,13 @@ const G = {
   ladder: <>{P('M14 3L10 45M34 3L38 45', 'none', 4)}{[10, 19, 28, 37].map((y) => <g key={y}>{P(`M13 ${y}H35`, 'none', 3)}</g>)}</>,
   door: <>{P('M11 45V14Q24 0 37 14V45Z', WOOD)}{P('M24 8V45', 'none', 1.8)}{dot(20, 29, 2.4, GOLD)}{dot(28, 29, 2.4, GOLD)}</>,
   kite: <>{P('M24 2L40 18L24 36L8 18Z', RED)}{P('M24 2V36M8 18H40', 'none', 1.8)}{P('M24 36q-10 4 0 8t-4 4', 'none')}</>,
+  // Nội gián: hai vai, hai lá phiếu, hai lá phi vụ
+  mattron: <>{P('M8 8Q24 2 40 8Q42 32 24 45Q6 32 8 8Z', CREAM)}{P('M13 18q5-5 9 0M26 18q5-5 9 0', 'none', 2.2)}{P('M16 29q8 8 16 0', 'none', 2.2)}</>,
+  matgian: <>{P('M24 5Q16 5 8 8Q6 32 24 45Z', CREAM)}{P('M24 5Q32 5 40 8Q42 32 24 45Z', RED)}{P('M13 18q5-5 9 0', 'none', 2.2)}{P('M27 20L37 15Q37 23 31 23Z', INK, 1.4)}{P('M15 29Q19 34 24 33Q31 33 35 26', 'none', 2.2)}</>,
+  thuan: <>{C(24, 24, 20, LEAF)}<path d="M13 25L21 33L36 16" fill="none" stroke={CREAM} strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" /></>,
+  chong: <>{C(24, 24, 20, RED)}<path d="M15 15L33 33M33 15L15 33" fill="none" stroke={CREAM} strokeWidth="6" strokeLinecap="round" /></>,
+  xongviec: <>{R(5, 10, 38, 28, CREAM, 3)}{P('M5 13L24 27L43 13', 'none', 2.2)}{C(24, 31, 10, LEAF)}<path d="M19 31L23 35L30 27" fill="none" stroke={CREAM} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></>,
+  phahoai: <>{P('M2 34Q10 22 18 30', 'none', 5)}{P('M30 24Q38 14 46 22', 'none', 5)}{P('M24 8L27 20L38 18L29 27L37 38L25 32L19 44L19 31L7 28L19 24L14 12L23 20Z', GOLD, 1.8)}</>,
 } satisfies Record<string, ReactNode>;
 
 export type GlyphName = keyof typeof G;

@@ -11,6 +11,7 @@ import {
 import { Glyph } from '../card-art';
 import { CardDocs, type CardDoc } from '../card-info';
 import { GameLog } from '../log';
+import { Face } from '../peek';
 import { Shell, type Moves } from '../shell';
 
 const PLAYERS = [5, 6, 7, 8, 9, 10];
@@ -25,10 +26,15 @@ const RULES = [
   'Thắng: Phe nào được 3 trong 5 phi vụ trước thì thắng.',
 ];
 
-const DOCS: CardDoc[] = [
-  { name: 'Phe ta', note: 'Không biết ai cùng phe. Đi phi vụ chỉ được nộp Thành công.', icon: createElement(Glyph, { n: 'khien' }), color: '#cfe4ea', group: 'Vai' },
-  { name: 'Gián điệp', note: 'Biết mặt đồng bọn. Đi phi vụ được chọn Phá, hoặc nộp Thành công để giấu mình.', icon: createElement(Glyph, { n: 'kiem' }), color: '#f3cfc8', group: 'Vai' },
+const doc = (name: string, group: string, n: 'mattron' | 'matgian' | 'xongviec' | 'phahoai', color: string, note: string): CardDoc =>
+  ({ name, group, note, color, icon: createElement(Glyph, { n }) });
+const DOCS = [
+  doc('Phe ta', 'Vai', 'mattron', '#cfe4ea', 'Không biết ai cùng phe. Đi phi vụ chỉ được nộp Thành công.'),
+  doc('Gián điệp', 'Vai', 'matgian', '#f3cfc8', 'Biết mặt đồng bọn. Đi phi vụ được chọn Phá, hoặc nộp Thành công để giấu mình.'),
+  doc('Thành công', 'Lá phi vụ', 'xongviec', '#cfe5d2', 'Ai trong đội cũng nộp được. Đủ lá Thành công thì phi vụ xong.'),
+  doc('Phá', 'Lá phi vụ', 'phahoai', '#f6dfae', 'Chỉ gián điệp nộp được. Một lá là hỏng phi vụ; từ 7 người, phi vụ thứ tư cần hai lá.'),
 ];
+const [, , SUCCESS, SABOTAGE] = DOCS;
 
 /** Máy chung: chỉ đúng người được gọi tên mới bấm vào xem. */
 function Gate({ seat, children }: { seat: number; children: ReactNode }) {
@@ -52,10 +58,10 @@ function Secret({ state, seat, onSeen }: { state: State; seat: number; onSeen?: 
   const mates = state.roles.flatMap((r, p) => (r === 'gian' && p !== seat ? [who(p)] : []));
   return (
     <div className="ng-private">
-      <div className="ng-role" aria-live="polite">
+      <div className={`ng-role${held ? (spy ? ' ng-spy' : ' ng-loyal') : ' ng-back'}`} aria-live="polite">
         {held ? (
           <>
-            <Glyph n={spy ? 'kiem' : 'khien'} />
+            <Glyph n={spy ? 'matgian' : 'mattron'} />
             <strong>{spy ? 'Gián điệp' : 'Phe ta'}</strong>
             <span>{spy ? `Đồng bọn: ${mates.join(', ')}` : 'Bạn không biết ai cùng phe.'}</span>
           </>
@@ -80,7 +86,7 @@ function Track({ state }: { state: State }) {
         return (
           <li key={i} className={done ? (done.ok ? 'ok' : 'fail') : i === state.history.length && !state.over ? 'now' : ''}
             aria-label={`Phi vụ ${i + 1}: ${done ? (done.ok ? 'thành công' : 'hỏng') : `${teamSize(n, i)} người`}`}>
-            <b>{done ? (done.ok ? '✓' : '✗') : teamSize(n, i)}</b>
+            <b>{done ? <Glyph n={done.ok ? 'thuan' : 'chong'} /> : teamSize(n, i)}</b>
             <small>{done?.fails ? `${done.fails} phá` : failsNeeded(n, i) > 1 ? 'cần 2 phá' : `phi vụ ${i + 1}`}</small>
           </li>
         );
@@ -122,9 +128,9 @@ function Round({ state, moves, rematch, seat }: { state: State; moves: Moves; re
       return (
         <div className="ng-private">
           <p className="status">{who(actor)}: cho đội này đi?</p>
-          <div className="row">
-            <button className="big small ng-yes" onClick={() => moves.vote!(actor, true)}>Đồng ý</button>
-            <button className="big small ng-no" onClick={() => moves.vote!(actor, false)}>Phản đối</button>
+          <div className="ng-hand">
+            <Face icon={<Glyph n="thuan" />} title="Đồng ý" color="#cfe5d2" onClick={() => moves.vote!(actor, true)} />
+            <Face icon={<Glyph n="chong" />} title="Phản đối" color="#f3cfc8" onClick={() => moves.vote!(actor, false)} />
           </div>
         </div>
       );
@@ -132,9 +138,10 @@ function Round({ state, moves, rematch, seat }: { state: State; moves: Moves; re
     return (
       <div className="ng-private">
         <p className="status">{who(actor)}: nộp lá kín</p>
-        <div className="row">
-          <button className="big small ng-yes" onClick={() => moves.play!(actor, true)}>Thành công</button>
-          <button className="big small ng-no" disabled={roles[actor] !== 'gian'} onClick={() => moves.play!(actor, false)}>Phá</button>
+        <div className="ng-hand">
+          <Face icon={SUCCESS!.icon} title="Thành công" color={SUCCESS!.color} info={SUCCESS} onClick={() => moves.play!(actor, true)} />
+          <Face icon={SABOTAGE!.icon} title="Phá" color={SABOTAGE!.color} info={SABOTAGE}
+            onClick={roles[actor] === 'gian' ? () => moves.play!(actor, false) : undefined} />
         </div>
         {roles[actor] !== 'gian' && <p className="hint">Phe ta chỉ được nộp Thành công.</p>}
       </div>
@@ -159,6 +166,8 @@ function Round({ state, moves, rematch, seat }: { state: State; moves: Moves; re
           return (
             <button key={p} className={`ng-player${over && role === 'gian' ? ' ng-spy' : ''}`} aria-pressed={team.includes(p)}
               disabled={!leads} onClick={() => moves.pick!(p)}>
+              {over && <Glyph n={role === 'gian' ? 'matgian' : 'mattron'} />}
+              {!over && p === turn && phase !== 'xem' && <Glyph n="crown" />}
               <b>{who(p)}{p === seat ? ' (bạn)' : ''}</b>
               <small>
                 {over ? (role === 'gian' ? 'Gián điệp' : 'Phe ta')

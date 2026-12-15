@@ -375,19 +375,22 @@ const ART: Record<string, () => ReactNode> = {
   ),
   'noi-gian': () => (
     <>
-      <rect width="230" height="290" fill={INDIGO} />
-      <Rays x={115} y={150} n={14} fill={SKY} o={0.16} />
-      {/* Năm người trong đội, một người bóng đỏ lộ dao sau lưng. */}
-      {[[34, 176, CREAM], [196, 176, CREAM], [74, 196, GOLD], [156, 196, RED]].map(([x, y, c]) => (
-        <Pawn key={x as number} x={x as number} y={y as number} fill={c as string} s={1.9} />
-      ))}
-      <Pawn x={115} y={212} fill={CREAM} s={2.3} />
-      <path d="M186 214L214 150L222 154L200 220Z" fill="#d9dde0" {...line} />
-      <path d="M180 212l28 12" {...line} />
-      <path d="M140 172q16-12 32 0q-4 14-16 6q-12 8-16-6Z" fill={INK} />
-      <path d="M0 252H230V290H0Z" fill={INK} />
-      {[0, 1, 2, 3, 4].map((i) => <circle key={i} cx={24 + i * 30} cy={270} r="10" fill={[LEAF, RED, LEAF, CREAM, CREAM][i]} stroke={CREAM} strokeWidth="2" />)}
-      <Title lines={['NỘI', 'GIÁN']} y={66} size={58} fill={GOLD} />
+      <rect width="230" height="290" fill={CREAM} />
+      <path d="M0 98L230 150V290H0Z" fill={GOLD} />
+      {/* Một mặt nạ hai nửa: nửa hiền là phe ta, nửa gian là kẻ trà trộn. */}
+      <path d="M34 138Q4 122 -6 150M196 138Q226 122 236 150" fill="none" {...line} strokeWidth={6} />
+      <path d="M115 90Q62 90 26 112Q20 208 115 278Z" fill="#fffaf0" {...line} strokeWidth={5} />
+      <path d="M115 90Q168 90 204 112Q210 208 115 278Z" fill={RED} {...line} strokeWidth={5} />
+      <path d="M48 154Q70 126 96 154Q72 166 48 154Z" fill={INK} />
+      <path d="M46 128Q68 112 98 130" fill="none" {...line} strokeWidth={5} />
+      <path d="M132 156L184 132Q184 168 154 168Q138 168 132 156Z" fill={INK} />
+      <circle cx="160" cy="154" r="5" fill={GOLD} />
+      <path d="M128 130L188 112" fill="none" {...line} strokeWidth={7} />
+      <path d="M66 208Q86 236 115 232" fill="none" {...line} strokeWidth={6} />
+      <path d="M115 232Q148 232 170 200L164 224Q144 250 115 248Z" fill={CREAM} {...line} />
+      <circle cx="60" cy="190" r="10" fill={PINK} />
+      {[LEAF, RED, LEAF].map((c, i) => <circle key={i} cx={22 + i * 19} cy={272} r="7.5" fill={c} {...line} strokeWidth={2.5} />)}
+      <Title lines={['NỘI GIÁN']} y={58} size={45} fill={INDIGO} shadow={RED} />
     </>
   ),
   'mat-danh': () => (
