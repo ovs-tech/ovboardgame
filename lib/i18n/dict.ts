@@ -210,7 +210,7 @@ export const en: Dict = {
   'box.rooms': 'Play on many devices',
   'box.roomsBots': 'only without bots',
   'box.roomsDefault': '{n} players, one device each',
-  'box.roomsWithBots': '{n} players, one device each, {b} bots',
+  'box.roomsWithBots': '{n} on their own devices, plus {b} bots',
   'room.bot': 'Bot {n}',
   'box.open': 'Open the box',
   'box.openSub': 'play on this device',

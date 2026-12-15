@@ -7,11 +7,20 @@ import { bot as baiCao } from '../bai-cao/bot.ts';
 import { BaiCao } from '../bai-cao/game.ts';
 import { bot as catTe } from '../cat-te/bot.ts';
 import { CatTe } from '../cat-te/game.ts';
+import { bot as caNgua } from '../ca-ngua/bot.ts';
+import { CaNguaRoom, toState } from '../ca-ngua/game.ts';
+import { legalMoves } from '../ca-ngua/rules.ts';
 import { mergeViews, netGame, roomMoves } from '../net-match.ts';
+import { bot as lieng } from '../lieng/bot.ts';
+import { Lieng } from '../lieng/game.ts';
 import { bot as phom } from '../phom/bot.ts';
 import { Phom } from '../phom/game.ts';
 import { bot as tienLen } from '../tien-len/bot.ts';
 import { TienLen } from '../tien-len/game.ts';
+import { bot as xiLat } from '../xi-lat/bot.ts';
+import { XiLat } from '../xi-lat/game.ts';
+import { bot as xiTo } from '../xi-to/bot.ts';
+import { XiTo } from '../xi-to/game.ts';
 import type { TurnGame } from '../turn-game.ts';
 
 const sleep = () => new Promise((r) => setTimeout(r, 5));
@@ -24,6 +33,9 @@ const CASES: [TurnGame<Any>, (view: Any, isBot: (p: number) => boolean) => Any][
   [Phom, (v) => phom(v)],
   [CatTe, (v) => catTe(v)],
   [BaiCao, (v, isBot) => baiCao(v, isBot)],
+  [XiLat, (v) => xiLat(v)],
+  [Lieng, (v) => lieng(v)],
+  [XiTo, (v) => xiTo(v)],
 ];
 
 // Ghế 0: máy chủ phòng, ghế 1: máy khách, ghế 2: máy chơi thay.
@@ -50,8 +62,13 @@ for (const [game, pick] of CASES) {
         assert.ok(i < 300, 'ván không kết thúc');
         const merged = hostView();
         // Máy chủ thấy bài của mình và của máy; không thấy bài máy khách.
-        assert.ok(open(merged.hands[0]) && open(merged.hands[2]), 'thiếu bài của ghế máy chủ hoặc máy');
-        if (!merged.over && !merged.shown?.[1]) assert.ok(hidden(merged.hands[1]), 'máy chủ thấy bài máy khách');
+        if (game.name !== 'xi-to') {
+          assert.ok(open(merged.hands[0]) && open(merged.hands[2]), 'thiếu bài của ghế máy chủ hoặc máy');
+          if (!merged.over && !merged.shown?.[1]) assert.ok(hidden(merged.hands[1]), 'máy chủ thấy bài máy khách');
+        } else if (!merged.over) {
+          // Xì tố: lá đầu của mỗi ghế úp, trừ ghế mình và ghế máy.
+          assert.ok(merged.hands[1][0] < 0 && merged.hands[0][0] >= 0 && merged.hands[2][0] >= 0, 'xì tố: lá úp sai ghế');
+        }
         const before = clients[0]!.getState()!._stateID;
         const guest = clients[1]!.getState()!.G;
         // Ghế nào tới lượt: người ở ghế 0 và 1 đi bằng máy của họ; ghế 2 do máy chủ đi.
@@ -86,5 +103,34 @@ test('ghế người chơi thường không đi thay được ghế khác', asyn
   guest.pass!();
   await sleep();
   assert.equal(clients[1]!.getState()!._stateID, s._stateID);
+  clients.forEach((c) => c.stop());
+});
+
+test('ca-ngua: máy chủ phòng đổ và đi ngựa thay ghế máy tới hết ván', async () => {
+  const net = netGame<Any>(CaNguaRoom, { dice: 1 });
+  const master = Local();
+  const clients = ['0', '1', '2'].map((playerID) => Client<Any>({ game: net, numPlayers: 3, playerID, multiplayer: master, debug: false }));
+  clients.forEach((c) => c.start());
+  await sleep();
+  const moves = clients.map((c, seat) => roomMoves(c, CaNguaRoom.seats, seat === 0 ? {
+    is: (p) => p >= 2,
+    play: (p, name, args) => (c as Any).transport.sendAction(c.getState(), { type: 'MAKE_MOVE', payload: { type: name, args, playerID: String(p) } }),
+  } : undefined));
+  const state = () => clients[0]!.getState()!;
+  moves[0]!.redeal!();
+  await sleep();
+  for (let i = 0; state().G.winner === null; i++) {
+    assert.ok(i < 5000, 'ván không kết thúc');
+    const s = toState(state().G, state().ctx);
+    const before = state()._stateID;
+    // Ghế 2 là máy: chỉ máy chủ (ghế 0) đi thay nó; máy khách ghế 1 gọi thay không được.
+    if (s.turn === 2) moves[1]!.rollDie!();
+    const by = s.turn === 2 ? 0 : s.turn;
+    if (s.dice === null) moves[by]!.rollDie!();
+    else if (legalMoves(s).length) moves[by]!.moveHorse!(caNgua(s));
+    else moves[by]!.skip!();
+    await sleep();
+    assert.equal(state()._stateID, before + 1);
+  }
   clients.forEach((c) => c.stop());
 });

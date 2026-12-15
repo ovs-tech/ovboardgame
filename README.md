@@ -12,7 +12,7 @@ pnpm run build   # xuất web tĩnh vào out/
 pnpm start       # phục vụ thử thư mục out/
 ```
 
-Có thể cho máy chơi thay một hoặc vài người (chọn ở màn bắt đầu), kể cả khi chơi nhiều máy: máy chủ phòng đi thay cho các ghế máy (trừ cờ cá ngựa, ma sói, mật danh). Số phiên bản hiện ở tủ game; khi có bản mới app tự tải lại, ván đang chơi vẫn còn.
+Có thể cho máy chơi thay một hoặc vài người (chọn ở màn bắt đầu), kể cả khi chơi nhiều máy: máy chủ phòng đi thay cho các ghế máy (trừ ma sói, nội gián, mật danh, tranh mộng, các game này không có máy chơi thay). Số phiên bản hiện ở tủ game; khi có bản mới app tự tải lại, ván đang chơi vẫn còn.
 
 Deploy `out/` lên bất kỳ hosting tĩnh nào (S3 + CloudFront, Vercel...). Chơi offline và "Thêm vào màn hình chính" cần HTTPS.
 
