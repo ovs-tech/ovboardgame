@@ -29,7 +29,9 @@
   "pnpm": {
     "overrides": {
       "@koa/cors": "^5.0.0",
-      "koa-socket-2>socket.io": "^4.8.4"
+      "koa-socket-2>socket.io": "^4.8.4",
+      "boardgame.io>svelte": "^5.55.7",
+      "react-cookies>cookie": "^0.7.0"
     },
     "onlyBuiltDependencies": [
       "esbuild"
