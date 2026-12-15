@@ -11,6 +11,7 @@ export default {
   " · phiếu: {0}": [" · votes: {0}"," · 票数：{0}"," · 得票：{0}"],
   "Vòng sau": ["Next round","下一轮","次のラウンド"],
   "Đang chờ {0}…": ["Waiting for {0}…","等待{0}…","{0}を待っています…"],
+  "{0} (máy) đang chơi…": ["{0} (bot) is playing…","{0}（电脑）正在出牌…","{0}（CPU）がプレイ中…"],
   "Bạn là người kể": ["You are the storyteller","你是说书人","あなたが語り手です"],
   "Câu của bạn": ["Your phrase","你的话","あなたの言葉"],
   "Câu gợi ý": ["Hint phrase","提示语","ヒントの言葉"],

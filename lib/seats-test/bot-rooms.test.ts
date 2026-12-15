@@ -13,6 +13,8 @@ import { legalMoves } from '../ca-ngua/rules.ts';
 import { mergeViews, netGame, roomMoves } from '../net-match.ts';
 import { brain as lieng } from '../lieng/bot.ts';
 import { Lieng } from '../lieng/game.ts';
+import { brain } from '../mat-danh/bot.ts';
+import { MatDanh } from '../mat-danh/game.ts';
 import { brain as phom } from '../phom/bot.ts';
 import { Phom } from '../phom/game.ts';
 import { brain as tienLen } from '../tien-len/bot.ts';
@@ -125,6 +127,42 @@ test('ca-ngua: máy chủ phòng đổ và đi ngựa thay ghế máy tới hế
     else moves[by]!.skip!();
     await sleep();
     assert.equal(state()._stateID, before + 1);
+  }
+  clients.forEach((c) => c.stop());
+});
+
+test('mat-danh: máy chủ phòng làm đội trưởng và người đoán đội Xanh, bàn chung vẫn không có sơ đồ', async () => {
+  const net = netGame<Any>(MatDanh, undefined, (g) => { truth = g; });
+  let truth: Any = null;
+  const master = Local();
+  const clients = ['0', '1', '2'].map((playerID) => Client<Any>({ game: net, numPlayers: 3, playerID, multiplayer: master, debug: false }));
+  clients.forEach((c) => c.start());
+  await sleep();
+  const moves = clients.map((c, seat) => roomMoves(c, MatDanh.seats, seat === 0 ? {
+    is: (p) => p >= 2,
+    play: (p, name, args) => (c as Any).transport.sendAction(c.getState(), { type: 'MAKE_MOVE', payload: { type: name, args, playerID: String(p) } }),
+  } : undefined));
+  const state = () => clients[0]!.getState()!;
+  moves[0]!.redeal!();
+  await sleep();
+  const table = () => state().G;
+  assert.ok(table().key.every((k: number) => k === -1), 'bàn chung thấy sơ đồ');
+  for (let i = 0; !table().over; i++) {
+    assert.ok(i < 600, 'ván không kết thúc');
+    const before = state()._stateID;
+    const merged = mergeViews(truth, [table(), MatDanh.seats!.view!(truth, 2)]);
+    const bot = brain(merged, (seat) => seat === 2);
+    if (bot) {
+      moves[0]![bot[0]!]!(...bot.slice(1));
+    } else if (!table().clue) {
+      // Đội Đỏ: đội trưởng người ở ghế 1 gợi ý từ máy mình.
+      moves[1]!.hint!('zzz', 1);
+    } else {
+      const open = table().shown.flatMap((v: boolean, j: number) => (v ? [] : [j]));
+      moves[0]!.guess!(open[i % open.length]);
+    }
+    await sleep();
+    assert.notEqual(state()._stateID, before, `nước bị từ chối ở bước ${i}`);
   }
   clients.forEach((c) => c.stop());
 });
