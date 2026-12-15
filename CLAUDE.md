@@ -15,13 +15,13 @@ OV Board Game is an offline-capable static PWA holding several pass-and-play boa
 ## Commands
 
 ```bash
-npm run dev                                   # http://localhost:3000 (no service worker)
-npm test                                      # every lib/*/*.test.ts
-npx tsx --test lib/ca-ngua/rules.test.ts      # one file
-npx tsx --test --test-name-pattern="<name>" lib/ca-ngua/*.test.ts   # one test
-npx tsc --noEmit                              # type check (no linter is configured)
-npm run build                                 # static export to out/, then generates out/sw.js
-npm start                                     # serve out/
+pnpm run dev                                  # http://localhost:3000 (no service worker)
+pnpm test                                     # every lib/*/*.test.ts
+pnpm exec tsx --test lib/ca-ngua/rules.test.ts      # one file
+pnpm exec tsx --test --test-name-pattern="<name>" lib/ca-ngua/*.test.ts   # one test
+pnpm exec tsc --noEmit                        # type check (no linter is configured)
+pnpm run build                                # static export to out/, then generates out/sw.js
+pnpm start                                    # serve out/
 ```
 
 The `test` script globs `lib/*/*.test.ts`.
@@ -57,5 +57,5 @@ To add a game: the three layers above, then register it in `GAMES` in `app/games
 ## Constraints
 
 - `output: 'export'`: no server features; routes such as `manifest.ts` need `force-static`.
-- `scripts/make-sw.mjs` precaches every file in `out/` and serves cache-first; `app/offline-ready.tsx` checks for a new worker and reloads when one takes over, so a release reaches open apps. It runs only through `npm run build`, and offline play needs HTTPS.
+- `scripts/make-sw.mjs` precaches every file in `out/` and serves cache-first; `app/offline-ready.tsx` checks for a new worker and reloads when one takes over, so a release reaches open apps. It runs only through `pnpm run build`, and offline play needs HTTPS.
 - Current game rules as agreed are listed in `README.md`, and again in `rulesText` in `app/ca-ngua/settings.tsx`; change both together with `rules.ts`. Rule options are `Options` in `rules.ts`, fixed per match through `setupData`.

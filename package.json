@@ -3,10 +3,11 @@
   "version": "0.15.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.33.0",
   "scripts": {
     "dev": "next dev",
     "build": "next build && node scripts/make-sw.mjs",
-    "start": "npx serve out",
+    "start": "pnpm dlx serve out",
     "test": "tsx --test lib/*/*.test.ts"
   },
   "dependencies": {
@@ -25,16 +26,13 @@
     "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
-  "overrides": {
-    "@koa/cors": "^5.0.0",
-    "koa-socket-2": {
-      "socket.io": "^4.8.4"
-    }
-  },
   "pnpm": {
     "overrides": {
       "@koa/cors": "^5.0.0",
       "koa-socket-2>socket.io": "^4.8.4"
-    }
+    },
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
   }
 }

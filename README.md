@@ -5,11 +5,11 @@ Cả tủ board game trong một chiếc máy, không cần backend: cờ cá ng
 ## Chạy
 
 ```bash
-npm install
-npm run dev      # http://localhost:3000
-npm test         # test luật các game
-npm run build    # xuất web tĩnh vào out/
-npm start        # phục vụ thử thư mục out/
+pnpm install
+pnpm run dev     # http://localhost:3000
+pnpm test        # test luật các game
+pnpm run build   # xuất web tĩnh vào out/
+pnpm start       # phục vụ thử thư mục out/
 ```
 
 Có thể cho máy chơi thay một hoặc vài người (chọn ở màn bắt đầu). Số phiên bản hiện ở tủ game; khi có bản mới app tự tải lại, ván đang chơi vẫn còn.
