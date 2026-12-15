@@ -1,6 +1,7 @@
 // Bản dịch chữ trong game, gom từ các tệp theo từng game. Khoá là câu tiếng Việt gốc (xem `tr`);
 // giá trị là [en, zh, ja]. Thêm game mới thì thêm tệp rồi nạp ở đây.
 import c_ascii from './ascii';
+import c_caro_thuyen from './caro-thuyen';
 import c_bai_cao from './bai-cao';
 import c_bom_hen_gio from './bom-hen-gio';
 import c_ca_ngua from './ca-ngua';
@@ -39,6 +40,6 @@ import c_xi_to from './xi-to';
 export type Entry = readonly [en: string, zh: string, ja: string];
 export type Cat = Record<string, Entry>;
 
-const parts: Cat[] = [c_ascii, c_bai_cao, c_bom_hen_gio, c_ca_ngua, c_cat_te, c_co_tuong, c_co_vua, c_dao_hoang, c_dau_sung, c_ghep_dat, c_giu_ai, c_ky_quan, c_lat_gach, c_lieng, c_lo_to, c_ma_soi, c_mam_com, c_mat_danh, c_mat_tham, c_mau_binh, c_noi_gian, c_o_an_quan, c_pho_cho, c_phom, c_rut_go, c_sac_mau, c_shared, c_thap_den, c_tho_ngoc, c_ti_phu, c_tien_len, c_tranh_mong, c_tru_yeu, c_xi_lat, c_xi_to];
+const parts: Cat[] = [c_ascii, c_caro_thuyen, c_bai_cao, c_bom_hen_gio, c_ca_ngua, c_cat_te, c_co_tuong, c_co_vua, c_dao_hoang, c_dau_sung, c_ghep_dat, c_giu_ai, c_ky_quan, c_lat_gach, c_lieng, c_lo_to, c_ma_soi, c_mam_com, c_mat_danh, c_mat_tham, c_mau_binh, c_noi_gian, c_o_an_quan, c_pho_cho, c_phom, c_rut_go, c_sac_mau, c_shared, c_thap_den, c_tho_ngoc, c_ti_phu, c_tien_len, c_tranh_mong, c_tru_yeu, c_xi_lat, c_xi_to];
 
 export const CATALOG = new Map<string, Entry>(parts.flatMap((p) => Object.entries(p)));

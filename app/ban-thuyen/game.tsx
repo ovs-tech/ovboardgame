@@ -1,5 +1,6 @@
 'use client';
 
+import { tr } from '../../lib/i18n';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { bot } from '../../lib/ban-thuyen/bot';
@@ -12,10 +13,10 @@ import { Shell, type Moves } from '../shell';
 import { Table } from '../table';
 
 const RULES = [
-  'Mỗi người có một biển 10×10 và 5 thuyền (dài 5, 4, 3, 3, 2 ô). Xếp thuyền theo hàng ngang hoặc dọc, không chồng nhau, rồi bấm Xong. Máy không cho đối phương thấy.',
-  'Xếp bằng cách chọn thuyền, bấm Xoay nếu cần, rồi chạm ô đặt đầu thuyền. Chạm thuyền đã đặt để dời.',
-  'Mỗi lượt bắn một ô trên biển đối phương: chấm trắng là trượt, dấu đỏ là trúng. Trúng hay trượt đều hết lượt.',
-  'Thuyền bị bắn trúng đủ mọi ô thì chìm và lộ ra. Bên nào chìm hết thuyền của đối phương trước thì thắng.',
+  tr('Mỗi người có một biển 10×10 và 5 thuyền (dài 5, 4, 3, 3, 2 ô). Xếp thuyền theo hàng ngang hoặc dọc, không chồng nhau, rồi bấm Xong. Máy không cho đối phương thấy.'),
+  tr('Xếp bằng cách chọn thuyền, bấm Xoay nếu cần, rồi chạm ô đặt đầu thuyền. Chạm thuyền đã đặt để dời.'),
+  tr('Mỗi lượt bắn một ô trên biển đối phương: chấm trắng là trượt, dấu đỏ là trúng. Trúng hay trượt đều hết lượt.'),
+  tr('Thuyền bị bắn trúng đủ mọi ô thì chìm và lộ ra. Bên nào chìm hết thuyền của đối phương trước thì thắng.'),
 ];
 
 /** Các thuyền đã bị bắn chìm, tính từ phần bàn đang thấy (ô trúng mới có số thuyền). */
@@ -28,7 +29,7 @@ function Sea({ fleet, hits, last, onTap, flip, small }: {
 }) {
   const down = sunkOf(fleet, hits);
   return (
-    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className={small ? 'sea mini' : 'board grid-board sea'} role="img" aria-label="Biển"
+    <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className={small ? 'sea mini' : 'board grid-board sea'} role="img" aria-label={tr('Biển')}
       style={flip ? { rotate: '180deg' } : undefined}>
       <rect className="board-base" width={SIZE} height={SIZE} fill="#a9cfd4" />
       {fleet.map((id, i) => {
@@ -95,11 +96,11 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
     active: !over && (phase === 'ban' ? p === turn : p === viewer && !ready[p]),
     content: (
       <>
-        <p className="name">{who(p)}{isBot(p) && ' (máy)'}{phase === 'ban' && ` · còn ${afloat(state, p)} thuyền`}</p>
+        <p className="name">{who(p)}{isBot(p) && tr(' (máy)')}{phase === 'ban' && tr(' · còn {0} thuyền', afloat(state, p))}</p>
         {over ? (
           <>
-            <p className="status">{winner === p ? 'Thắng!' : 'Thua'}</p>
-            {p === 0 && (me === null || me === 0) && <button className="big small" onClick={rematch}>Ván mới</button>}
+            <p className="status">{winner === p ? tr('Thắng!') : tr('Thua')}</p>
+            {p === 0 && (me === null || me === 0) && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
           </>
         ) : phase === 'xep' ? (
           arranging && p === viewer ? (
@@ -113,19 +114,19 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
               </div>
               <div className="row">
                 <button className="big small" onClick={() => setVertical(!vertical)}>Xoay {vertical ? '↕' : '↔'}</button>
-                <button className="big small" onClick={() => { moves.randomize!(p); setSel(null); }}>Ngẫu nhiên</button>
-                <button className="big small" onClick={() => { moves.clear!(p); setSel(null); }}>Xếp lại</button>
-                <button className="big small" disabled={!complete(mine)} onClick={() => moves.ready!(p)}>Xong</button>
+                <button className="big small" onClick={() => { moves.randomize!(p); setSel(null); }}>{tr('Ngẫu nhiên')}</button>
+                <button className="big small" onClick={() => { moves.clear!(p); setSel(null); }}>{tr('Xếp lại')}</button>
+                <button className="big small" disabled={!complete(mine)} onClick={() => moves.ready!(p)}>{tr('Xong')}</button>
               </div>
             </>
-          ) : <p className="hint">{ready[p] ? 'Đã xếp xong' : isBot(p) ? 'Máy đang xếp…' : 'Chờ xếp thuyền'}</p>
+          ) : <p className="hint">{ready[p] ? tr('Đã xếp xong') : isBot(p) ? tr('Máy đang xếp…') : tr('Chờ xếp thuyền')}</p>
         ) : (
           <>
             <p className="status" aria-live="polite">
-              {p !== turn ? '' : isBot(p) ? 'Máy đang ngắm…' : me !== null && me !== p ? 'Đang ngắm…' : 'Chạm một ô để bắn'}
+              {p !== turn ? '' : isBot(p) ? tr('Máy đang ngắm…') : me !== null && me !== p ? tr('Đang ngắm…') : tr('Chạm một ô để bắn')}
             </p>
             {own(p) && (
-              <Peek turnKey={turn} label="Xem thuyền mình">
+              <Peek turnKey={turn} label={tr('Xem thuyền mình')}>
                 <Sea small fleet={fleets[p]!} hits={hits[p]!} last={last?.sea === p ? last.at : null} />
               </Peek>
             )}
@@ -140,7 +141,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
       {phase === 'xep'
         ? <Sea fleet={mine} hits={hits[viewer]!} flip={flip} onTap={arranging ? arrange : undefined} />
         : <Sea fleet={radar} hits={hits[foe]!} last={last?.sea === foe ? last.at : null} flip={flip} onTap={aiming ? fireAt : undefined} />}
-      {phase === 'xep' && !arranging && me !== null && <p className="hint">Chờ đối thủ xếp thuyền</p>}
+      {phase === 'xep' && !arranging && me !== null && <p className="hint">{tr('Chờ đối thủ xếp thuyền')}</p>}
     </Table>
   );
 }

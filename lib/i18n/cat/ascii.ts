@@ -2,6 +2,8 @@
 import type { Cat } from './index';
 
 export default {
+  'Thua': ['Lose', '输了', '負け'],
+  'Xoay': ['Rotate', '旋转', '回転'],
   'Cho qua': ['Let it pass', '放行', '通す'],
   'Vai:': ['Role:', '角色：', '役：'],
   'Xoay ↻': ['Rotate ↻', '旋转 ↻', '回転 ↻'],

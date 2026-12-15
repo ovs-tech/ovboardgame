@@ -14,6 +14,16 @@ export const GAME_TEXT: Record<string, Record<Exclude<Lang, 'vi'>, Words>> = {
     zh: { name: '地产大亨', about: '绕着棋盘走，买下越南的名胜，收租金。' },
     ja: { name: '土地大富豪', about: '盤を一周して、ベトナムの名所を買い、家賃を集める。' },
   },
+  caro: {
+    en: { name: 'Gomoku', about: 'Connect five stones in a row before your opponent.' },
+    zh: { name: '五子棋', about: '抢在对手之前连成五子。' },
+    ja: { name: '五目並べ', about: '相手より先に5つ並べる。' },
+  },
+  'ban-thuyen': {
+    en: { name: 'Battleship', about: "Hide your fleet, guess squares and sink the opponent's ships." },
+    zh: { name: '海战棋', about: '藏好舰队，猜格子，击沉对手的船。' },
+    ja: { name: '海戦ゲーム', about: '艦隊を隠し、マスを当てて相手の船を沈める。' },
+  },
   'co-vua': {
     en: { name: 'Chess', about: "Checkmate your opponent's king." },
     zh: { name: '国际象棋', about: '将死对方的王。' },
