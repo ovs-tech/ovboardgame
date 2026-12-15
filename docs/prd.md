@@ -8,7 +8,7 @@
 |---|---|
 | Sản phẩm | Web tĩnh, cài được như app (PWA), chơi offline |
 | Người làm game | Chủ dự án, người dùng không tự tạo game |
-| Hiện trạng | Nền tảng chạy được, có 33 game, danh sách ở mục 5.2 |
+| Hiện trạng | Nền tảng chạy được, có 35 game, danh sách ở mục 5.2 |
 | Việc kế tiếp | Deploy HTTPS và chơi thử với người thật |
 
 ## 1. Bối cảnh
@@ -110,6 +110,7 @@ Ngồi bốn góc hay ngồi hai bên là tuỳ chọn chỗ ngồi của kiểu
 | Cờ cá ngựa chế độ nhanh (2 ngựa) | 2–4 | P1 | Đã có, bật trong cài đặt |
 | Cờ tỉ phú: mua đất, địa danh Việt Nam, máy làm ngân hàng | 2–4 | P2 | Đã có, chờ chơi thử |
 | Cờ vua, cờ tướng | 2 | P2 | Đã có |
+| Cờ caro (nối 5 quân, bàn 15×15), bắn thuyền (giấu đội thuyền, đoán ô bắn) | 2 | P2 | Đã có, chờ chơi thử |
 | Tiến lên, xì lát | 2–4 | P2 | Đã có, chờ chơi thử |
 | Bài cào 3 lá | 2–6 | P2 | Đã có, chờ chơi thử |
 | Phỏm, mậu binh | 2–4 | P2 | Đã có, chờ chơi thử |

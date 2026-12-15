@@ -570,6 +570,40 @@ const ART: Record<string, () => ReactNode> = {
       <Title lines={['THẮP ĐÈN']} y={48} size={40} fill={GOLD} />
     </>
   ),
+  caro: () => (
+    <>
+      <rect width="230" height="290" fill={CREAM} />
+      <path d={range(9).map((i) => `M${-4 + i * 30} 96V290M-4 ${96 + i * 30}H234`).join('')} stroke={INK} strokeWidth="2" opacity=".55" />
+      <rect x="0" y="0" width="230" height="96" fill={INDIGO} />
+      {[[56, 156], [86, 156], [116, 156]].map(([x, y], i) => (
+        <path key={`x${i}`} d={`M${x! - 11} ${y! - 11}l22 22M${x! + 11} ${y! - 11}l-22 22`} stroke={RED} strokeWidth="9" strokeLinecap="round" />
+      ))}
+      <path d="M26 246l30-30M26 216l30 30" stroke={RED} strokeWidth="9" strokeLinecap="round" />
+      {[[56, 216], [86, 186], [146, 126]].map(([x, y]) => (
+        <circle key={`${x}${y}`} cx={x} cy={y} r="12" fill="none" stroke={INDIGO} strokeWidth="8" />
+      ))}
+      {[[146, 186], [176, 216]].map(([x, y]) => <path key={`${x}${y}`} d={`M${x! - 11} ${y! - 11}l22 22M${x! + 11} ${y! - 11}l-22 22`} stroke={RED} strokeWidth="9" strokeLinecap="round" />)}
+      <Title lines={['CỜ CARO']} y={64} size={48} fill={GOLD} shadow={RED} r={-4} />
+    </>
+  ),
+  'ban-thuyen': () => (
+    <>
+      <rect width="230" height="290" fill={NIGHT} />
+      <circle cx="176" cy="62" r="30" fill={CREAM} {...line} />
+      <path d="M0 150C30 138 60 162 90 150S150 138 180 150S214 160 230 150V290H0Z" fill={INDIGO} {...line} />
+      <path d="M30 150L44 122H178L202 150Z" fill={RED} {...line} />
+      <path d="M44 122V92H92V122M112 122V70H146V122" fill={CREAM} {...line} />
+      <path d="M129 70V48M129 48l24 8l-24 8" fill={GOLD} {...line} />
+      <path d="M52 158H190M56 172H184" stroke={INK} strokeWidth="3" opacity=".5" />
+      {[[62, 134], [88, 134], [152, 134], [178, 134]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="5" fill={INK} />)}
+      {[[40, 214], [98, 232], [160, 206], [196, 238]].map(([x, y], i) => (
+        <path key={i} d={`M${x! - 22} ${y}q11-16 22 0q11-16 22 0`} fill="none" stroke={SKY} strokeWidth="5" strokeLinecap="round" />
+      ))}
+      <path d="M110 262C100 244 112 232 116 214C122 232 134 244 122 262Z" fill={CREAM} {...line} />
+      <circle cx="198" cy="190" r="9" fill={GOLD} {...line} />
+      <Title lines={['BẮN', 'THUYỀN']} y={206} size={36} fill={GOLD} shadow={RED} x={92} />
+    </>
+  ),
 };
 
 export function Cover({ slug, className = '' }: { slug: string; className?: string }) {
