@@ -27,7 +27,7 @@ export const GAMES: GameInfo[] = [
   { slug: 'cat-te', name: 'Cát tê', min: 2, max: 6, color: OCHRE, icon: '♥', about: 'Sáu lá, giành vòng cuối.', time: '3–10 phút', outOfTurn: true },
   { slug: 'lieng', name: 'Liêng', min: 2, max: 6, color: PLUM, icon: '🎲', about: 'Ba lá, tố bằng điểm ảo.', time: '5–15 phút', outOfTurn: true },
   { slug: 'xi-to', name: 'Xì tố', min: 2, max: 6, color: TEAL, icon: '🂠', about: 'Lật dần từng lá, tố bằng điểm ảo.', time: '5–15 phút', outOfTurn: true },
-  { slug: 'ma-soi', name: 'Ma sói', min: 5, max: 18, color: OCHRE, icon: '🐺', about: 'Giấu vai, tìm sói. Máy làm quản trò.', time: '20–45 phút', bots: false },
+  { slug: 'ma-soi', name: 'Ma sói', min: 5, max: 18, color: OCHRE, icon: '🐺', about: 'Giấu vai, tìm sói. Máy làm quản trò.', time: '20–45 phút' },
   { slug: 'noi-gian', name: 'Nội gián', min: 5, max: 10, color: BLUE, icon: '🕶️', about: 'Lập đội đi phi vụ, soi ra kẻ phá ngầm.', time: '20–30 phút', outOfTurn: true },
   { slug: 'o-an-quan', name: 'Ô ăn quan', min: 2, max: 2, color: GREEN, icon: '🗿', about: 'Rải sỏi, ăn quân, giành quan.', time: '5–15 phút' },
   { slug: 'lo-to', name: 'Lô tô', min: 2, max: 6, color: RED, icon: '🔢', about: 'Máy xổ số, đủ một hàng thì hô Kinh.', time: '5–10 phút', outOfTurn: true },

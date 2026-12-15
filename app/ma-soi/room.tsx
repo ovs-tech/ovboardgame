@@ -4,12 +4,14 @@ import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
+import { brain } from '../../lib/ma-soi/bot';
+import { useBrain } from '../bot';
 import { ROLES } from '../../lib/ma-soi/roles';
 import type { RoomState, You } from '../../lib/ma-soi/room';
 import type { Moves } from '../shell';
 import { Deal } from './deal';
 import { VillageReport } from './report';
-import { Ring } from './ring';
+import { Bots, Ring } from './ring';
 import { useSay } from './say';
 import { Setup } from './setup';
 import { CALLS, Night } from './night';
@@ -65,8 +67,14 @@ function Wait({ state, title, hint }: { state: RoomState; title: string; hint: s
   );
 }
 
-export function RoomTable({ state, moves, seat }: { state: RoomState; moves: Moves; seat: number }) {
+export function RoomTable({ isBot, ...props }: { state: RoomState; moves: Moves; seat: number; isBot: (seat: number) => boolean }) {
+  return <Bots.Provider value={isBot}><Table {...props} isBot={isBot} /></Bots.Provider>;
+}
+
+function Table({ state, moves, seat, isBot }: { state: RoomState; moves: Moves; seat: number; isBot: (seat: number) => boolean }) {
   const { phase, you } = state;
+  // Chỉ máy chủ phòng có ghế máy: các máy khách luôn trả về "không phải máy".
+  useBrain(brain, state, moves, isBot, false, undefined, phase === 'night' ? [4000, 8000] : undefined);
   const host = seat === 0;
   const [report, setReport] = useState(true);
   useEffect(() => { if (phase !== 'end') setReport(true); }, [phase]);

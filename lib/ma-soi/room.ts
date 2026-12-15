@@ -81,6 +81,7 @@ export function view(s: RoomState, seat: number | null): RoomState {
     lastGuard: role === 'guard' ? s.lastGuard : null,
     infectUsed: false, elderHit: false, foxLost: false, wolfDied: false, rusty: null,
     log: [], probe: null,
+    memory: s.memory?.map((m, i) => (i === seat ? m : null)),
     ...(mine && { you: mine }),
   };
 }
@@ -99,12 +100,13 @@ export const MaSoiRoom = turnGame<RoomState>('ma-soi', (n) => rules.create(n), {
     if ((step !== 'seer' && step !== 'fox') || !acts(s, seat) || (s.probe ?? null) !== null || !rules.targets(s, step).includes(target)) return s;
     return { ...s, probe: target };
   },
-  act: (s, _, seat: number, args: number[]) => {
+  act: (s, _, seat: number, args: number[], auto?: boolean) => {
     if (!acts(s, seat)) return s;
     const step = s.steps[0]!;
     // Tiên tri, cáo: phải soi rồi mới xong, soi ai thì chốt người đó.
+    // Máy chơi thay soi và chốt một lần (`auto`).
     const probe = s.probe ?? null;
-    if ((step === 'seer' || step === 'fox') && (probe === null ? args.length > 0 : args[0] !== probe)) return s;
+    if (!auto && (step === 'seer' || step === 'fox') && (probe === null ? args.length > 0 : args[0] !== probe)) return s;
     const next: RoomState = rules.act(s, args);
     return next === s ? s : { ...next, probe: null };
   },

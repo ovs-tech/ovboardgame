@@ -15,6 +15,8 @@ import { brain as lieng } from '../lieng/bot.ts';
 import { Lieng } from '../lieng/game.ts';
 import { brain } from '../mat-danh/bot.ts';
 import { MatDanh } from '../mat-danh/game.ts';
+import { brain as brain2 } from '../ma-soi/bot.ts';
+import { MaSoiRoom } from '../ma-soi/room.ts';
 import { brain as phom } from '../phom/bot.ts';
 import { Phom } from '../phom/game.ts';
 import { brain as tienLen } from '../tien-len/bot.ts';
@@ -165,4 +167,63 @@ test('mat-danh: máy chủ phòng làm đội trưởng và người đoán đ�
     assert.notEqual(state()._stateID, before, `nước bị từ chối ở bước ${i}`);
   }
   clients.forEach((c) => c.stop());
+});
+
+test('ma-soi: máy chủ phòng cùng một máy khách chơi với sáu máy tới hết ván', async () => {
+  const CONFIG = {
+    cards: ['wolf', 'wolf', 'seer', 'guard', 'witch', 'hunter', 'cupid', 'villager'], captain: true, reveal: false,
+  };
+  for (let round = 0; round < 3; round++) {
+    let truth: Any = null;
+    const net = netGame<Any>(MaSoiRoom, undefined, (g) => { truth = g; });
+    const master = Local();
+    const clients = Array.from({ length: 8 }, (_, p) => Client<Any>({ game: net, numPlayers: 8, playerID: String(p), multiplayer: master, debug: false }));
+    clients.forEach((c) => c.start());
+    await sleep();
+    const isBot = (seat: number) => seat >= 2;
+    const moves = clients.map((c, seat) => roomMoves(c, MaSoiRoom.seats, seat === 0 ? {
+      is: isBot,
+      play: (p, name, args) => (c as Any).transport.sendAction(c.getState(), { type: 'MAKE_MOVE', payload: { type: name, args, playerID: String(p) } }),
+    } : undefined));
+    const bots = [2, 3, 4, 5, 6, 7];
+    const host = () => clients[0]!.getState()!.G;
+    const hostView = () => mergeViews(truth, [host(), ...bots.map((b) => MaSoiRoom.seats!.view!(truth, b))]);
+    const step = async (seat: number, name: string, ...args: unknown[]) => {
+      const before = clients[0]!.getState()!._stateID;
+      moves[seat]![name]!(...args);
+      await sleep();
+      assert.notEqual(clients[0]!.getState()!._stateID, before, `${name} của ghế ${seat} bị từ chối (pha ${host().phase})`);
+    };
+
+    await step(0, 'redeal');
+    await step(0, 'deal', CONFIG);
+    for (let i = 0; !host().over; i++) {
+      assert.ok(i < 1500, `ván không kết thúc (pha ${host().phase})`);
+      const s = hostView();
+      const alive = s.alive.flatMap((a: boolean, p: number) => (a ? [p] : []));
+      // Máy khách (ghế 1) không bao giờ thấy vai của máy.
+      assert.ok(clients[1]!.getState()!.G.roles.every((r: string, p: number) => p === 1 || r === 'villager' || clients[1]!.getState()!.G.over));
+      const bot = brain2(s, isBot);
+      if (s.phase === 'deal') {
+        const ready: number[] = s.ready ?? [];
+        if (bot) await step(0, bot[0] as string, ...bot.slice(1));
+        else if (!ready.includes(0)) await step(0, 'ready', 0);
+        else await step(1, 'ready', 1);
+      } else if (bot) await step(0, bot[0] as string, ...bot.slice(1));
+      else if (s.phase === 'night') {
+        const human = [0, 1].find((p) => clients[p]!.getState()!.G.you?.acting);
+        if (human === undefined) { await step(0, 'skipIdle'); continue; }
+        const v = clients[human]!.getState()!.G;
+        const { allowed, count } = v.you;
+        if (v.steps[0] === 'witch') await step(human, 'act', human, [0, -1]);
+        else if (v.steps[0] === 'guard') await step(human, 'act', human, []);
+        else await step(human, 'act', human, allowed.slice(0, count), true);
+      } else if (s.phase === 'captain' || s.phase === 'successor') await step(0, 'elect', alive[0]);
+      else if (s.phase === 'day') await step(0, 'startVote');
+      else if (s.phase === 'vote') await step(0, 'vote', alive[(round + i) % alive.length]);
+      else if (s.phase === 'shoot') await step(0, 'shoot', -1);
+      else if (s.phase === 'dusk') await step(0, 'sleep');
+    }
+    clients.forEach((c) => c.stop());
+  }
 });

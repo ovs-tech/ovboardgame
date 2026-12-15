@@ -2,10 +2,14 @@
 // Bàn tròn: ghế Người 1 ở dưới, đi theo chiều kim đồng hồ; `children` ở giữa bàn.
 import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { feedback, unlockAudio } from '../../lib/feedback';
 import { ROLES } from '../../lib/ma-soi/roles';
 import type { State } from '../../lib/ma-soi/rules';
+
+/** Ghế nào là máy chơi thay (người quản trò thấy chữ "máy" cạnh tên). */
+export const Bots = createContext<(seat: number) => boolean>(() => false);
+export const useBots = () => useContext(Bots);
 
 export function Ring({ state, picked = [], allowed = [], onPick, children }: {
   state: State;
@@ -15,6 +19,7 @@ export function Ring({ state, picked = [], allowed = [], onPick, children }: {
   children: ReactNode;
 }) {
   const n = state.players;
+  const isBot = useBots();
   return (
     <div className={`ms-ring${n > 12 ? ' many' : ''}`}>
       {state.alive.map((alive, i) => {
@@ -26,6 +31,7 @@ export function Ring({ state, picked = [], allowed = [], onPick, children }: {
             disabled={!onPick || !allowed.includes(i)} aria-pressed={picked.includes(i)}
             onClick={() => { unlockAudio(); feedback('step'); onPick?.(i); }}>
             {who(i)}
+            {isBot(i) && <small>{tr('(máy)')}</small>}
             {state.captain === i && <small className="ms-gold">{tr('Trưởng làng')}</small>}
             {!alive && !shown && <small>{tr('Đã bị loại')}</small>}
             {shown && <small>{ROLES[state.roles[i]!].name}</small>}

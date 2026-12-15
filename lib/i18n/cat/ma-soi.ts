@@ -218,4 +218,7 @@ export default {
   "Con gấu gầm gừ: có sói ở ngay cạnh người dạy gấu.": ["The bear growls: a wolf sits right next to the Bear Tamer.","熊在咆哮：有狼人坐在驯熊师旁边。","熊がうなる：熊使いのすぐ隣に人狼がいる。"],
   "Quạ đã nguyền {0}: thêm 2 phiếu hôm nay.": ["The Raven cursed {0}: 2 extra votes today.","乌鸦诅咒了{0}：今天多 2 票。","カラスが{0}を呪いました：今日は2票追加。"],
   "{0} là thằng ngốc: sống tiếp nhưng không được bỏ phiếu nữa.": ["{0} is the Village Idiot: lives on but can no longer vote.","{0}是白痴：继续活着，但不能再投票。","{0}は村のバカです：生き続けますが、もう投票できません。"],
+  "(máy)": ["(bot)","（电脑）","（CPU）"],
+  "{0} (máy) đang xem vai…": ["{0} (bot) is looking at their role…","{0}（电脑）正在看身份…","{0}（CPU）が役職を確認中…"],
+  "Máy chỉ tay: {0}.": ["Bots point at: {0}.","电脑指向：{0}。","CPUの指名：{0}。"],
 } satisfies Cat;

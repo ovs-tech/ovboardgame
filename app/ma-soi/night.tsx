@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { canAct, holder, mustSteal, neighbours, OPTIONAL, picks, targets, type State, type Step } from '../../lib/ma-soi/rules';
 import { ROLES } from '../../lib/ma-soi/roles';
 import type { Moves } from '../shell';
-import { Ring } from './ring';
+import { actorsOf } from '../../lib/ma-soi/room';
+import { Ring, useBots } from './ring';
 import { useSay } from './say';
 import type { You } from '../../lib/ma-soi/room';
 
@@ -51,7 +52,11 @@ export function Night({ state, moves, you }: {
 }) {
   const step = state.steps[0]!;
   const [title, hint, done] = CALLS[step];
-  const able = you ? you.acting : canAct(state, step);
+  const isBot = useBots();
+  // Một máy: lượt này chỉ có ghế máy được gọi, máy tự làm.
+  const actors = you ? [] : actorsOf(state, step);
+  const botTurn = actors.length > 0 && actors.every(isBot);
+  const able = !botTurn && (you ? you.acting : canAct(state, step));
   const [picked, setPicked] = useState<number[]>(you && you.probed !== null ? [you.probed] : []);
   const [looked, setChecked] = useState(false); // tiên tri, cáo: đã xem kết quả
   const checked = you ? you.found !== null : looked;
@@ -62,10 +67,10 @@ export function Night({ state, moves, you }: {
   const act = useRef(moves.act!);
   useEffect(() => { act.current = moves.act!; });
   useEffect(() => {
-    if (able) return;
+    if (able || botTurn) return;
     const timer = setTimeout(() => act.current([]), 4000 + Math.random() * 4000);
     return () => clearTimeout(timer);
-  }, [able]);
+  }, [able, botTurn]);
 
   const count = you ? you.count : step === 'witch' ? 1 : picks(state, step);
   const allowed = !able || checked ? [] : you ? you.allowed : step === 'witch' && !state.potions.poison ? [] : targets(state, step);
