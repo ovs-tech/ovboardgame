@@ -71,16 +71,16 @@ Game có lá chức năng (kể cả vai bài như ma sói) phải cho xem công
 ## Kiểm tra trước khi xong
 
 ```bash
-npx tsc --noEmit
-npm test
-npm run build
+pnpm exec tsc --noEmit
+pnpm test
+pnpm run build
 ```
 
 Rồi xem thật trong trình duyệt:
 - Bìa: xếp cạnh nhau cả tủ, soi chữ đè hình ở cỡ kệ trên điện thoại.
 - Tờ hướng dẫn: lật hết các trang ở khổ dọc và ngang, không trang nào phải cuộn (trừ Luật nhà mình).
 - Hiệu ứng: nếu `matchMedia('(prefers-reduced-motion: reduce)')` là `true` thì hiệu ứng bị bỏ qua; nói rõ với người dùng là chưa xem được, đừng coi như đã thử.
-- Trong worktree mới, lỗi `Can't resolve '@boardgame.io/p2p'` là do `node_modules` cũ: `npm install --offline --no-save`.
+- Trong worktree mới, lỗi `Can't resolve '@boardgame.io/p2p'` là do `node_modules` cũ: `pnpm install --offline --frozen-lockfile`.
 
 ## Tham khảo
 

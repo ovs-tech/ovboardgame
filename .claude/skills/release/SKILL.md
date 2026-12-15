@@ -25,10 +25,10 @@ Người dùng gọi /release là đã đồng ý push, tạo PR, merge và publ
 
 ## 3. Tạo PR
 
-1. `npm test && npx tsc --noEmit && npm run build`. Lỗi thì dừng.
+1. `pnpm test && pnpm exec tsc --noEmit && pnpm run build`. Lỗi thì dừng.
 2. Tính version mới rồi tạo nhánh `release/vX.Y.Z` từ HEAD.
 3. Commit phần người dùng đã chọn (nếu có).
-4. `npm version <bump> --no-git-tag-version` (bỏ qua nếu giữ nguyên version), commit `chore: release vX.Y.Z` gồm `package.json` và `package-lock.json`. Nếu `package.json` còn thay đổi không được chọn đưa vào release, chỉ stage dòng version.
+4. `pnpm version <bump> --no-git-tag-version` (bỏ qua nếu giữ nguyên version), commit `chore: release vX.Y.Z` gồm `package.json`. Nếu `package.json` còn thay đổi không được chọn đưa vào release, chỉ stage dòng version.
 5. `git push -u origin release/vX.Y.Z`
 6. `gh pr create --base main --title "release: vX.Y.Z"`, mô tả liệt kê các thay đổi.
 
