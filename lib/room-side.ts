@@ -11,14 +11,17 @@ export interface Link {
   on(event: 'open' | 'close' | 'data', run: (data?: any) => void): void;
 }
 
-export function createSide({ seat, devices, name, onChange, onKicked }: {
+export function createSide({ seat, devices, bots = 0, botName = (n) => `Máy ${n}`, name, onChange, onKicked }: {
   seat: number; // 0 là máy chủ phòng
   devices: number;
+  /** Ghế máy chơi thay, nằm sau các ghế có người: có tên sẵn để các máy khách gọi đúng. */
+  bots?: number;
+  botName?: (n: number) => string;
   name: string; // tên đã lưu trên máy này
   onChange: (names: string[], live: boolean[]) => void;
   onKicked: () => void;
 }) {
-  let names: string[] = Array.from({ length: devices }, (_, i) => (i === seat ? cleanName(name) : ''));
+  let names: string[] = Array.from({ length: devices + bots }, (_, i) => (i === seat ? cleanName(name) : i >= devices ? botName(i - devices + 1) : ''));
   const links = new Map<Link, number>(); // máy chủ phòng: đường nối → ghế
   let host: Link | undefined; // máy khách: đường nối tới máy chủ phòng
   let mine = names[seat]!;

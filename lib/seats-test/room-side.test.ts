@@ -49,3 +49,14 @@ test('tên, có mặt, đổi tên và mời ra', (t) => {
   t.mock.timers.tick(500);
   assert.equal(link.atHost.open, false);
 });
+
+test('ghế máy chơi thay có tên sẵn và tới được máy khách', () => {
+  let guestNames: string[] = [];
+  const host = createSide({ seat: 0, devices: 2, bots: 2, name: 'Vũ', onChange: () => {}, onKicked: () => {} });
+  const guest = createSide({ seat: 1, devices: 2, bots: 2, name: 'Lan', onChange: (n) => { guestNames = n; }, onKicked: () => {} });
+  const link = pair(1);
+  host.start(); guest.start();
+  host.accept(link.atHost); guest.attach(link.atGuest);
+  link.start();
+  assert.deepEqual(guestNames, ['Vũ', 'Lan', 'Máy 1', 'Máy 2']);
+});

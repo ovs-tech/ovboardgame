@@ -41,7 +41,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   if (rooms && room) {
     return (
       <RoomScreen game={game} rules={rules} room={room} leave={leave} guests={Array.from({ length: room.devices - 1 }, (_, i) => t('person', { n: i + 2 }))}>
-        {(state, sent) => children(state, sent, () => sent.redeal!(), () => false, room.seat)}
+        {(state, sent, _meta, isBot) => children(state, sent, () => sent.redeal!(), isBot, room.seat)}
       </RoomScreen>
     );
   }
@@ -51,7 +51,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
     return (
       <BoxBack info={info} players={players} how={rules}
         mode={(humans) => <p className="mode">{t('box.mode', { mode: t(humans === 1 ? 'box.modeSolo' : 'box.modeMiddle') })}</p>}
-        onRoom={onRoom ?? (rooms ? open : undefined)} roomLabel={roomLabel}
+        onRoom={onRoom ?? (rooms ? (n, bots) => open(n - bots, bots) : undefined)} roomBots={rooms && !onRoom} roomLabel={roomLabel}
         onOpen={({ players: n, bots }) => start(n, { bots })} />
     );
   }

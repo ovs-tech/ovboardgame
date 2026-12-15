@@ -41,7 +41,7 @@ export interface Seating {
 }
 
 /** Mặt sau hộp: giới thiệu, mấy người, kiểu chơi, tờ hướng dẫn, mở hộp. */
-export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomLabel }: {
+export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomBots, roomLabel }: {
   info: GameInfo;
   players: number[];
   /** Kiểu chơi, tuỳ theo số người là người thật. */
@@ -50,7 +50,9 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomL
   house?: ReactNode;
   onOpen: (seating: Seating) => void;
   /** Cho chơi mỗi người một máy. */
-  onRoom?: (players: number) => void;
+  onRoom?: (players: number, bots: number) => void;
+  /** Phòng nhiều máy dùng được cùng máy chơi thay. */
+  roomBots?: boolean;
   /** Dòng dưới nút chơi nhiều máy. */
   roomLabel?: string;
 }) {
@@ -109,9 +111,9 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomL
         {mode?.(seating.players - seating.bots, seating.players)}
         <div className="open-row">
           {onRoom && (
-            <button className="primary-btn open many" disabled={seating.bots > 0} onClick={() => { unlockAudio(); onRoom(seating.players); }}>
+            <button className="primary-btn open many" disabled={seating.bots > 0 && !roomBots} onClick={() => { unlockAudio(); onRoom(seating.players, seating.bots); }}>
               {t('box.rooms')}
-              <small>{seating.bots > 0 ? t('box.roomsBots') : roomLabel ?? t('box.roomsDefault', { n: seating.players })}</small>
+              <small>{seating.bots > 0 ? (roomBots ? t('box.roomsWithBots', { n: seating.players - seating.bots, b: seating.bots }) : t('box.roomsBots')) : roomLabel ?? t('box.roomsDefault', { n: seating.players })}</small>
             </button>
           )}
           <button className="primary-btn open" onClick={open}>{t('box.open')}<small>{t('box.openSub')}</small></button>
