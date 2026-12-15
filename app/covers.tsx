@@ -536,6 +536,27 @@ const ART: Record<string, () => ReactNode> = {
       <Title lines={['MẬT THÁM']} y={42} size={38} />
     </>
   ),
+  'tru-yeu': () => (
+    <>
+      <rect width="230" height="290" fill={NIGHT} /><Rays x={115} y={150} fill={TEAL} o={0.45} />
+      <circle cx="115" cy="138" r="70" fill={GOLD} {...line} />
+      {/* Đầu chằn tinh tràn khỏi mặt trăng. */}
+      <path d="M62 106L34 58L86 84ZM168 106L196 58L144 84Z" fill={CREAM} {...line} />
+      <path d="M52 146C52 96 80 80 115 80C150 80 178 96 178 146C182 204 152 222 115 222C78 222 48 204 52 146Z" fill={LEAF} {...line} />
+      <path d="M68 122L104 140M162 122L126 140" fill="none" {...line} strokeWidth="9" />
+      {[90, 140].map((x) => <g key={x}><circle cx={x} cy="148" r="11" fill={GOLD} {...line} /><circle cx={x} cy="150" r="4" fill={INK} /></g>)}
+      <path d="M80 174H150C146 204 132 210 115 210C98 210 84 204 80 174Z" fill={RED} {...line} />
+      <path d="M86 174l7 17l8-17M129 174l8 17l7-17" fill={CREAM} {...line} />
+      {/* Đội trừ yêu ở chân bìa. */}
+      <Pawn x={34} y={250} fill={RED} s={1.3} /><Pawn x={72} y={262} fill={SKY} /><Pawn x={152} y={254} fill={GOLD} s={1.15} />
+      <g transform={at(113, 250, -8)}>
+        <path d="M0-30L27-15V15L0 30L-27 15V-15Z" fill={CREAM} {...line} />
+        <path d="M0-19L18 12H-18Z" fill="none" stroke={INK} strokeWidth="2" />
+        <text y="7" fontSize="15" textAnchor="middle" fill={RED}>20</text>
+      </g>
+      <Title lines={['TRỪ YÊU']} y={48} size={46} fill={CREAM} shadow={RED} />
+    </>
+  ),
   'thap-den': () => (
     <>
       <rect width="230" height="290" fill="#0f2a33" />
