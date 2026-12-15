@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState, type ReactNode } from 'react';
 import { isMuted, setMuted, unlockAudio } from '../lib/feedback';
+import { Thanks } from './community';
 import { SEATS_KEY, type GameInfo } from './games';
 
 export function Chips<T extends string | number | boolean>({ label, value, options, onChange }: {
@@ -112,6 +113,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen }: {
         )}
         {mode?.(seating.players - seating.bots)}
         <button className="primary-btn open" onClick={open}>Mở hộp</button>
+        <Thanks text="Game còn đang làm dần, góp ý giúp mình nhé." />
       </div>
       {guide && <Guide title={info.name} how={how} house={house} onClose={() => setGuide(false)} action={{ label: 'Bày bàn', run: open }} />}
     </main>
@@ -140,6 +142,7 @@ export function Frame({ title, how, over, onNew, children }: {
         </button>
       </header>
       {children}
+      {over && <Thanks text="Ván vui chứ?" />}
       <button className="guide-tab" onClick={() => setGuide(true)}>Tờ hướng dẫn</button>
       {guide && <Guide title={title} how={how} onClose={() => setGuide(false)} />}
     </main>

@@ -1,0 +1,28 @@
+name: Devlog
+# Đăng devlog lên Discord (kênh #devlog): Actions > Devlog > Run workflow, nhập tiêu đề và nội dung.
+# itch.io không có API đăng devlog: dán lại cùng nội dung ở trang dự án (xem docs/community.md).
+on:
+  workflow_dispatch:
+    inputs:
+      title:
+        description: Tiêu đề
+        required: true
+      body:
+        description: Nội dung (Markdown của Discord, tối đa ~1800 ký tự)
+        required: true
+
+permissions: {}
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          WEBHOOK: ${{ secrets.DISCORD_DEVLOG_WEBHOOK_URL }}
+          TITLE: ${{ inputs.title }}
+          BODY: ${{ inputs.body }}
+        run: |
+          [ -n "$WEBHOOK" ] || { echo "::error::Thiếu secret DISCORD_DEVLOG_WEBHOOK_URL"; exit 1; }
+          jq -n --arg t "$TITLE" --arg b "${BODY:0:1800}" \
+            '{username:"OV Board Game", embeds:[{title:("📝 " + $t), description:$b, color:15381256}]}' |
+            curl -fsS -H 'Content-Type: application/json' -d @- "$WEBHOOK"

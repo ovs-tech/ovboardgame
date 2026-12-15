@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { NAMES } from './ca-ngua/board';
+import { Community } from './community';
 import { GAMES, SEATS_KEY, type GameInfo } from './games';
 
 const read = (key: string) => {
@@ -88,7 +89,10 @@ export default function Home() {
           <b>Chơi tiếp</b>
         </Link>
       )}
-      <small className="version">Phiên bản {process.env.NEXT_PUBLIC_VERSION}</small>
+      <footer className="shelf-foot">
+        <Community />
+        <small className="version">Phiên bản {process.env.NEXT_PUBLIC_VERSION}</small>
+      </footer>
     </main>
   );
 }
