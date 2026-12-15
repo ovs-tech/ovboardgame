@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { canFill, DAYS, ROOM, type State } from './rules.ts';
 
@@ -17,3 +18,5 @@ export function bot(s: State): BotMove {
   if (want >= 0 && total < ROOM && s.day < DAYS) return ['buy', want];
   return ['end'];
 }
+
+export const brain = turnBrain(bot);

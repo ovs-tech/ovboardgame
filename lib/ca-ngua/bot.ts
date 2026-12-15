@@ -1,3 +1,4 @@
+import type { Brain } from '../bot.ts';
 import { current, legalMoves, play, STAIR, YARD, type Color, type Move, type State } from './rules.ts';
 
 // Ưu tiên lên thang, đá ngựa, ra quân, rồi đẩy con đi xa nhất.
@@ -34,3 +35,11 @@ export function bot(s: State): number | null {
   };
   return legalMoves(s).map((m) => [rate(m), m.horse] as const).sort((a, b) => b[0] - a[0])[0]?.[1] ?? null;
 }
+
+/** Ghế máy đổ xúc xắc rồi chọn ngựa; hết nước đi thì để phần bỏ lượt của giao diện lo. */
+export const brain: Brain<State> = (s, isBot) => {
+  if (s.winner !== null || !isBot(s.turn)) return null;
+  if (s.dice === null) return ['rollDie'];
+  const horse = bot(s);
+  return horse === null ? null : ['moveHorse', horse];
+};

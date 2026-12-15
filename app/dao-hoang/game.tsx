@@ -4,12 +4,12 @@ import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
 import { who as seatName } from '../../lib/names';
 import { useEffect, useState } from 'react';
-import { actor, bot } from '../../lib/dao-hoang/bot';
+import { actor, brain } from '../../lib/dao-hoang/bot';
 import { EDGES, HEXES, VERTICES } from '../../lib/dao-hoang/board';
 import { DaoHoang } from '../../lib/dao-hoang/game';
 import { afford, canRoad, canVillage, COST, DESERT, DEVS, points, rate, RES, victims, type Dev, type State } from '../../lib/dao-hoang/rules';
 import { feedback } from '../../lib/feedback';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { GameLog } from '../log';
 import { Peek } from '../peek';
 import { Shell, type Moves } from '../shell';
@@ -56,10 +56,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const chooser = seatHere === null ? who : 0;
   useEffect(() => { setTool(null); setHex(null); setGive(zero()); setWant(zero()); }, [turn, phase, chooser]);
   useEffect(() => { if (log) feedback(over ? 'win' : 'step'); }, [log, over]);
-  useBot(!over && isBot(who), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const human = !over && !isBot(who) && own(who);
   const acting = (p: number) => (seatHere !== null && phase === 'discard' ? players[p]!.discard > 0 : p === who);

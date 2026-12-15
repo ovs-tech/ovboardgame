@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { DIRS, run, SIZE, type State } from './rules.ts';
 
@@ -44,3 +45,5 @@ export function bot(s: State): BotMove {
   });
   return ['place', best < 0 ? s.board.indexOf(-1) : best];
 }
+
+export const brain = turnBrain(bot);

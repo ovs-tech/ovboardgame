@@ -4,10 +4,10 @@ import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/mat-tham/bot';
+import { brain } from '../../lib/mat-tham/bot';
 import { MatTham } from '../../lib/mat-tham/game';
 import { isWhite, numberOf, type State } from '../../lib/mat-tham/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { GameLog } from '../log';
 import { Peek } from '../peek';
 import { Shell, type Moves } from '../shell';
@@ -27,10 +27,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const [aim, setAim] = useState<[number, number] | null>(null);
   const places = spots(hands.length);
   useEffect(() => { setAim(null); if (log) feedback(over ? 'win' : 'step'); }, [turn, log, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
   const human = !over && !isBot(turn) && own(turn);
   const face = (card: number, text: string) => <i className={isWhite(card) ? 'spy white' : 'spy'}>{text}</i>;
 

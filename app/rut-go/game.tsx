@@ -4,10 +4,10 @@ import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/rut-go/bot';
+import { brain } from '../../lib/rut-go/bot';
 import { RutGo } from '../../lib/rut-go/game';
 import { canPull, type State } from '../../lib/rut-go/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
@@ -26,10 +26,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
   const human = !over && !isBot(turn) && (me === null || me === turn);
 
   useEffect(() => { if (state.moves) feedback(over ? 'win' : 'step'); }, [state.moves, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const unit = (e: PointerEvent<SVGElement>) => {
     const svg = e.currentTarget.closest('svg')!;

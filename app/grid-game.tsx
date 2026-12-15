@@ -5,14 +5,16 @@ import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { feedback } from '../lib/feedback';
 import { sideOf, type Step } from '../lib/grid';
-import type { BotMove } from '../lib/bot';
-import { useBot } from './bot';
+import type { Brain } from '../lib/bot';
+import { useBrain } from './bot';
 import { useDrag } from './drag';
 import type { Moves } from './shell';
 import { Table } from './table';
 
+type Board = { board: string[]; turn: number; last: Step | null; over: boolean; winner: number | null };
+
 interface Props {
-  state: { board: string[]; turn: number; last: Step | null; over: boolean; winner: number | null };
+  state: Board;
   moves: Moves;
   rematch: () => void;
   legal: Step[];
@@ -20,7 +22,7 @@ interface Props {
   names: [string, string];
   isBot: (seat: number) => boolean;
   me: number | null; // trong phòng: máy này cầm bên nào
-  think: () => BotMove | null; // nước máy chọn cho thế cờ hiện tại
+  brain: Brain<any>; // mỗi game có State riêng
   cols: number;
   rows: number;
   initial: string[]; // thế đầu ván, để biết quân nào đã bị ăn
@@ -28,7 +30,7 @@ interface Props {
   piece: (p: string) => ReactNode;
 }
 
-export function GridGame({ state, moves, rematch, legal, check, names, isBot, me, think, cols, rows, initial, background, piece }: Props) {
+export function GridGame({ state, moves, rematch, legal, check, names, isBot, me, brain, cols, rows, initial, background, piece }: Props) {
   const [promo, setPromo] = useState<Step[]>([]);
   const { board, turn, last, over, winner } = state;
   const go = (m: Step) => moves.move!(m.from, m.to, m.promo);
@@ -48,10 +50,7 @@ export function GridGame({ state, moves, rematch, legal, check, names, isBot, me
 
   const botTurn = !over && isBot(turn);
   const playable = !over && !botTurn && (me === null || me === turn);
-  useBot(botTurn, () => {
-    const next = think();
-    if (next) moves[next[0]]!(...next.slice(1));
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const targets = legal.filter((m) => m.from === drag.active);
   const lost = (side: number) => {

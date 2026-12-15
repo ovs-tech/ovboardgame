@@ -5,22 +5,22 @@ import { tr } from '../lib/i18n';
 import { who } from '../lib/names';
 import { useEffect } from 'react';
 import { MAX_RAISES, RAISES, toCall, type State } from '../lib/betting';
-import type { BotMove } from '../lib/bot';
+import type { Brain } from '../lib/bot';
 import type { TurnGame } from '../lib/turn-game';
 import { feedback } from '../lib/feedback';
-import { useBot } from './bot';
+import { useBrain } from './bot';
 import { Card, Squeeze } from './cards';
 import { Shell, type Moves } from './shell';
 import { seating, Table } from './table';
 
 interface Props {
-  bot: (state: State) => BotMove;
+  brain: Brain<State>;
   /** Lá thứ i của một người có nằm ngửa cho cả bàn không. */
   faceUp: (index: number) => boolean;
   label: (hand: number[]) => string;
 }
 
-function Round({ state, moves, isBot, seat, bot, faceUp, label }: Props & {
+function Round({ state, moves, isBot, seat, brain, faceUp, label }: Props & {
   state: State;
   moves: Moves;
   isBot: (seat: number) => boolean;
@@ -30,10 +30,7 @@ function Round({ state, moves, isBot, seat, bot, faceUp, label }: Props & {
   const places = seating(hands.length, seat);
   const dealAt = winners[0] !== undefined && !isBot(winners[0]) ? winners[0] : 0;
   const showdown = over && folded.filter((f) => !f).length > 1;
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
   useEffect(() => {
     if (over) feedback('win');
     else if (pot > hands.length) feedback('step');

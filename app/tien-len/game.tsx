@@ -3,11 +3,11 @@
 import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
-import { bot } from '../../lib/tien-len/bot';
+import { brain } from '../../lib/tien-len/bot';
 import { TienLen } from '../../lib/tien-len/game';
 import { play, type State } from '../../lib/tien-len/rules';
 import { feedback } from '../../lib/feedback';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Card } from '../cards';
 import { Hand, widen } from '../hand';
 import { Heap, useLaid } from '../pile';
@@ -43,10 +43,7 @@ function Round({ state, moves, rematch, isBot, seat }: {
     if (table) feedback(over ? 'win' : 'step');
   }, [table?.cards.join(), over]);
 
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
   // Nút chia bài nằm trước người thắng, máy thắng thì đưa cho Người 1.
   const dealAt = ranking[0] !== undefined && !isBot(ranking[0]) ? ranking[0] : 0;
 

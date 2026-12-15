@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { canPull, pull, type State } from './rules.ts';
 
@@ -11,3 +12,5 @@ export function bot(s: State): BotMove {
   const [y, x] = all.sort((a, b) => cost(a) - cost(b))[0]!;
   return ['pull', y, x, 0.3];
 }
+
+export const brain = turnBrain(bot);

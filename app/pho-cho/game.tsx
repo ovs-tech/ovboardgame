@@ -5,10 +5,10 @@ import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/pho-cho/bot';
+import { brain } from '../../lib/pho-cho/bot';
 import { PhoCho } from '../../lib/pho-cho/game';
 import { canFill, DAYS, GOODS, ROOM, type State } from '../../lib/pho-cho/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
@@ -27,10 +27,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
   const { prices, stock, coins, orders, day, acts, news, turn, over, winners } = state;
   const places = spots(coins.length);
   useEffect(() => { feedback(over ? 'win' : 'step'); }, [turn, acts, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
   const human = !over && !isBot(turn) && (me === null || me === turn);
 
   return (

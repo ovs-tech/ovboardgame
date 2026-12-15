@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { CARDS, WONDERS, type Gain } from './cards.ts';
 import { quote, score, type Action, type State } from './rules.ts';
@@ -21,3 +22,5 @@ export function bot(s: State): BotMove {
   };
   return ['choose', actions.filter((a) => quote(s, p, a)).sort((a, b) => value(b) - value(a))[0]!];
 }
+
+export const brain = turnBrain(bot);

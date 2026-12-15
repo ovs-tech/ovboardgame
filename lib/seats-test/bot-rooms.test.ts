@@ -3,24 +3,25 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Client } from 'boardgame.io/client';
 import { Local } from 'boardgame.io/multiplayer';
-import { bot as baiCao } from '../bai-cao/bot.ts';
+import { brain as baiCao } from '../bai-cao/bot.ts';
 import { BaiCao } from '../bai-cao/game.ts';
-import { bot as catTe } from '../cat-te/bot.ts';
+import { brain as catTe } from '../cat-te/bot.ts';
 import { CatTe } from '../cat-te/game.ts';
-import { bot as caNgua } from '../ca-ngua/bot.ts';
+import { brain as caNgua } from '../ca-ngua/bot.ts';
 import { CaNguaRoom, toState } from '../ca-ngua/game.ts';
 import { legalMoves } from '../ca-ngua/rules.ts';
 import { mergeViews, netGame, roomMoves } from '../net-match.ts';
-import { bot as lieng } from '../lieng/bot.ts';
+import { brain as lieng } from '../lieng/bot.ts';
 import { Lieng } from '../lieng/game.ts';
-import { bot as phom } from '../phom/bot.ts';
+import { brain as phom } from '../phom/bot.ts';
 import { Phom } from '../phom/game.ts';
-import { bot as tienLen } from '../tien-len/bot.ts';
+import { brain as tienLen } from '../tien-len/bot.ts';
 import { TienLen } from '../tien-len/game.ts';
-import { bot as xiLat } from '../xi-lat/bot.ts';
+import { brain as xiLat } from '../xi-lat/bot.ts';
 import { XiLat } from '../xi-lat/game.ts';
-import { bot as xiTo } from '../xi-to/bot.ts';
+import { brain as xiTo } from '../xi-to/bot.ts';
 import { XiTo } from '../xi-to/game.ts';
+import type { Brain } from '../bot.ts';
 import type { TurnGame } from '../turn-game.ts';
 
 const sleep = () => new Promise((r) => setTimeout(r, 5));
@@ -28,18 +29,12 @@ type Any = any;
 const hidden = (cards: number[]) => cards.every((c) => c < 0);
 const open = (cards: number[]) => cards.every((c) => c >= 0);
 
-const CASES: [TurnGame<Any>, (view: Any, isBot: (p: number) => boolean) => Any][] = [
-  [TienLen, (v) => tienLen(v)],
-  [Phom, (v) => phom(v)],
-  [CatTe, (v) => catTe(v)],
-  [BaiCao, (v, isBot) => baiCao(v, isBot)],
-  [XiLat, (v) => xiLat(v)],
-  [Lieng, (v) => lieng(v)],
-  [XiTo, (v) => xiTo(v)],
+const CASES: [TurnGame<Any>, Brain<Any>][] = [
+  [TienLen, tienLen], [Phom, phom], [CatTe, catTe], [BaiCao, baiCao], [XiLat, xiLat], [Lieng, lieng], [XiTo, xiTo],
 ];
 
 // Ghế 0: máy chủ phòng, ghế 1: máy khách, ghế 2: máy chơi thay.
-for (const [game, pick] of CASES) {
+for (const [game, think] of CASES) {
   test(`${game.name}: máy chủ phòng đi thay ghế máy, ghế người khác vẫn bị che`, async () => {
     let truth: Any = null;
     // Local ghép master theo đối tượng game nên cả bàn dùng chung một bản; ghế 0 là nơi bàn thật được giữ lại.
@@ -73,9 +68,8 @@ for (const [game, pick] of CASES) {
         const guest = clients[1]!.getState()!.G;
         // Ghế nào tới lượt: người ở ghế 0 và 1 đi bằng máy của họ; ghế 2 do máy chủ đi.
         const seat = game.name === 'bai-cao' ? merged.shown.findIndex((s: boolean) => !s) : merged.turn;
-        // Bài cào: người thật tự nặn bài mình trước, máy lật sau cùng.
-        const human = game.name === 'bai-cao' && seat < 2;
-        const [name, ...args] = human ? ['reveal', seat] : seat === 1 ? pick(guest, (p) => p === 2) : pick(merged, (p) => p === 2);
+        // Mọi ghế đi bằng chính bộ não của game, trên đúng phần bàn ghế đó thấy.
+        const [name, ...args] = think(seat === 1 ? guest : merged, () => true)!;
         // Nước của máy cũng gọi từ máy chủ: tham số ghế (nếu có) đã nằm sẵn trong nước máy chọn.
         moves[seat === 2 ? 0 : seat]![name]!(...args);
         await sleep();
@@ -127,7 +121,7 @@ test('ca-ngua: máy chủ phòng đổ và đi ngựa thay ghế máy tới hế
     if (s.turn === 2) moves[1]!.rollDie!();
     const by = s.turn === 2 ? 0 : s.turn;
     if (s.dice === null) moves[by]!.rollDie!();
-    else if (legalMoves(s).length) moves[by]!.moveHorse!(caNgua(s));
+    else if (legalMoves(s).length) moves[by]!.moveHorse!(caNgua(s, () => true)![1]);
     else moves[by]!.skip!();
     await sleep();
     assert.equal(state()._stateID, before + 1);

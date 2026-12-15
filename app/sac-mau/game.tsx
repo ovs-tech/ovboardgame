@@ -5,10 +5,10 @@ import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/sac-mau/bot';
+import { brain } from '../../lib/sac-mau/bot';
 import { SacMau } from '../../lib/sac-mau/game';
 import { COLOR_NAMES, COLORS, colorOf, DRAW2, playable, REVERSE, SKIP, valueOf, WILD, WILD4, type State } from '../../lib/sac-mau/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { CardDocs, type CardDoc } from '../card-info';
 import { Face, Peek } from '../peek';
 import { Heap } from '../pile';
@@ -57,10 +57,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   useEffect(() => { mover.current = turn; }, [turn]);
   useEffect(() => setWild(null), [turn]);
   useEffect(() => { if (pile.length > 1) feedback(over ? 'win' : 'step'); }, [pile.length, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   return (
     <Table me={seatHere}

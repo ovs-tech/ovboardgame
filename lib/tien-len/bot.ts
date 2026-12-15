@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import { rankOf } from '../cards.ts';
 import type { BotMove } from '../bot.ts';
 import { combo, play, type State } from './rules.ts';
@@ -31,3 +32,5 @@ export function bot(s: State): BotMove {
     : valid.filter((cards) => cards.includes(lowest)).sort((a, b) => b.length - a.length || top(a) - top(b))[0];
   return choice ? ['play', choice] : ['pass'];
 }
+
+export const brain = turnBrain(bot);

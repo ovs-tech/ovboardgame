@@ -4,17 +4,17 @@ import { tr } from '../../lib/i18n';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { botSeat } from '../../lib/bot';
-import { bot } from '../../lib/ca-ngua/bot';
+import { brain } from '../../lib/ca-ngua/bot';
 import { stepToward } from '../../lib/ca-ngua/anim';
 import { CaNgua, CaNguaRoom, toState, type G } from '../../lib/ca-ngua/game';
-import { current, DEFAULTS, legalMoves, type Options } from '../../lib/ca-ngua/rules';
+import { current, DEFAULTS, legalMoves, type Options, type State } from '../../lib/ca-ngua/rules';
 import { feedback } from '../../lib/feedback';
 import { decodeHouse } from '../../lib/share/house';
 import { addCaNgua, addPlay, saveRecords } from '../../lib/share/records';
 import { useLocalMatch } from '../../lib/use-local-match';
 import { RoomScreen, useRoom, type Meta } from '../net';
 import type { Moves } from '../shell';
-import { botsOf, TurnBanner, useBot } from '../bot';
+import { botsOf, TurnBanner, useBrain } from '../bot';
 import { BoxBack, Chips, Frame } from '../box';
 import { DiceCup, useThrow } from '../dice';
 import { gameInfo, saveKey } from '../games';
@@ -111,12 +111,9 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
   const away = !!net && !!state && net.seat !== state.turn; // lượt của máy khác
   // Máy đổ và chọn ngựa; không có nước nào thì phần tự bỏ lượt bên dưới lo.
   // Trong phòng chỉ máy chủ đi thay máy; máy khách chỉ xem.
-  useBot(botTurn && !busy && (!net || net.seat === 0), () => {
-    if (!client || !state) return;
-    if (state.dice === null) return throwDice(() => client.moves.rollDie!());
-    const horse = bot(state);
-    if (horse !== null) client.moves.moveHorse!(horse);
-  }, version);
+  useBrain<State | null>((s, is) => (s ? brain(s, is) : null), state ?? null, client?.moves ?? {}, isBot,
+    busy || (!!net && net.seat !== 0),
+    ([move, ...args]) => (move === 'rollDie' ? throwDice(() => client!.moves.rollDie!()) : client!.moves[move]!(...args)));
   const [hidden, setHidden] = useState(false); // đã gấp biên bản lại
   const [invite, setInvite] = useState<Options | null>(null);
   useEffect(() => setInvite(decodeHouse(new URLSearchParams(location.search).get('luat'))), []);

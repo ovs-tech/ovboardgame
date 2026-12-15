@@ -3,11 +3,11 @@
 import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
-import { bot } from '../../lib/xi-lat/bot';
+import { brain } from '../../lib/xi-lat/bot';
 import { XiLat } from '../../lib/xi-lat/game';
 import { compare, minimum, points, rank, type State } from '../../lib/xi-lat/rules';
 import { feedback } from '../../lib/feedback';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Card, Squeeze } from '../cards';
 import { Shell, type Moves } from '../shell';
 import { seating, Table } from '../table';
@@ -28,7 +28,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
   const places = seating(hands.length, seat);
   const next = (dealer + 1) % hands.length;
   const dealAt = isBot(next) ? 0 : next; // máy làm cái thì Người 1 chia hộ
-  useBot(!over && isBot(turn), () => moves[bot(state)[0]]!(), state);
+  useBrain(brain, state, moves, isBot);
   useEffect(() => {
     if (over) feedback('win');
   }, [over]);

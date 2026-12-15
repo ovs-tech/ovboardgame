@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { bidding, canBid, canPlay, rankOf, suitOf, winnerOf, type State } from './rules.ts';
 
@@ -15,3 +16,5 @@ export function bot(s: State): BotMove {
   const pick = need ? (s.trick.length ? cards.find(wins) : cards[cards.length - 1]) : s.trick.length ? [...cards].reverse().find((c) => !wins(c)) : cards[0];
   return ['play', pick ?? (need ? cards[0]! : cards[cards.length - 1]!)];
 }
+
+export const brain = turnBrain(bot);

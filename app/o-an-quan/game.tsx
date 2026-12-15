@@ -4,10 +4,10 @@ import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/o-an-quan/bot';
+import { brain } from '../../lib/o-an-quan/bot';
 import { OAnQuan } from '../../lib/o-an-quan/game';
 import { isQuan, squaresOf, type State } from '../../lib/o-an-quan/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Shell, type Moves } from '../shell';
 import { Table } from '../table';
 
@@ -29,10 +29,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => setPicked(null), [turn]);
   useEffect(() => { if (path.length) feedback(over ? 'win' : 'step'); }, [path.join(), over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const playable = !over && !isBot(turn) && (me === null || me === turn);
 

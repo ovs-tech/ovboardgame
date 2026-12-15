@@ -3,11 +3,11 @@
 import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
-import { bot } from '../../lib/phom/bot';
+import { brain } from '../../lib/phom/bot';
 import { Phom } from '../../lib/phom/game';
 import { canDiscard, edible, split, type State } from '../../lib/phom/rules';
 import { feedback } from '../../lib/feedback';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Card } from '../cards';
 import { Hand, widen } from '../hand';
 import { Shell, type Moves } from '../shell';
@@ -39,10 +39,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
   useEffect(() => {
     if (discards.some((d) => d.length) || over) feedback(over ? 'win' : 'step');
   }, [discards.flat().length, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const ready = picked !== null && canDiscard(state, picked);
   const throwPicked = () => { if (ready) moves.discard!(picked); };

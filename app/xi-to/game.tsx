@@ -1,7 +1,7 @@
 'use client';
 
 import { tr } from '../../lib/i18n';
-import { bot } from '../../lib/xi-to/bot';
+import { brain } from '../../lib/xi-to/bot';
 import { XiTo } from '../../lib/xi-to/game';
 import { evaluate, HANDS } from '../../lib/poker';
 import { BettingGame } from '../betting-game';
@@ -15,7 +15,7 @@ const RULES = [
 
 export function Game() {
   return (
-    <BettingGame game={XiTo} title={tr('Xì tố')} rules={RULES} bot={bot}
+    <BettingGame game={XiTo} title={tr('Xì tố')} rules={RULES} brain={brain}
       faceUp={(i) => i > 0} label={(hand) => HANDS[evaluate(hand)[0]!]!} />
   );
 }

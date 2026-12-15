@@ -5,10 +5,10 @@ import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/mam-com/bot';
+import { brain } from '../../lib/mam-com/bot';
 import { MamCom } from '../../lib/mam-com/game';
 import { DISHES, ROUNDS, trayScore, type State } from '../../lib/mam-com/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { CardDocs, type CardDoc } from '../card-info';
 import { GameLog } from '../log';
 import { Face, Peek } from '../peek';
@@ -39,10 +39,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const { hands, trays, turn, round, scores, sweets, over, winners, log, picks } = state;
   const places = spots(scores.length);
   useEffect(() => { feedback(over ? 'win' : 'step'); }, [trays.flat().length, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   return (
     <Table me={seatHere}

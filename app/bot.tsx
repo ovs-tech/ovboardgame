@@ -2,6 +2,7 @@
 // Cho máy đi. Dùng cho mọi game.
 import { tr } from '../lib/i18n';
 import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import type { Brain, BotMove } from '../lib/bot';
 import { usePaused } from './pause';
 
 export const botsOf = (match: { setupData?: unknown }) => (match.setupData as { bots?: number } | undefined)?.bots ?? 0;
@@ -38,6 +39,17 @@ export function useBot(active: boolean, act: () => void, state: unknown) {
       think(0);
     };
   }, [key]);
+}
+
+type Moves = Record<string, (...args: unknown[]) => void>;
+
+/**
+ * Cho máy đi theo `brain` của game, ở một máy hay trong phòng (trong phòng chỉ máy chủ có `isBot` thật).
+ * `hold`: game đang diễn hoạt cảnh, máy đợi. `run`: game muốn tự diễn nước đó (xúc xắc), mặc định gọi thẳng `moves`.
+ */
+export function useBrain<S>(brain: Brain<S>, state: S, moves: Moves, isBot: (seat: number) => boolean, hold = false, run?: (move: BotMove) => void) {
+  const next = brain(state, isBot);
+  useBot(next !== null && !hold, () => (run ?? ((m) => moves[m[0]]!(...m.slice(1))))(next!), state);
 }
 
 export function Thinking() {

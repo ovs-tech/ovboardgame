@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { claims, feature, spots, worth, type Kind, type State } from './rules.ts';
 
@@ -19,3 +20,5 @@ export function bot(s: State): BotMove {
   }
   return best[1];
 }
+
+export const brain = turnBrain(bot);

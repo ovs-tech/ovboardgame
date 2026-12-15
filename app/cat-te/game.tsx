@@ -3,11 +3,11 @@
 import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
-import { bot } from '../../lib/cat-te/bot';
+import { brain } from '../../lib/cat-te/bot';
 import { CatTe } from '../../lib/cat-te/game';
 import { best, canBeat, type State } from '../../lib/cat-te/rules';
 import { feedback } from '../../lib/feedback';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Card } from '../cards';
 import { Hand, widen } from '../hand';
 import { flyFrom, Heap, useLaid } from '../pile';
@@ -37,10 +37,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
   useEffect(() => {
     if (plays.length || last.length) feedback(over ? 'win' : 'step');
   }, [plays.length, trick, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const canUp = picked !== null && canBeat(state, picked);
   const canFold = picked !== null && plays.length > 0;
