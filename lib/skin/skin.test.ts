@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { bootScript, LATEST, MOTION_KEY, pickSkin, saveSkin, SKIN_KEY } from './skin';
+import { bootData, bootScript, LATEST, MOTION_KEY, pickSkin, saveSkin, SKIN_KEY } from './skin';
 
 const stale = JSON.stringify({ skin: 'wood', latest: 'wood' }); // chọn từ trước khi có skin mới
 const cases: [string | null, string][] = [
@@ -16,7 +16,7 @@ function boot(store: Record<string, string>) {
   const dataset: Record<string, string> = {};
   new Function('localStorage', 'document', bootScript)(
     { getItem: (k: string) => store[k] ?? null },
-    { documentElement: { dataset } },
+    { documentElement: { dataset }, currentScript: { dataset: { latest: bootData['data-latest'], skins: bootData['data-skins'] } } },
   );
   return dataset;
 }

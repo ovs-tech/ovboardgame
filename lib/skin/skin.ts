@@ -24,5 +24,11 @@ export function pickSkin(raw: string | null): SkinId {
   return LATEST;
 }
 
-/** Chạy trong <head> trước khi vẽ, để trang không nháy skin cũ. Cùng cách chọn với `pickSkin`. */
-export const bootScript = `(function(){var s=${JSON.stringify(LATEST)},m=true;try{var v=JSON.parse(localStorage.getItem('${SKIN_KEY}'));if(v&&v.latest===s&&${JSON.stringify(SKINS.map((x) => x.id))}.indexOf(v.skin)>=0)s=v.skin}catch(e){}try{m=localStorage.getItem('${MOTION_KEY}')!=='0'}catch(e){}var d=document.documentElement.dataset;d.skin=s;d.motion=m?'on':'off'})()`;
+/** Dữ liệu cho `bootScript`, đặt trên thẻ script dưới dạng data-*. */
+export const bootData = { 'data-latest': LATEST, 'data-skins': SKINS.map((s) => s.id).join(' ') };
+
+/**
+ * Chạy trong <head> trước khi vẽ, để trang không nháy skin cũ. Cùng cách chọn với `pickSkin`.
+ * Là chuỗi cố định, không ghép giá trị vào mã; khoá lưu trữ phải khớp SKIN_KEY và MOTION_KEY (có test).
+ */
+export const bootScript = `(function(){var a=document.currentScript.dataset,s=a.latest,m=true;try{var v=JSON.parse(localStorage.getItem('ovbg.skin'));if(v&&v.latest===s&&a.skins.split(' ').indexOf(v.skin)>=0)s=v.skin}catch(e){}try{m=localStorage.getItem('ovbg.motion')!=='0'}catch(e){}var d=document.documentElement.dataset;d.skin=s;d.motion=m?'on':'off'})()`;

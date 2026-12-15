@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Baloo_2, Be_Vietnam_Pro } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { bootScript } from '../lib/skin/skin';
+import { bootData, bootScript } from '../lib/skin/skin';
 import { OfflineReady } from './offline-ready';
 import { SkinSync } from './skin';
 import { TapSpark } from './skin-fx';
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="vi" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <head>
         {/* Gắn skin trước khi vẽ để không nháy. */}
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script {...bootData} dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>
       <body>
         {children}
