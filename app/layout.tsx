@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { Baloo_2, Be_Vietnam_Pro } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { bootScript } from '../lib/skin/skin';
 import { OfflineReady } from './offline-ready';
+import { SkinSync } from './skin';
+import { TapSpark } from './skin-fx';
 import './globals.css';
+import './skins/christmas.css';
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH;
 
@@ -26,10 +30,16 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="vi" className={`${display.variable} ${body.variable}`}>
+    <html lang="vi" className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
+      <head>
+        {/* Gắn skin trước khi vẽ để không nháy. */}
+        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+      </head>
       <body>
         {children}
         <OfflineReady />
+        <SkinSync />
+        <TapSpark />
       </body>
     </html>
   );

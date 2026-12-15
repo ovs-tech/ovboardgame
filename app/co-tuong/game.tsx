@@ -22,7 +22,7 @@ const line = (x1: number, y1: number, x2: number, y2: number) => (
 );
 const background = (
   <>
-    <rect width={9} height={10} fill="#ecd9ae" />
+    <rect className="board-base" width={9} height={10} fill="#ecd9ae" />
     {Array.from({ length: 10 }, (_, y) => line(0, y, 8, y))}
     {Array.from({ length: 9 }, (_, x) =>
       // Sông: các đường dọc ở giữa bị ngắt.

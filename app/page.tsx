@@ -9,6 +9,7 @@ import { NAMES } from './ca-ngua/board';
 import { readRecords, type Records } from '../lib/share/records';
 import { GAMES, saveKey, SEATS_KEY, type GameInfo } from './games';
 import { Scanner } from './scan';
+import { Settings } from './skin';
 
 const read = (key: string) => {
   try {
@@ -41,6 +42,7 @@ export default function Home() {
   const [query, setQuery] = useState<string | null>(null);
   const [open, setOpen] = useState<ReturnType<typeof openBox>>(null);
   const [scanning, setScanning] = useState(false);
+  const [settings, setSettings] = useState(false);
 
   const [records, setRecords] = useState<Records>({ plays: {} });
   const router = useRouter();
@@ -73,6 +75,7 @@ export default function Home() {
     <main className="screen shelf-screen">
       <header className="shelf-head">
         <h1>Tối nay chơi gì?</h1>
+        <button className="settings-btn" aria-haspopup="dialog" onClick={() => setSettings(true)}>⚙ Cài đặt</button>
         {query === null ? (
           <button className="pull-tab" onClick={() => setQuery('')}>Tìm hộp…</button>
         ) : (
@@ -80,6 +83,7 @@ export default function Home() {
             onChange={(e) => setQuery(e.target.value)} onBlur={() => { if (!query) setQuery(null); }} />
         )}
       </header>
+      {settings && <Settings close={() => setSettings(false)} />}
       <div className="seat-pick" role="group" aria-label="Mấy người đang ngồi đây?">
         <span>Mấy người đang ngồi đây?</span>
         {[1, 2, 3, 4, 5, 6].map((n) => (
