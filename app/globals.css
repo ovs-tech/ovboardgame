@@ -122,6 +122,13 @@ button .hint { display: block; }
 .squeeze { animation: deal .3s ease-out; }
 .squeeze .playing-card { animation: none; }
 .version { opacity: .6; margin-top: auto; }
+.shelf-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px; }
+.shelf-foot .version { margin-top: 0; }
+.community { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-size: 15px; }
+.community a, .thanks a { color: var(--paper); opacity: .7; text-decoration: underline; text-decoration-color: #f8efe055; text-underline-offset: 4px; padding: 10px 2px; }
+.community a:hover, .thanks a:hover { opacity: 1; }
+.thanks { margin: 0; text-align: center; font-size: 14px; opacity: .85; }
+.box-back .thanks { color: var(--paper); }
 
 /* Cát tê: bài giữa bàn kèm số người đánh */
 .trick { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }

@@ -6,6 +6,7 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { PullBox, still } from './box-fx';
 import { Cover } from './covers';
 import { NAMES } from './ca-ngua/board';
+import { Community } from './community';
 import { readRecords, type Records } from '../lib/share/records';
 import { GAMES, saveKey, SEATS_KEY, type GameInfo } from './games';
 import { Scanner } from './scan';
@@ -120,7 +121,10 @@ export default function Home() {
           {records.kicks && <p>Đá nhiều nhất một ván: <strong>{records.kicks.name}, {records.kicks.n} lần</strong></p>}
         </section>
       )}
-      <small className="version">Phiên bản {process.env.NEXT_PUBLIC_VERSION}</small>
+      <footer className="shelf-foot">
+        <Community />
+        <small className="version">Phiên bản {process.env.NEXT_PUBLIC_VERSION}</small>
+      </footer>
     </main>
   );
 }

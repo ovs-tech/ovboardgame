@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { isMuted, setMuted, unlockAudio } from '../lib/feedback';
+import { Thanks } from './community';
 import { Thinking } from './bot';
 import { OpenBox, still } from './box-fx';
 import { Cover } from './covers';
@@ -111,6 +112,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomL
           )}
           <button className="primary-btn open" onClick={open}>Mở hộp<small>chơi trên máy này</small></button>
         </div>
+        <Thanks text="Game còn đang làm dần, góp ý giúp mình nhé." />
       </div>
       {guide && <Guide title={info.name} how={how} house={house} onClose={() => setGuide(false)} action={{ label: 'Bày bàn', run: open }} />}
       {unboxing && <OpenBox slug={info.slug} onDone={() => onOpen(seating)} />}
@@ -154,6 +156,7 @@ export function Frame({ title, how, over, onNew, room, items, foot, children }: 
       {foot}
       <Thinking />
       {over && <Celebrate />}
+      {over && <Thanks text="Ván vui chứ?" />}
       {menu && !guide && (
         <PauseMenu title={title} over={over} muted={muted} room={room} extra={items?.(() => setMenu(false))}
           onMute={() => { setMuted(!muted); setMutedState(!muted); }}

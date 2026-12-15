@@ -16,6 +16,8 @@ Có thể cho máy chơi thay một hoặc vài người (chọn ở màn bắt 
 
 Deploy `out/` lên bất kỳ hosting tĩnh nào (S3 + CloudFront, Vercel...). Chơi offline và "Thêm vào màn hình chính" cần HTTPS.
 
+Cộng đồng (Discord, itch.io, Ko-fi) và thông báo release/devlog lên Discord: xem `docs/community.md`.
+
 ## Cấu trúc
 
 - `lib/ca-ngua/rules.ts`: luật, hàm thuần, muốn đổi luật thì sửa ở đây

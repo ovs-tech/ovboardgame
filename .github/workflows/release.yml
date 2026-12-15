@@ -72,6 +72,16 @@ jobs:
       - env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ needs.build.outputs.tag }}
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          SITE: ${{ steps.deployment.outputs.page_url }}
         run: |
-          gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 ||
-            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then exit 0; fi
+          gh release create "$TAG" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          # Báo lên Discord (kênh #release). Không có secret thì bỏ qua; lỗi gửi không làm hỏng release.
+          [ -n "$DISCORD_WEBHOOK_URL" ] || exit 0
+          notes=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json body -q .body | head -c 1800)
+          jq -n --arg tag "$TAG" --arg notes "$notes" --arg site "$SITE" \
+            --arg url "https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG" \
+            '{username:"OV Board Game", embeds:[{title:("🎲 OV Board Game " + $tag + " đã ra"), url:$url, color:15381256,
+              description:($notes + "\n\n▶ Chơi ngay: " + $site)}]}' |
+            curl -fsS -H 'Content-Type: application/json' -d @- "$DISCORD_WEBHOOK_URL" || echo "::warning::Không gửi được Discord"
