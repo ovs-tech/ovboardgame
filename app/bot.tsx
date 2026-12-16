@@ -39,14 +39,15 @@ export function useBot(active: boolean, act: () => void, state: unknown, secret 
   const latest = useRef(act);
   useEffect(() => { latest.current = act; });
   // Tắt chậm một nhịp: giữa hai nước của máy (hoạt cảnh, xúc xắc) `active` rớt ngắn, đừng để bàn nháy.
+  // Nước kín (`secret`) không phủ xám: bàn đổi màu là lộ vai đó do máy giữ.
   useEffect(() => {
-    if (!active) return;
+    if (!active || secret) return;
     clearTimeout(clearTimer);
     setBotTurn(true);
     return () => {
       clearTimer = setTimeout(() => setBotTurn(false), 400);
     };
-  }, [active]);
+  }, [active, secret]);
   useEffect(() => {
     if (!key) return;
     // Không đều nhau thì đỡ giống máy.
