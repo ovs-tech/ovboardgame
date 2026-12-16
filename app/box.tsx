@@ -16,6 +16,7 @@ import { Guide } from './guide';
 import { Fit } from './fit';
 import { LogSlot } from './log';
 import { PauseMenu, setPaused } from './pause';
+import { GameSheet, type Report } from './game-report';
 import { SEATS_KEY, type GameInfo } from './games';
 import { Celebrate } from './skin-fx';
 
@@ -131,7 +132,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomB
 }
 
 /** Khung lúc đang chơi: một thanh mỏng với nút menu và dòng nhật ký, còn lại dành cho bàn. */
-export function Frame({ title, how, over, onNew, room, controls, gate, items, foot, children }: {
+export function Frame({ title, how, over, report, onNew, room, controls, gate, items, foot, children }: {
   title: string;
   /** Có thì lúc vào bàn hiện hoạt hoạ hướng dẫn điều khiển (một lần cho mỗi lần vào). */
   controls?: { slug: string; mode: Mode };
@@ -139,6 +140,8 @@ export function Frame({ title, how, over, onNew, room, controls, gate, items, fo
   gate?: Gate;
   how: string[];
   over: boolean;
+  /** Biên bản khi xong ván. */
+  report?: Report | null;
   onNew?: () => void;
   room?: boolean;
   /** Mục thêm trong menu; gọi `close` để đóng menu. */
@@ -187,6 +190,7 @@ export function Frame({ title, how, over, onNew, room, controls, gate, items, fo
       <Thinking />
       {over && <Celebrate />}
       {over && <Thanks text="Ván vui chứ?" />}
+      {report && <GameSheet game={title} report={report} />}
       {menu && !guide && (
         <PauseMenu title={title} over={over} muted={muted} room={room}
           extra={<>

@@ -16,6 +16,7 @@ import { RoomScreen, useRoom } from './net';
 import { gameInfo, saveKey } from './games';
 import { addPlay, saveRecords } from '../lib/share/records';
 import { useFinish } from './report';
+import { reportOf } from './game-report';
 
 export type Moves = Record<string, (...args: unknown[]) => void>;
 
@@ -66,8 +67,10 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
 
   const state = bgio.G;
   const isBot = (seat: number) => botSeat(seat, match.numPlayers, botsOf(match));
+  // Game bài chia ván mới mà vẫn giữ điểm (`again`); còn lại là mở ván mới.
+  const rematch = () => (moves.again ? moves.again() : start(match.numPlayers, match.setupData));
   return (
-    <Frame title={local.name} how={rules} over={!!state.over} onNew={() => start(null)}
+    <Frame title={local.name} how={rules} over={!!state.over} report={reportOf(info.slug, state, match.numPlayers, rematch)} onNew={() => start(null)}
       controls={{ slug: info.slug, mode: modeOf(info.slug, { humans: match.numPlayers - botsOf(match) }) }}
       items={teams ? undefined : (close) => namesItem(t('names.item'), () => { close(); setNaming(true); })}>
       {botsOf(match) > 0 && !state.over && <TurnBanner text={`${t('game.turn', { who: who(state.turn) })}${isBot(state.turn) ? t('game.bot') : ''}`} />}

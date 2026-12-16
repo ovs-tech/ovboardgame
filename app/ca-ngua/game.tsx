@@ -339,6 +339,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
       {table}
       <KickSplash {...splash} players={state.players} />
       {over && !moving && !hidden && !invite && <GameReport state={state} onRematch={rematch} onClose={() => setHidden(true)} />}
+      {over && hidden && <button className="gold-btn result-open" onClick={() => setHidden(false)}>{tr('Xem biên bản')}</button>}
     </>
   );
   if (net) return body;
