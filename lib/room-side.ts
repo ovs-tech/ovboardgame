@@ -36,7 +36,7 @@ export function createSide({ seat, devices, bots = 0, botName = (n) => `Máy ${n
     links.forEach((_, link) => send(link, 'roster', { names }));
   };
   const set = (at: number, value: unknown) => {
-    names = names.map((old, i) => (i === at ? cleanName(value) : old));
+    names = names.map((old, i) => (i === at ? cleanName(value) || (at >= devices ? botName(at - devices + 1) : '') : old));
   };
 
   return {
