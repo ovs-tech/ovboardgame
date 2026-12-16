@@ -61,13 +61,3 @@ export async function queryLocalNet(): Promise<PermState> {
   }
   return 'unknown';
 }
-
-/**
- * Cách duy nhất để trang web làm hiện hộp thoại: gọi thử một địa chỉ trong mạng nhà (địa chỉ bộ phát thường gặp).
- * Không có máy nào trả lời ở đó thì trình duyệt không hỏi, quyền vẫn là 'prompt'.
- */
-export async function askLocalNet(): Promise<PermState> {
-  await Promise.allSettled(['http://192.168.1.1/', 'http://192.168.0.1/'].map((url) =>
-    fetch(url, { mode: 'no-cors', cache: 'no-store', targetAddressSpace: 'local', signal: AbortSignal.timeout(20000) } as RequestInit)));
-  return queryLocalNet();
-}

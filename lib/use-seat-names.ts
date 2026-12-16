@@ -1,7 +1,7 @@
 'use client';
 // Tên người chơi của ván một máy: đặt lại được cho mọi ghế, máy tự đặt tên cho ghế máy. Cùng kho với tên trong phòng (`lib/names.ts`).
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { cleanName, NAME_KEY, seatNames, setNames } from './names';
+import { cleanName, NAME_KEY, onName, seatNames, setNames } from './names';
 
 interface Match {
   id: string;
@@ -27,6 +27,7 @@ export function useSeatNames(key: string, match: Match | null | undefined) {
     setOwn(id ? read(key, id) : []);
     setMine(localStorage.getItem(NAME_KEY) ?? '');
   }, [key, id]);
+  useEffect(() => onName(setMine), []);
 
   const bots = (match?.setupData as { bots?: number } | undefined)?.bots ?? 0;
   const count = match?.numPlayers;

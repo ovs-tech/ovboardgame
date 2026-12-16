@@ -1,11 +1,18 @@
 'use client';
 // Icon của các kiểu chơi và bảng hoạt hoạ "điều khiển thế nào" hiện lúc vào bàn.
-import { useEffect, useRef, type ReactNode } from 'react';
-import { gesturesOf, INTRO_KEY, type Gesture, type Mode } from '../lib/controls/controls';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { GESTURES, gesturesOf, INTRO_KEY, introKey, introShown, type Gesture, type Mode } from '../lib/controls/controls';
 import { useT } from '../lib/i18n/react';
 import './controls.css';
 
-export const introOn = () => localStorage.getItem(INTRO_KEY) !== '0';
+/** Bỏ `slug` là hỏi cài đặt chung. */
+export const introOn = (slug?: string) => introShown(slug ? localStorage.getItem(introKey(slug)) : null, localStorage.getItem(INTRO_KEY));
+
+/** Cài đặt chung: đổi là xoá lựa chọn riêng của từng game. */
+export function setIntroAll(on: boolean) {
+  localStorage.setItem(INTRO_KEY, on ? '1' : '0');
+  for (const slug of Object.keys(GESTURES)) localStorage.removeItem(introKey(slug));
+}
 
 // Hình nét đơn, khung 24×24.
 const ICONS: Record<Mode, string> = {
@@ -102,6 +109,7 @@ export function Intro({ slug, mode, gate, done, hidden, close }: {
 }) {
   const t = useT();
   const go = useRef<HTMLButtonElement>(null);
+  const [skip, setSkip] = useState(() => !introOn(slug));
   useEffect(() => go.current?.focus(), []);
   return (
     <div className="intro-back" role="dialog" aria-modal="true" aria-label={t('intro.title')}
@@ -119,7 +127,13 @@ export function Intro({ slug, mode, gate, done, hidden, close }: {
           ? <p className="intro-wait" role="status">{t('intro.wait', { n: gate.ready, total: gate.total })}</p>
           : <button ref={go} className="primary-btn" onClick={close}>{t(gate && !gate.go ? 'intro.seen' : 'intro.go')}</button>}
         {done && gate?.force && <button className="outline-btn" onClick={gate.force}>{t('intro.force')}</button>}
-        {!hidden && <small>{t('intro.off')}</small>}
+        {!hidden && (
+          <label className="intro-skip">
+            <input type="checkbox" checked={skip} onChange={(e) => { setSkip(e.target.checked); localStorage.setItem(introKey(slug), e.target.checked ? '0' : '1'); }} />
+            {t('intro.skip')}
+          </label>
+        )}
+        {!hidden && <small>{t('intro.again')}</small>}
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { invitePath } from '../lib/share/invite';
 import { GAMES } from './games';
 import { useT } from '../lib/i18n/react';
-import { Help } from './help';
+import { ErrorPopup } from './error-popup';
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? '';
 
@@ -14,7 +14,7 @@ export function Scanner({ close }: { close: () => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const [note, setNote] = useState(tr('Đưa mã mời của máy chủ phòng vào khung.'));
   const [failed, setFailed] = useState(false); // không mở được máy ảnh
-  const [help, setHelp] = useState(false);
+  const [popup, setPopup] = useState(false);
   const t = useT();
 
   useEffect(() => {
@@ -33,8 +33,9 @@ export function Scanner({ close }: { close: () => void }) {
         await video.current!.play();
       } catch {
         if (!stopped) {
-          setNote(tr('Không mở được máy ảnh. Hãy cho phép web dùng máy ảnh, hoặc quét bằng app Máy ảnh của điện thoại.'));
+          setNote('');
           setFailed(true);
+          setPopup(true);
         }
         return;
       }
@@ -69,17 +70,17 @@ export function Scanner({ close }: { close: () => void }) {
   }, []);
 
   return (
-    // Phím Esc lúc đang mở sổ chỉ gấp sổ, không đóng máy quét.
-    <dialog ref={dialog} className="room-menu scanner" onClose={close} onCancel={(e) => { if (help) { e.preventDefault(); setHelp(false); } }}>
+    <>
+    <dialog ref={dialog} className="room-menu scanner" onClose={close}>
       <header>
         <strong>{tr('Quét mã vào phòng')}</strong>
         <button className="link" onClick={close}>{tr('Đóng')}</button>
       </header>
       <video ref={video} muted playsInline aria-label={tr('Máy ảnh')} />
       <p role="status">{note}</p>
-      {failed && <button className="outline-btn" onClick={() => setHelp(true)}>{t('help.open')}</button>}
-      {/* Nằm trong dialog: hộp thoại modal che mọi thứ ở ngoài nó. */}
-      {help && <Help topic="camera" onClose={() => setHelp(false)} />}
+      {failed && <button className="outline-btn" onClick={() => setPopup(true)}>⚠️ {t('err.show')}</button>}
     </dialog>
+    {popup && <ErrorPopup title={t('err.camera')} text={tr('Không mở được máy ảnh. Hãy cho phép web dùng máy ảnh, hoặc quét bằng app Máy ảnh của điện thoại.')} topic="camera" onClose={() => setPopup(false)} />}
+    </>
   );
 }

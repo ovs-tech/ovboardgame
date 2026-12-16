@@ -10,6 +10,7 @@ export interface GameInfo {
   time: string;
   bots?: false; // không có máy chơi thay
   outOfTurn?: true; // game.ts cho đi ngoài lượt (seated, anyone, actor, also)
+  added?: string; // ngày lên kệ (YYYY-MM-DD): hộp còn mới thì đứng đầu và có nhãn
 }
 
 const RED = '#b83b3f', GREEN = '#2f7d55', BLUE = '#35619c', PLUM = '#7a4a86', OCHRE = '#9a6a14', TEAL = '#27737a', INDIGO = '#2c4a75';
@@ -28,7 +29,7 @@ export const GAMES: GameInfo[] = [
   { slug: 'lieng', name: 'Liêng', min: 2, max: 6, color: PLUM, icon: '🎲', about: 'Ba lá, tố bằng điểm ảo.', time: '5–15 phút', outOfTurn: true },
   { slug: 'xi-to', name: 'Xì tố', min: 2, max: 6, color: TEAL, icon: '🂠', about: 'Lật dần từng lá, tố bằng điểm ảo.', time: '5–15 phút', outOfTurn: true },
   { slug: 'ma-soi', name: 'Ma sói', min: 5, max: 18, color: OCHRE, icon: '🐺', about: 'Giấu vai, tìm sói. Máy làm quản trò.', time: '20–45 phút' },
-  { slug: 'noi-gian', name: 'Nội gián', min: 5, max: 10, color: BLUE, icon: '🕶️', about: 'Lập đội đi phi vụ, soi ra kẻ phá ngầm.', time: '20–30 phút', outOfTurn: true },
+  { slug: 'noi-gian', name: 'Nội gián', min: 5, max: 10, color: BLUE, icon: '🕶️', about: 'Lập đội đi phi vụ, soi ra kẻ phá ngầm.', time: '20–30 phút', outOfTurn: true, added: '2026-12-15' },
   { slug: 'o-an-quan', name: 'Ô ăn quan', min: 2, max: 2, color: GREEN, icon: '🗿', about: 'Rải sỏi, ăn quân, giành quan.', time: '5–15 phút' },
   { slug: 'lo-to', name: 'Lô tô', min: 2, max: 6, color: RED, icon: '🔢', about: 'Máy xổ số, đủ một hàng thì hô Kinh.', time: '5–10 phút', outOfTurn: true },
   { slug: 'rut-go', name: 'Rút gỗ', min: 2, max: 4, color: OCHRE, icon: '🌲', about: 'Rút từng thanh, đừng làm đổ tháp.', time: '3–10 phút' },
@@ -46,9 +47,9 @@ export const GAMES: GameInfo[] = [
   { slug: 'pho-cho', name: 'Phố chợ', min: 2, max: 4, color: OCHRE, icon: '🏮', about: 'Mua rẻ bán đắt, giao đơn cho khách.', time: '15–25 phút' },
   { slug: 'giu-ai', name: 'Giữ ải', min: 2, max: 2, color: RED, icon: '🏯', about: 'Điều quân giành bảy cửa ải.', time: '10–20 phút' },
   { slug: 'mat-tham', name: 'Mật thám', min: 2, max: 4, color: PLUM, icon: '🔍', about: 'Đoán dãy số kín của đối phương.', time: '10–20 phút' },
-  { slug: 'tru-yeu', name: 'Trừ yêu', min: 2, max: 4, color: GREEN, icon: '🐉', about: 'Cả đội xuyên bốn vùng, đánh quái, hạ trùm.', time: '25–40 phút', outOfTurn: true },
-  { slug: 'caro', name: 'Cờ caro', min: 2, max: 2, color: INDIGO, icon: '✕', about: 'Nối năm quân liền hàng trước đối phương.', time: '5–15 phút' },
-  { slug: 'ban-thuyen', name: 'Bắn thuyền', min: 2, max: 2, color: TEAL, icon: '🚢', about: 'Giấu đội thuyền, đoán ô và bắn chìm thuyền đối phương.', time: '10–20 phút', outOfTurn: true },
+  { slug: 'tru-yeu', name: 'Trừ yêu', min: 2, max: 4, color: GREEN, icon: '🐉', about: 'Cả đội xuyên bốn vùng, đánh quái, hạ trùm.', time: '25–40 phút', outOfTurn: true, added: '2026-12-15' },
+  { slug: 'caro', name: 'Cờ caro', min: 2, max: 2, color: INDIGO, icon: '✕', about: 'Nối năm quân liền hàng trước đối phương.', time: '5–15 phút', added: '2026-12-15' },
+  { slug: 'ban-thuyen', name: 'Bắn thuyền', min: 2, max: 2, color: TEAL, icon: '🚢', about: 'Giấu đội thuyền, đoán ô và bắn chìm thuyền đối phương.', time: '10–20 phút', outOfTurn: true, added: '2026-12-15' },
   { slug: 'thap-den', name: 'Thắp đèn', min: 2, max: 6, color: TEAL, icon: '🕯️', about: 'Đoán số nước ăn, đúng thì đèn sáng.', time: '15–25 phút' },
 ];
 

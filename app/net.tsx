@@ -4,15 +4,15 @@ import { t, tr } from '../lib/i18n';
 import { Client } from 'boardgame.io/client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { modeOf } from '../lib/controls/controls';
-import { botName, NAME_KEY, setNames, who } from '../lib/names';
+import { botName, NAME_KEY, onName, setNames, who } from '../lib/names';
 import { mergeViews, netGame, roomMoves, wire } from '../lib/net-match';
 import { createSide, type Lobby, type Side } from '../lib/room-side';
 import type { TurnGame } from '../lib/turn-game';
 import { DebugPanel, log, report, useDebug, watchLink } from './debug';
 import { Frame } from './box';
 import { queryLocalNet } from '../lib/net-perm/net-perm';
-import { Help, type Topic } from './help';
-import { NetGate } from './net-perm';
+import { ErrorPopup, HelpLayer } from './error-popup';
+import type { Topic } from './help';
 import { gameInfo } from './games';
 import { appUrl } from './report';
 import { NameField, RoomMenu } from './room-menu';
@@ -193,6 +193,7 @@ function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devic
       onKicked: () => onKick.current(),
     });
     side.start();
+    const unwatch = onName((name) => { if (name) side.rename(room.seat, name); });
     // Nạp lúc chạy: thư viện P2P chỉ dùng được trong trình duyệt.
     import('@boardgame.io/p2p').then(({ P2P }) => {
       if (stopped) return;
@@ -229,6 +230,7 @@ function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devic
     }).catch((e) => setError(String(e)));
     return () => {
       stopped = true;
+      unwatch();
       stop();
       setNames([]); // ra khỏi phòng thì lại gọi theo số
     };
@@ -271,9 +273,7 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   const [menu, setMenu] = useState<boolean | null>(null);
   const [debug, toggleDebug] = useDebug();
   const [kicked, setKicked] = useState(false);
-  // Máy khách vào bằng link nên hỏi quyền ở đây; máy chủ phòng đã được hỏi trên mặt sau hộp.
-  const [net, setNet] = useState(room.seat !== 0);
-  const [help, setHelp] = useState<Topic | 'index' | null>(null);
+  const [help, setHelp] = useState(false); // sổ sửa lỗi mở từ menu
   const { snapshot, roster, error, stuck, waiting, down } = useNetMatch({
     game, setupData, devices: room.devices, bots: room.bots, room, kicked,
     onKicked: () => {
@@ -281,20 +281,15 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
       setKicked(true);
     },
   });
-  // Nối lỗi mà không chắc đã có quyền thì tự mở sổ sửa lỗi, một lần. "Chưa thấy máy chủ phòng" không phải do quyền.
-  const failed = (stuck === 'path' && down) || (!!error && stuck !== 'host');
-  const warned = useRef(false);
-  const [allowed, setAllowed] = useState(false); // biết chắc đã có quyền
+  // Mỗi loại lỗi tự bật hộp báo một lần; đóng rồi thì còn nút mở lại, nối được thì quên.
+  const failure = stuck && down ? stuck : error ? 'error' : null;
+  const [dismissed, setDismissed] = useState<typeof failure>(null);
+  const [allowed, setAllowed] = useState(false); // biết chắc đã có quyền tìm máy ở gần
+  useEffect(() => { if (!down && !error) setDismissed(null); }, [down, error]);
   useEffect(() => {
-    if (!failed || net) return;
-    void queryLocalNet().then((state) => {
-      setAllowed(state === 'granted');
-      if (warned.current || state === 'granted') return;
-      warned.current = true;
-      setHelp('net');
-    });
-  }, [failed, net]);
-  const fix: Topic = stuck === 'host' ? 'host' : allowed ? 'wifi' : 'net';
+    if (failure && failure !== 'host') void queryLocalNet().then((state) => setAllowed(state === 'granted'));
+  }, [failure]);
+  const fix: Topic = failure === 'host' ? 'host' : allowed ? 'wifi' : 'net';
   const rename = (seat: number, name: string) => {
     if (seat === room.seat) localStorage.setItem(NAME_KEY, name.trim().slice(0, 12));
     roster!.side.rename(seat, name);
@@ -312,8 +307,7 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   if (kicked) {
     return (
       <main className="screen">
-        <p className="status" role="alert">{tr('Chủ phòng đã mời bạn ra khỏi phòng.')}</p>
-        <button className="primary-btn" onClick={leave}>{tr('Về hộp')}</button>
+        <ErrorPopup title={t('err.kicked')} text={tr('Chủ phòng đã mời bạn ra khỏi phòng.')} action={{ label: tr('Về hộp'), run: leave }} onClose={leave} />
       </main>
     );
   }
@@ -332,21 +326,22 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
           {host
             ? <button className="pause-item" onClick={() => { close(); setMenu(true); }}>{tr('👥 Quản lý phòng')}</button>
             : myName}
-          <button className="pause-item" onClick={() => { close(); setHelp('index'); }}>❓ {t('help.title')}</button>
+          <button className="pause-item" onClick={() => { close(); setHelp(true); }}>❓ {t('help.title')}</button>
           <button className="pause-item" aria-pressed={debug} onClick={toggleDebug}>{tr('🛠 Gỡ lỗi: {0}', debug ? tr('bật') : tr('tắt'))}</button>
           <button className="pause-item" onClick={() => { if (confirm(host ? tr('Đóng phòng? Ván đang chơi sẽ mất.') : tr('Rời phòng?'))) leave(); }}>
             🚪 {host ? tr('Đóng phòng') : tr('Rời phòng')}
           </button>
         </>
       )}>
-      {error && <p className="status" role="alert">{tr('Không nối được: {0}', error)}</p>}
       {waiting ? <p className="status">{tr('Đang nối vào phòng…')}</p>
         : down ? <p className="status">{tr('Mất kết nối với phòng, đang nối lại…')}</p>
         : null}
-      {stuck && down && <p className="hint" role="status">{STUCK[stuck]}</p>}
-      {((stuck && down) || error) && <button className="outline-btn" onClick={() => setHelp(fix)}>{t('help.open')}</button>}
-      {net && <NetGate onDone={() => setNet(false)} />}
-      {help && <Help topic={help === 'index' ? undefined : help} onClose={() => setHelp(null)} />}
+      {failure && failure === dismissed && <button className="outline-btn" onClick={() => setDismissed(null)}>⚠️ {t('err.show')}</button>}
+      {failure && failure !== dismissed && (
+        <ErrorPopup title={t(failure === 'error' ? 'err.conn' : `err.${failure}`)} topic={fix}
+          text={failure === 'error' ? tr('Không nối được: {0}', error) : STUCK[failure]} onClose={() => setDismissed(failure)} />
+      )}
+      {help && <HelpLayer onClose={() => setHelp(false)} />}
       {host && roster && joined < guests.length && (
         <button className="outline-btn" aria-haspopup="dialog" onClick={() => setMenu(true)}>{tr('Mời người chơi · đã vào {0}/{1}', joined, guests.length)}</button>
       )}

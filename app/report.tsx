@@ -3,6 +3,8 @@
 import { tr } from '../lib/i18n';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { encode } from 'uqr';
+import { useT } from '../lib/i18n/react';
+import { ErrorPopup } from './error-popup';
 
 /** Địa chỉ đầy đủ của một trang trong app, để gửi cho người khác. */
 export const appUrl = (path = '/') => location.origin + (process.env.NEXT_PUBLIC_BASE_PATH ?? '') + path;
@@ -42,6 +44,8 @@ export function Qr({ url, caption }: { url: string; caption: string }) {
 /** Mở bảng chia sẻ của máy; máy không có thì chép vào bộ nhớ tạm. */
 export function SendButton({ label, text, url }: { label: string; text: string; url: string }) {
   const [note, setNote] = useState('');
+  const [failed, setFailed] = useState(false);
+  const t = useT();
   const send = async () => {
     try {
       if (navigator.share) await navigator.share({ text, url });
@@ -50,13 +54,14 @@ export function SendButton({ label, text, url }: { label: string; text: string; 
         setNote(tr('Đã chép, dán vào nhóm chat nhé.'));
       }
     } catch (e) {
-      if ((e as Error).name !== 'AbortError') setNote(tr('Không gửi được. Link: {0}', url));
+      if ((e as Error).name !== 'AbortError') setFailed(true);
     }
   };
   return (
     <>
       <button className="send-btn" onClick={send}>{label}</button>
       {note && <p className="mode" role="status">{note}</p>}
+      {failed && <ErrorPopup title={t('err.share')} text={tr('Không gửi được. Link: {0}', '').trim()} detail={url} onClose={() => setFailed(false)} />}
     </>
   );
 }

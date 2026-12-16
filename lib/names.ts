@@ -10,6 +10,15 @@ export const cleanName = (name: unknown) => (typeof name === 'string' ? name.rep
 /** Tên của máy này (cũng là tên chủ phòng / khách khi vào phòng), lưu trên máy. */
 export const NAME_KEY = 'ovbg.ten';
 
+// Đổi tên từ ngoài bàn (popup chào, Cài đặt): phòng và ván đang mở cần biết.
+const nameWatchers = new Set<(name: string) => void>();
+export const onName = (watch: (name: string) => void) => { nameWatchers.add(watch); return () => { nameWatchers.delete(watch); }; };
+export function saveName(value: string) {
+  const name = cleanName(value);
+  localStorage.setItem(NAME_KEY, name);
+  nameWatchers.forEach((w) => w(name));
+}
+
 /** Tên tự đặt cho máy chơi: lấy từ kho tên theo ngôn ngữ, mỗi ván một thứ tự riêng nhưng không đổi khi tải lại. */
 export function botName(seed: string, nth: number) {
   const pool = t('names.pool').split('|');

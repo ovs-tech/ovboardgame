@@ -6,6 +6,9 @@ export type Gesture = 'tap' | 'drag' | 'shake' | 'squeeze' | 'swipe' | 'peek' | 
 
 /** '0' là tắt hướng dẫn điều khiển lúc vào bàn (mặc định bật). */
 export const INTRO_KEY = 'ovbg.intro';
+/** Lựa chọn riêng của một game, đè lên cài đặt chung. */
+export const introKey = (slug: string) => `${INTRO_KEY}.${slug}`;
+export const introShown = (own: string | null, all: string | null) => (own ?? all) !== '0';
 
 export const GESTURES: Record<string, Gesture[]> = {
   'ca-ngua': ['shake', 'drag'],

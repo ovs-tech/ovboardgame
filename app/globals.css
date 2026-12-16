@@ -502,6 +502,7 @@ button:disabled { cursor: default; }
 
 /* Tem và kỷ lục ngoài kệ */
 .box { position: relative; }
+.new-tag { position: absolute; z-index: 3; left: -10px; top: -10px; padding: 2px 10px; border: 2px solid #fff; border-radius: 999px; background: var(--accent); color: #fff; font: 800 14px/1.4 var(--display); rotate: -10deg; box-shadow: 0 3px 8px #0006; }
 .stamp { position: absolute; right: -18px; top: -18px; width: 76px; height: 76px; display: flex; flex-direction: column; justify-content: center; border: 4px dashed var(--accent); border-radius: 50%; background: #ffcf4a; color: var(--ink); text-align: center; font: 800 18px/1.1 var(--display); rotate: 12deg; }
 .records { align-self: flex-start; padding: 20px 30px; background: #fffaf0; color: var(--ink); box-shadow: 0 12px 24px rgba(0,0,0,.4); rotate: -1.5deg; font-size: 18px; }
 .records h2 { font-size: 26px; color: var(--accent); }
@@ -845,3 +846,6 @@ button:disabled { cursor: default; }
 .box-tip small { font-size: 12px; opacity: .7; }
 @media (hover: hover) { .slot:hover .box-tip { opacity: 1; translate: -50% 0; } }
 .slot:focus-within .box-tip { opacity: 1; translate: -50% 0; }
+.welcome form { display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: center; }
+.welcome h2, .welcome p { margin: 0; }
+.welcome .name-field { width: 100%; min-width: 0; min-height: 44px; }
