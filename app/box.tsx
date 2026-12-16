@@ -15,7 +15,6 @@ import { CardDocs } from './card-info';
 import { Guide } from './guide';
 import { Fit } from './fit';
 import { LogSlot } from './log';
-import { NetGate } from './net-perm';
 import { PauseMenu, setPaused } from './pause';
 import { SEATS_KEY, type GameInfo } from './games';
 import { Celebrate } from './skin-fx';
@@ -80,7 +79,6 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomB
 
   const seating = solo ? { players: soloBots + 1, bots: soloBots } : { players: count, bots: Math.min(friendBots, count - 1) };
   const [unboxing, setUnboxing] = useState(false);
-  const [asking, setAsking] = useState(false); // đang hỏi quyền trước khi mở phòng
   const open = () => {
     unlockAudio();
     if (still()) onOpen(seating);
@@ -117,7 +115,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomB
           : <ModeLine mode={modeOf(info.slug, { humans: seating.players - seating.bots })} />}
         <div className="open-row">
           {onRoom && (
-            <button className="primary-btn open many" disabled={seating.bots > 0 && !roomBots} onClick={() => { unlockAudio(); setAsking(true); }}>
+            <button className="primary-btn open many" disabled={seating.bots > 0 && !roomBots} onClick={() => { unlockAudio(); onRoom(seating.players, seating.bots); }}>
               <span><ModeIcon mode="rooms" />{t('box.rooms')}</span>
               <small>{seating.bots > 0 ? (roomBots ? t('box.roomsWithBots', { n: seating.players - seating.bots, b: seating.bots }) : t('box.roomsBots')) : roomLabel ?? t('box.roomsDefault', { n: seating.players })}</small>
             </button>
@@ -128,7 +126,6 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomB
       </div>
       {guide && <Guide title={local.name} how={how} house={house} onClose={() => setGuide(false)} action={{ label: t('box.setup'), run: open }} />}
       {unboxing && <OpenBox slug={info.slug} onDone={() => onOpen(seating)} />}
-      {asking && <NetGate onDone={() => onRoom!(seating.players, seating.bots)} onCancel={() => setAsking(false)} />}
     </main>
   );
 }
@@ -155,21 +152,26 @@ export function Frame({ title, how, over, onNew, room, controls, gate, items, fo
   useEffect(() => setMutedState(isMuted()), []);
   const [guide, setGuide] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [review, setReview] = useState(false); // xem lại hướng dẫn điều khiển từ menu
+  const [off, setOff] = useState(false); // vào bàn mà hướng dẫn đang ẩn
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
   // null: chưa tới lúc; 'open': đang xem; 'done': máy này xem xong. Tắt trong cài đặt thì xong ngay.
   const [intro, setIntro] = useState<'open' | 'done' | null>(null);
   const ready = !!controls;
   useEffect(() => {
-    if (ready && !intro) setIntro(introOn() ? 'open' : 'done');
-  }, [ready, intro]);
+    if (!ready || intro) return;
+    const on = introOn(controls!.slug);
+    setOff(!on);
+    setIntro(on ? 'open' : 'done');
+  }, [ready, intro]); // eslint-disable-line react-hooks/exhaustive-deps
   const done = intro === 'done';
   useEffect(() => { if (done) gate?.done(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
   // Trong phòng còn đợi máy khác thì bảng vẫn mở, kể cả máy đã xem xong.
   const showIntro = !!controls && (intro === 'open' || (done && !!gate && !gate.go));
   useEffect(() => {
-    setPaused(showIntro || (!room && (menu || guide)));
+    setPaused(showIntro || (!room && (menu || guide || review)));
     return () => setPaused(false);
-  }, [menu, guide, showIntro, room]);
+  }, [menu, guide, review, showIntro, room]);
   return (
     <main className="screen game" onPointerDown={unlockAudio}>
       <div className="topbar">
@@ -186,14 +188,19 @@ export function Frame({ title, how, over, onNew, room, controls, gate, items, fo
       {over && <Celebrate />}
       {over && <Thanks text="Ván vui chứ?" />}
       {menu && !guide && (
-        <PauseMenu title={title} over={over} muted={muted} room={room} extra={items?.(() => setMenu(false))}
+        <PauseMenu title={title} over={over} muted={muted} room={room}
+          extra={<>
+            {controls && <button className="pause-item" onClick={() => { setMenu(false); setReview(true); }}>🎮 {t('pause.controls')}</button>}
+            {items?.(() => setMenu(false))}
+          </>}
           onMute={() => { setMuted(!muted); setMutedState(!muted); }}
           onGuide={() => setGuide(true)}
           onNew={onNew && (() => { setMenu(false); onNew(); })}
           onClose={() => setMenu(false)} />
       )}
       {guide && <Guide title={title} how={how} onClose={() => setGuide(false)} />}
-      {showIntro && <Intro {...controls!} gate={gate} done={done} hidden={!introOn()} close={() => setIntro('done')} />}
+      {showIntro && <Intro {...controls!} gate={gate} done={done} hidden={off} close={() => setIntro('done')} />}
+      {review && !showIntro && controls && <Intro {...controls} done={false} hidden={false} close={() => setReview(false)} />}
     </main>
   );
 }

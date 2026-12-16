@@ -10,6 +10,7 @@ import { Community } from './community';
 import { localGame } from '../lib/i18n';
 import { useLang, useT } from '../lib/i18n/react';
 import { readRecords, type Records } from '../lib/share/records';
+import { isNew, newFirst } from '../lib/shelf/shelf';
 import { fitsSeats, headingKey, subKey, suggest, surprise } from '../lib/tonight/tonight';
 import { GAMES, saveKey, SEATS_KEY, type GameInfo } from './games';
 import { Scanner } from './scan';
@@ -88,7 +89,7 @@ export default function Home() {
   // Một người thì chơi với máy nên hộp nào cũng vừa.
   const fits = (g: GameInfo) => fitsSeats(g, seats);
   const q = query?.trim().toLowerCase();
-  const shown = GAMES.filter((g) => !q || g.name.toLowerCase().includes(q) || localGame(lang, g).name.toLowerCase().includes(q));
+  const shown = (now ? newFirst(GAMES, now) : GAMES).filter((g) => !q || g.name.toLowerCase().includes(q) || localGame(lang, g).name.toLowerCase().includes(q));
 
   // Đổi theo ngày và buổi (không đổi theo từng phút), nên chỉ tính lại khi buổi, số người hay lịch sử chơi đổi.
   const partKey = now ? `${now.toDateString()}|${headingKey(now)}` : '';
@@ -151,8 +152,9 @@ export default function Home() {
       <div className="shelf">
         {shown.map((g) => (
           <div key={g.slug} className={`slot${seats ? (fits(g) ? ' fit' : ' unfit') : ''}`}>
-            <Link href={`/${g.slug}/`} aria-label={localGame(lang, g).name} title={localGame(lang, g).name} className={`box${pulled?.slug === g.slug ? ' gone' : ''}`} style={{ '--box': g.color } as React.CSSProperties} onClick={(e) => pull(e, g.slug)}>
+            <Link href={`/${g.slug}/`} aria-label={`${localGame(lang, g).name}${now && isNew(g.added, now) ? ` — ${t('shelf.new')}` : ''}`} title={localGame(lang, g).name} className={`box${pulled?.slug === g.slug ? ' gone' : ''}`} style={{ '--box': g.color } as React.CSSProperties} onClick={(e) => pull(e, g.slug)}>
               <Cover slug={g.slug} />
+              {now && isNew(g.added, now) && <b className="new-tag" aria-hidden="true">{t('shelf.new')}</b>}
               {records.plays[g.slug] && (
                 <b className="stamp">{t('shelf.stamp', { n: records.plays[g.slug]! }).split('|')[0]}<br />{stampUnit}</b>
               )}

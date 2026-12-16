@@ -6,6 +6,7 @@ import { LangSync } from '../lib/i18n/react';
 import { OfflineReady } from './offline-ready';
 import { SkinSync } from './skin';
 import { TapSpark } from './skin-fx';
+import { Welcome } from './welcome';
 import './globals.css';
 import './skins/christmas.css';
 
@@ -42,6 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <SkinSync />
         <LangSync />
         <TapSpark />
+        <Welcome />
       </body>
     </html>
   );

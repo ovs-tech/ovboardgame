@@ -80,7 +80,7 @@ export function Book({ label, color, chapters, blocks, version, start = 0, class
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') go(page + 1);
         if (e.key === 'ArrowLeft') go(page - 1);
-        if (e.key === 'Escape') onClose();
+        if (e.key === 'Escape') { e.preventDefault(); onClose(); } // kẻo trình duyệt đóng luôn hộp thoại nằm dưới
       }}>
       <button className="link sheet-close" onClick={onClose} autoFocus>{tr('← Gấp lại')}</button>
       {chapters.length > 1 && (
