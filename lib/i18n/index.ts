@@ -18,13 +18,16 @@ export function translate(lang: Lang, key: Key, vars?: Vars): string {
 
 const SLOT = { en: 0, zh: 1, ja: 2 } as const;
 
+/** Câu gốc tiếng Việt sang `lang`; chưa có bản dịch thì giữ nguyên. */
+export const trIn = (lang: Lang, key: string): string => (lang === 'vi' ? key : CATALOG.get(key)?.[SLOT[lang]] || key);
+
 /**
  * Dịch chữ trong game. `key` là câu tiếng Việt gốc, chỗ biến viết `{0}`, `{1}`... rồi truyền giá trị theo thứ tự.
  * Câu chưa có bản dịch thì giữ tiếng Việt. Giá trị là phần tử React (không phải chữ) thì kết quả là một đoạn React.
  */
 export function tr(key: string, ...args: unknown[]): string {
   const lang = getLang();
-  const text = lang === 'vi' ? key : CATALOG.get(key)?.[SLOT[lang]] || key;
+  const text = trIn(lang, key);
   if (!args.length) return text;
   const parts = text.split(/\{(\d+)\}/);
   if (!args.some((a) => typeof a === 'object' && a !== null)) {

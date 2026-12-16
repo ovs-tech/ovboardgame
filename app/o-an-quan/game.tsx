@@ -39,13 +39,14 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
     content: (
       <>
         <p className="status">{tr('{0}{1} · {2} điểm{3}', who(p), isBot(p) && tr(' (máy)'), score[p], over && (winner === null ? tr(' · Hoà') : winner === p ? tr(' · Thắng!') : ''))}</p>
-        {playable && turn === p && (picked === null ? <p className="hint">{tr('Chạm một ô của bạn')}</p> : (
+        {/* Giữ sẵn chiều cao hàng nút, để bàn không xê dịch khi nút hiện ra hay đổi lượt. */}
+        <div className="oaq-act">{playable && turn === p && (picked === null ? <p className="hint">{tr('Chạm một ô của bạn')}</p> : (
           <div className="row">
             {/* Người ngồi trên nhìn bàn lộn ngược nên trái/phải đổi chiều rải. */}
             <button className="big small" onClick={() => moves.move!(picked, -1)}>{tr('← Rải trái')}</button>
             <button className="big small" onClick={() => moves.move!(picked, 1)}>{tr('Rải phải →')}</button>
           </div>
-        ))}
+        ))}</div>
         {over && p === 0 && !me && <button className="big small" onClick={rematch}>{tr('Chơi lại')}</button>}
       </>
     ),
