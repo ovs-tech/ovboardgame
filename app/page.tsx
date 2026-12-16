@@ -13,7 +13,7 @@ import { readRecords, type Records } from '../lib/share/records';
 import { fitsSeats, headingKey, subKey, suggest, surprise } from '../lib/tonight/tonight';
 import { GAMES, saveKey, SEATS_KEY, type GameInfo } from './games';
 import { Scanner } from './scan';
-import { Settings } from './skin';
+import { Settings } from './settings';
 
 const read = (key: string) => {
   try {

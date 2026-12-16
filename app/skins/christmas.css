@@ -27,14 +27,14 @@
 [data-skin='christmas'] .box::before { content: ''; position: absolute; z-index: 1; left: -1px; right: -1px; top: -4px; height: 16px; border-radius: 8px 8px 0 0; pointer-events: none; background: var(--cap) left top / 72px 16px repeat-x; }
 
 /* Viền khung cửa sổ: sọc kẹo gậy, giữ nguyên bo góc. */
-[data-skin='christmas'] :is(.box-back, .open-box, .records, .pause-card, .sheet, .card-pop, .room-menu) { border: 7px solid transparent; border-radius: 20px; background: linear-gradient(var(--fill, var(--paper)), var(--fill, var(--paper))) padding-box, var(--candy) border-box; }
+[data-skin='christmas'] :is(.box-back, .open-box, .records, .pause-card, .sheet, .card-pop, .room-menu, .set-panel) { border: 7px solid transparent; border-radius: 20px; background: linear-gradient(var(--fill, var(--paper)), var(--fill, var(--paper))) padding-box, var(--candy) border-box; }
 [data-skin='christmas'] .sheet, [data-skin='christmas'] .card-pop, [data-skin='christmas'] .records { --fill: #fffaf0; }
 [data-skin='christmas'] .room-menu { --fill: var(--wood); }
 [data-skin='christmas'] .log-panel { border-left: 7px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--candy) border-box; }
 [data-skin='christmas'] :is(.box-back, .open-box) { position: relative; }
 [data-skin='christmas'] :is(.box-back, .open-box)::before { content: ''; position: absolute; left: 12px; right: 12px; top: -8px; height: 18px; pointer-events: none; background: var(--cap) left top / 80px 18px repeat-x; }
 [data-skin='christmas'] .sheet-back { background: #081528f2; }
-[data-skin='christmas'] .pause-back { background: #061020cc; }
+[data-skin='christmas'] :is(.pause-back, .set-back) { background: #061020cc; }
 
 /* Mặt bàn: ruộng tuyết thay cho nền trơn, khung đỏ trắng xanh quanh bàn.
    Dùng box-shadow vì viền thật sẽ làm lệch toạ độ kéo quân. */
