@@ -88,7 +88,7 @@ export function Game() {
     );
   }
   return (
-    <Shell game={MatDanh} players={[4, 5, 6, 7, 8]} rules={RULES}
+    <Shell game={MatDanh} players={[4, 5, 6, 7, 8]} rules={RULES} teams
       onRoom={(_, bots) => (bots ? open(2, 1) : open(3))} roomBots roomLabel={tr('đội trưởng xem sơ đồ trên máy riêng')}>
       {(state, moves, rematch, _, __, bots) => (
         // Một máy chỉ có một ghế bấm: máy chơi đội Xanh nên coi ghế đội trưởng Xanh là máy.
