@@ -56,12 +56,13 @@ Text inside games uses `tr('Câu tiếng Việt {0}', arg)` from `lib/i18n`: the
 
 Box covers are hand-drawn SVG in `app/covers.tsx` (one entry per slug, no images or emoji); shelf and unboxing animations are in `app/box-fx.tsx`. Card faces use the hand-drawn glyphs in `app/card-art.tsx`, not emoji.
 
-Skins (`lib/skin/skin.ts`, picked in `app/skin.tsx` from the shelf's `Cài đặt`) restyle only the surroundings: background, window borders, shelf, board surface; never card faces or backs. Each is `app/skins/<id>.css` scoped to `[data-skin='<id>']` with hand-drawn SVGs beside it; give a board's background rect `className="board-base"` so a skin can replace it. Append new skins at the end of `SKINS`: the last one is applied to everyone once, over their earlier choice.
+Skins (`lib/skin/skin.ts`, picked in `app/settings.tsx` from the shelf's `Cài đặt`) restyle only the surroundings: background, window borders, shelf, board surface; never card faces or backs. Each is `app/skins/<id>.css` scoped to `[data-skin='<id>']` with hand-drawn SVGs beside it; give a board's background rect `className="board-base"` so a skin can replace it. Append new skins at the end of `SKINS`: the last one is applied to everyone once, over their earlier choice.
 
 To add a game: the three layers above, then register it in `GAMES` in `app/games.ts`. It should not require changes to the shared code.
 
 ## Constraints
 
+- Firebase Analytics (`lib/firebase.ts`, started by `instrumentation-client.ts`) runs only in production builds and only when the `NEXT_PUBLIC_FIREBASE_*` variables are set (`.env.local`, or GitHub Actions variables for the deploy). Page addresses are sent without query or hash (room codes, house rules), and page views on in-app navigation are sent by `trackPage`.
 - `output: 'export'`: no server features; routes such as `manifest.ts` need `force-static`.
 - `scripts/make-sw.mjs` precaches every file in `out/` and serves cache-first; `app/offline-ready.tsx` checks for a new worker and reloads when one takes over, so a release reaches open apps. It runs only through `pnpm run build`, and offline play needs HTTPS.
 - Current game rules as agreed are listed in `README.md`, and again in `rulesText` in `app/ca-ngua/settings.tsx`; change both together with `rules.ts`. Rule options are `Options` in `rules.ts`, fixed per match through `setupData`.
