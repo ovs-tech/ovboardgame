@@ -124,11 +124,13 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
             <p className="status" aria-live="polite">
               {p !== turn ? '' : isBot(p) ? tr('Máy đang ngắm…') : me !== null && me !== p ? tr('Đang ngắm…') : tr('Chạm một ô để bắn')}
             </p>
-            {own(p) && (
-              <Peek turnKey={turn} label={tr('Xem thuyền mình')}>
-                <Sea small fleet={fleets[p]!} hits={hits[p]!} last={last?.sea === p ? last.at : null} />
-              </Peek>
-            )}
+            {own(p) && (() => {
+              const mini = <Sea small fleet={fleets[p]!} hits={hits[p]!} last={last?.sea === p ? last.at : null} />;
+              // Không có người thứ hai nhìn vào máy (chơi với máy, hoặc phòng nhiều máy) thì mở sẵn để vừa bắn vừa theo dõi biển mình.
+              return me !== null || isBot(1 - p)
+                ? <div className="mini-open" aria-label={tr('Xem thuyền mình')}>{mini}</div>
+                : <Peek turnKey={turn} label={tr('Xem thuyền mình')}>{mini}</Peek>;
+            })()}
           </>
         )}
       </>

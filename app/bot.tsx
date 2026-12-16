@@ -17,6 +17,19 @@ const think = (ms: number) => {
 const subscribe = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
 const IDLE = { ms: 0, id: 0 };
 
+// Đang tới lượt máy: khung bàn dùng để phủ xám, người xem khỏi nhầm với bàn của người chơi.
+let botTurn = false;
+let clearTimer: ReturnType<typeof setTimeout> | undefined;
+const turnWatchers = new Set<() => void>();
+const setBotTurn = (on: boolean) => {
+  if (on === botTurn) return;
+  botTurn = on;
+  turnWatchers.forEach((w) => w());
+};
+const subscribeTurn = (w: () => void) => { turnWatchers.add(w); return () => { turnWatchers.delete(w); }; };
+/** Máy đang giữ lượt. */
+export const useBotTurn = () => useSyncExternalStore(subscribeTurn, () => botTurn, () => false);
+
 /** `active`: đang tới lúc máy đi. Máy "nghĩ" một lúc sau mỗi thay đổi của `state` cho người xem kịp. */
 export function useBot(active: boolean, act: () => void, state: unknown, secret = false) {
   const paused = usePaused();
@@ -25,6 +38,16 @@ export function useBot(active: boolean, act: () => void, state: unknown, secret 
   // bản cũ sẽ đi nhân danh người trước và bị từ chối.
   const latest = useRef(act);
   useEffect(() => { latest.current = act; });
+  // Tắt chậm một nhịp: giữa hai nước của máy (hoạt cảnh, xúc xắc) `active` rớt ngắn, đừng để bàn nháy.
+  // Nước kín (`secret`) không phủ xám: bàn đổi màu là lộ vai đó do máy giữ.
+  useEffect(() => {
+    if (!active || secret) return;
+    clearTimeout(clearTimer);
+    setBotTurn(true);
+    return () => {
+      clearTimer = setTimeout(() => setBotTurn(false), 400);
+    };
+  }, [active, secret]);
   useEffect(() => {
     if (!key) return;
     // Không đều nhau thì đỡ giống máy.
