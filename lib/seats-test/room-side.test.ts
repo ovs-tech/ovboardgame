@@ -50,6 +50,42 @@ test('tên, có mặt, đổi tên và mời ra', (t) => {
   assert.equal(link.atHost.open, false);
 });
 
+test('cùng xem hướng dẫn rồi mới chơi', () => {
+  let table = { full: false, ready: 0, go: false }, seen = table;
+  const host = createSide({ seat: 0, devices: 3, name: 'Vũ', onChange: (_n, _l, x) => { table = x; }, onKicked: () => {} });
+  const guest = (seat: number) => createSide({ seat, devices: 3, name: '', onChange: (_n, _l, x) => { if (seat === 1) seen = x; }, onKicked: () => {} });
+  const [one, two] = [guest(1), guest(2)];
+  const links = [pair(1), pair(2)];
+  host.start();
+  host.accept(links[0]!.atHost); one.attach(links[0]!.atGuest); links[0]!.start();
+  assert.equal(table.full, false);
+  host.accept(links[1]!.atHost); two.attach(links[1]!.atGuest); links[1]!.start();
+  assert.equal(seen.full, true);
+
+  one.done();
+  host.done();
+  assert.deepEqual(seen, { full: true, ready: 2, go: false });
+  links[0]!.atHost.close(); // rớt mạng thì tạm không tính
+  assert.equal(table.ready, 1);
+  const again = pair(1);
+  host.accept(again.atHost); one.attach(again.atGuest); again.start(); // vào lại tự báo đã xem
+  assert.equal(table.ready, 2);
+
+  two.done();
+  assert.deepEqual(seen, { full: true, ready: 3, go: true });
+  links[1]!.atHost.close(); // đã bắt đầu thì không quay lại đợi
+  assert.equal(seen.go, true);
+});
+
+test('chủ phòng cho bắt đầu luôn', () => {
+  let go = false;
+  const host = createSide({ seat: 0, devices: 2, name: '', onChange: (_n, _l, x) => { go = x.go; }, onKicked: () => {} });
+  host.done();
+  assert.equal(go, false);
+  host.go();
+  assert.equal(go, true);
+});
+
 test('ghế máy chơi thay có tên sẵn và tới được máy khách', () => {
   let guestNames: string[] = [];
   const host = createSide({ seat: 0, devices: 2, bots: 2, name: 'Vũ', onChange: () => {}, onKicked: () => {} });

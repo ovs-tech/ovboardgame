@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { botSeat } from '../../lib/bot';
 import { brain } from '../../lib/ca-ngua/bot';
+import { modeOf } from '../../lib/controls/controls';
 import { stepToward } from '../../lib/ca-ngua/anim';
 import { CaNgua, CaNguaRoom, toState, type G } from '../../lib/ca-ngua/game';
 import { current, DEFAULTS, legalMoves, type Options, type State } from '../../lib/ca-ngua/rules';
@@ -17,6 +18,7 @@ import { RoomScreen, useRoom, type Meta } from '../net';
 import type { Moves } from '../shell';
 import { botsOf, TurnBanner, useBrain } from '../bot';
 import { BoxBack, Chips, Frame } from '../box';
+import { ModeIcon } from '../controls';
 import { DiceCup, useThrow } from '../dice';
 import { namesItem, NamesDialog } from '../names-menu';
 import { gameInfo, saveKey } from '../games';
@@ -206,9 +208,10 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
         onRoom={onRoom} roomBots
         mode={(humans) => (
             <Chips label={tr('Kiểu chơi (tự chọn theo số người)')} value={layoutChoice} onChange={setLayoutChoice}
-              options={humans === 1
-                ? [[tr('Một mình'), 'table'], [tr('Dùng nút (TV)'), 'remote']]
-                : [[tr('Đặt giữa bàn'), 'table'], ...(landscape ? [[tr('Ngồi hai bên'), 'sides'] as [string, Layout]] : []), [tr('Dùng nút (TV)'), 'remote']]} />
+              options={(['table', ...(humans > 1 && landscape ? ['sides'] : []), 'remote'] as Layout[]).map((value) => {
+                const mode = modeOf('ca-ngua', { humans, layout: value });
+                return [t(`mode.${mode}`), value, <ModeIcon key={mode} mode={mode} />];
+              })} />
         )}
         onOpen={({ players, bots }) => start(players, { ...options, bots, layout: layoutChoice })} />
       </>
@@ -341,6 +344,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
   if (net) return body;
   return (
     <Frame title={tr('Cờ cá ngựa')} how={rulesText(state.options)} over={over} onNew={() => start(null)}
+      controls={{ slug: 'ca-ngua', mode: modeOf('ca-ngua', { humans: match!.numPlayers - botsOf(match!), layout }) }}
       items={(close) => namesItem(t('names.item'), () => { close(); setNaming(true); })}>
       {botsOf(match!) > 0 && !over && <TurnBanner text={tr('Lượt {0}{1}', colorName(state.players, state.players[state.turn]!), isBot(state.turn) ? tr(' (máy)') : '')} />}
       {body}

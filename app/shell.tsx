@@ -3,6 +3,7 @@
 import { who } from '../lib/names';
 import { useMemo, useState, type ReactNode } from 'react';
 import { botSeat } from '../lib/bot';
+import { modeOf } from '../lib/controls/controls';
 import type { Base, TurnGame } from '../lib/turn-game';
 import { localGame } from '../lib/i18n';
 import { useLang, useT } from '../lib/i18n/react';
@@ -58,7 +59,6 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   if (!match || !bgio || !moves) {
     return (
       <BoxBack info={info} players={players} how={rules}
-        mode={(humans) => <p className="mode">{t('box.mode', { mode: t(humans === 1 ? 'box.modeSolo' : 'box.modeMiddle') })}</p>}
         onRoom={onRoom ?? (rooms ? (n, bots) => open(n - bots, bots) : undefined)} roomBots={roomBots ?? (rooms && !onRoom)} roomLabel={roomLabel}
         onOpen={({ players: n, bots }) => start(n, { bots })} />
     );
@@ -68,6 +68,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   const isBot = (seat: number) => botSeat(seat, match.numPlayers, botsOf(match));
   return (
     <Frame title={local.name} how={rules} over={!!state.over} onNew={() => start(null)}
+      controls={{ slug: info.slug, mode: modeOf(info.slug, { humans: match.numPlayers - botsOf(match) }) }}
       items={teams ? undefined : (close) => namesItem(t('names.item'), () => { close(); setNaming(true); })}>
       {botsOf(match) > 0 && !state.over && <TurnBanner text={`${t('game.turn', { who: who(state.turn) })}${isBot(state.turn) ? t('game.bot') : ''}`} />}
       {children(state, moves, () => start(match.numPlayers, match.setupData), isBot, null, botsOf(match))}

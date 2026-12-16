@@ -1,0 +1,64 @@
+/* Icon kiểu chơi và bảng hoạt hoạ hướng dẫn điều khiển. */
+.mode-icon { flex: none; width: 22px; height: 22px; margin-right: 6px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -5px; }
+
+.intro-back { position: fixed; inset: 0; z-index: 30; display: flex; padding: 12px; background: #1a110ccc; overflow: auto; animation: fade .15s ease-out; }
+.intro-card { margin: auto; width: min(100%, 640px); display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 16px; border-radius: 24px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px #0009; animation: rise .2s ease-out; }
+.intro-card h2 { font-size: 22px; color: var(--accent); text-align: center; }
+.intro-card small { font-size: 12px; color: var(--muted); text-align: center; }
+.intro-wait { margin: 0; font-weight: 700; text-align: center; }
+.intro-card .outline-btn { color: var(--ink); }
+.intro-scenes { width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.intro-scenes figure { flex: 1 1 140px; max-width: 220px; margin: 0; display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--line); border-radius: 14px; background: #fff; text-align: center; }
+.intro-scenes svg { width: 100%; aspect-ratio: 4 / 3; }
+.intro-scenes figcaption { font-size: 13px; line-height: 1.35; }
+.intro-scenes strong { display: block; font-size: 15px; }
+/* Màn thấp (điện thoại nằm ngang): hình nhỏ lại để khỏi cuộn. */
+@media (max-height: 500px) { .intro-card { width: min(100%, 760px); gap: 6px; padding: 10px; } .intro-scenes figure { flex-basis: 130px; max-width: 180px; padding: 6px; } .intro-scenes svg { max-height: 26vh; } }
+
+.c-ink { fill: var(--ink); }
+.c-screen { fill: #d9ecd9; }
+.c-paper { fill: #fbf4e2; stroke: var(--ink); stroke-width: 1.5; }
+.c-btn { fill: var(--gold); stroke: var(--ink); stroke-width: 1.5; }
+.c-finger { fill: #f2c9a0; stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.c-line, .c-wave { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.c-wave { stroke: var(--muted); animation: c-blink 1.2s ease-in-out infinite; }
+.c-target { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 4; }
+.c-ripple { fill: none; stroke: var(--accent); stroke-width: 2.5; transform-box: fill-box; transform-origin: center; opacity: 0; animation: c-ripple 1.6s ease-out infinite; }
+
+.c-turn { animation: c-turn 2.4s step-end infinite; }
+.c-late { animation-delay: -1.2s; }
+.c-four { animation: c-four 3.2s step-end infinite; }
+.c-q1 { animation-delay: -2.4s; }
+.c-q2 { animation-delay: -1.6s; }
+.c-q3 { animation-delay: -.8s; }
+.c-pass { animation: c-pass 3.6s ease-in-out infinite; }
+.c-blink { animation: c-blink 1.2s ease-in-out infinite; }
+.c-tap { animation: c-tap 1.6s ease-in-out infinite; }
+.c-press { animation: c-press 2.4s ease-in-out infinite; }
+.c-while { animation: c-while 2.4s ease-in-out infinite; }
+.c-drag { animation: c-drag 2.2s ease-in-out infinite; }
+.c-shake { transform-box: fill-box; transform-origin: center; animation: c-shake 2.4s linear infinite; }
+.c-squeeze { animation: c-squeeze 2.4s ease-in-out infinite; }
+.c-swipe { animation: c-swipe 2s ease-in infinite; }
+.c-flip-back, .c-flip-front { transform-box: fill-box; transform-origin: center; animation: c-flip-back 3.2s ease-in-out infinite; }
+.c-flip-front { transform: scaleX(0); animation-name: c-flip-front; }
+.c-pull { animation: c-pull 2.6s ease-in-out infinite; }
+
+/* Người đang tới lượt nảy lên, người khác mờ đi. */
+@keyframes c-turn { 0% { opacity: 1; translate: 0 -3px; } 50% { opacity: .35; translate: 0 0; } }
+@keyframes c-four { 0% { opacity: 1; translate: 0 -3px; } 25% { opacity: .35; translate: 0 0; } }
+@keyframes c-pass { 0%, 20% { translate: 0 0; } 33%, 53% { translate: 32px -24px; } 66%, 86% { translate: 64px 0; } }
+@keyframes c-blink { 50% { opacity: .25; } }
+@keyframes c-ripple { 0%, 40% { opacity: 0; scale: .3; } 50% { opacity: 1; } 85%, 100% { opacity: 0; scale: 1.8; } }
+@keyframes c-tap { 0%, 100% { translate: 8px 14px; } 40%, 55% { translate: 0 0; } }
+@keyframes c-press { 0%, 100% { translate: 8px 14px; } 20%, 75% { translate: 0 0; } }
+@keyframes c-while { 0%, 18%, 80%, 100% { opacity: 0; } 25%, 73% { opacity: 1; } }
+@keyframes c-drag { 0%, 15% { translate: 0 0; } 65%, 90% { translate: 62px -12px; } 100% { translate: 0 0; } }
+@keyframes c-shake { 5%, 15%, 25%, 35%, 45% { translate: -4px 2px; rotate: -10deg; } 10%, 20%, 30%, 40%, 50% { translate: 4px -2px; rotate: 10deg; } 60% { translate: 0 -12px; rotate: 200deg; } 75%, 100% { translate: 0 0; rotate: 360deg; } }
+@keyframes c-squeeze { 0%, 12% { translate: 0 0; } 55%, 75% { translate: 16px 20px; } 90%, 100% { translate: 0 0; } }
+@keyframes c-swipe { 0%, 20% { translate: 0 0; opacity: 1; } 65%, 85% { translate: 0 -32px; opacity: 1; } 95% { translate: 0 -32px; opacity: 0; } 100% { translate: 0 0; opacity: 0; } }
+@keyframes c-flip-back { 0%, 30% { transform: scaleX(1); } 40%, 85% { transform: scaleX(0); } 95%, 100% { transform: scaleX(1); } }
+@keyframes c-flip-front { 0%, 40% { transform: scaleX(0); } 50%, 75% { transform: scaleX(1); } 85%, 100% { transform: scaleX(0); } }
+@keyframes c-pull { 0%, 15% { translate: 0 0; } 70%, 88% { translate: 26px 0; } 100% { translate: 0 0; } }
+
+@media (prefers-reduced-motion: reduce) { .intro-back, .intro-card, .intro-card svg * { animation: none; } }
