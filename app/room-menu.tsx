@@ -1,6 +1,6 @@
 'use client';
 // Menu phòng của máy chủ phòng: đặt tên, mời thêm, mời ra. Và ô tên dùng chung với máy khách.
-import { tr } from '../lib/i18n';
+import { t, tr } from '../lib/i18n';
 import { useEffect, useRef, useState } from 'react';
 import { Qr, SendButton } from './report';
 
@@ -12,11 +12,13 @@ export function NameField({ value, label, onSave }: { value: string; label: stri
   );
 }
 
-export function RoomMenu({ names, live, guests, url, rename, kick, close }: {
+export function RoomMenu({ names, live, guests, bots, url, rename, kick, close }: {
   names: string[];
   live: boolean[];
   /** Tên gọi mặc định của ghế 1 trở đi. */
   guests: string[];
+  /** Số ghế máy chơi thay, nằm sau các ghế có người. */
+  bots: number;
   url: (seat: number) => string;
   rename: (seat: number, name: string) => void;
   kick: (seat: number) => void;
@@ -47,6 +49,15 @@ export function RoomMenu({ names, live, guests, url, rename, kick, close }: {
               : <button className="link" aria-pressed={invite === i + 1} onClick={() => setPicked(i + 1)}>{tr('Mã mời')}</button>}
           </li>
         ))}
+        {Array.from({ length: bots }, (_, i) => {
+          const seat = guests.length + 1 + i;
+          return (
+            <li key={seat}>
+              <NameField value={names[seat]!} label={t('person', { n: seat + 1 })} onSave={(n) => rename(seat, n)} />
+              <span>{t('names.bot')}</span>
+            </li>
+          );
+        })}
       </ul>
       {invite !== undefined && (
         <div className="invite">

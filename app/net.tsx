@@ -3,7 +3,7 @@
 import { t, tr } from '../lib/i18n';
 import { Client } from 'boardgame.io/client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { setNames, who } from '../lib/names';
+import { botName, NAME_KEY, setNames, who } from '../lib/names';
 import { mergeViews, netGame, roomMoves, wire } from '../lib/net-match';
 import { createSide, type Side } from '../lib/room-side';
 import type { TurnGame } from '../lib/turn-game';
@@ -147,8 +147,6 @@ export interface Meta {
   version: number;
 }
 
-const NAME = 'ovbg.ten';
-
 interface Roster {
   names: string[];
   live: boolean[]; // chỉ máy chủ phòng biết
@@ -179,12 +177,12 @@ function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devic
       seat: room.seat,
       devices,
       bots,
-      botName: (n) => t('room.bot', { n }),
-      name: localStorage.getItem(NAME) ?? '',
+      botName: (n) => botName(room.id, n - 1),
+      name: localStorage.getItem(NAME_KEY) ?? '',
       onChange: (names, live) => {
         if (stopped) return;
-        // Trên máy chủ phòng giao diện tự ghi "(máy)" sau tên ghế máy.
-        setNames(room.seat === 0 ? names.map((n, i) => (i >= devices ? '' : n)) : names);
+        // Máy chủ phòng tự ghi "(máy)" sau tên ghế máy; máy khách không có `isBot` nên gắn vào tên.
+        setNames(room.seat === 0 ? names : names.map((n, i) => (i >= devices && n ? n + t('game.bot') : n)));
         setRoster({ names, live, side });
       },
       onKicked: () => onKick.current(),
@@ -276,7 +274,7 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
     },
   });
   const rename = (seat: number, name: string) => {
-    if (seat === room.seat) localStorage.setItem(NAME, name.trim().slice(0, 12));
+    if (seat === room.seat) localStorage.setItem(NAME_KEY, name.trim().slice(0, 12));
     roster!.side.rename(seat, name);
   };
   const info = gameInfo(game.name!);
@@ -321,7 +319,7 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
         <button className="outline-btn" aria-haspopup="dialog" onClick={() => setMenu(true)}>{tr('Mời người chơi · đã vào {0}/{1}', joined, guests.length)}</button>
       )}
       {open && (
-        <RoomMenu names={roster.names} live={roster.live} guests={guests}
+        <RoomMenu names={roster.names} live={roster.live} guests={guests} bots={room.bots}
           url={(seat) => appUrl(`/${game.name}/?phong=${room.id}&ghe=${seat}&may=${room.devices}${room.bots ? `&bot=${room.bots}` : ''}`)}
           rename={rename} kick={roster.side.kick} close={() => setMenu(false)} />
       )}

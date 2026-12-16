@@ -1,6 +1,6 @@
 'use client';
 
-import { tr } from '../../lib/i18n';
+import { t, tr } from '../../lib/i18n';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { botSeat } from '../../lib/bot';
@@ -12,11 +12,13 @@ import { feedback } from '../../lib/feedback';
 import { decodeHouse } from '../../lib/share/house';
 import { addCaNgua, addPlay, saveRecords } from '../../lib/share/records';
 import { useLocalMatch } from '../../lib/use-local-match';
+import { useSeatNames } from '../../lib/use-seat-names';
 import { RoomScreen, useRoom, type Meta } from '../net';
 import type { Moves } from '../shell';
 import { botsOf, TurnBanner, useBrain } from '../bot';
 import { BoxBack, Chips, Frame } from '../box';
 import { DiceCup, useThrow } from '../dice';
+import { namesItem, NamesDialog } from '../names-menu';
 import { gameInfo, saveKey } from '../games';
 import { useFinish } from '../report';
 import { Table, type Spot } from '../table';
@@ -91,6 +93,8 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
   // Trong phòng không đụng tới ván một máy đang lưu.
   const local = useLocalMatch(CaNgua, net ? 'ovbg.ca-ngua.phong' : saveKey('ca-ngua'));
   const { start } = local;
+  const seatNames = useSeatNames(saveKey('ca-ngua'), net ? null : local.match);
+  const [naming, setNaming] = useState(false);
   const match = net ? { id: 'phong', numPlayers: net.count, setupData: { bots: net.bots } } : local.match;
   const bgio = net ? { G: net.G, ctx: { currentPlayer: String(net.meta.turn) }, _stateID: net.meta.version } : local.state;
   const netMoves = net?.moves;
@@ -285,7 +289,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
             {state.players.slice(1).map((c, i) => (
               <li key={c} className={state.turn === i + 1 && !over ? 'active' : undefined}>
                 <span style={{ background: COLORS[c] }} />
-                <strong>{tr('Máy {0}', NAMES[c])}</strong>
+                <strong>{colorName(state.players, c)}{tr(' (máy)')}</strong>
                 <small>{state.turn === i + 1 && !over ? (rolling ? tr('Đang đổ…') : tr('Đang đi…')) : tr('Chờ lượt')}</small>
               </li>
             ))}
@@ -336,10 +340,12 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
   );
   if (net) return body;
   return (
-    <Frame title={tr('Cờ cá ngựa')} how={rulesText(state.options)} over={over} onNew={() => start(null)}>
+    <Frame title={tr('Cờ cá ngựa')} how={rulesText(state.options)} over={over} onNew={() => start(null)}
+      items={(close) => namesItem(t('names.item'), () => { close(); setNaming(true); })}>
       {botsOf(match!) > 0 && !over && <TurnBanner text={tr('Lượt {0}{1}', colorName(state.players, state.players[state.turn]!), isBot(state.turn) ? tr(' (máy)') : '')} />}
       {body}
       {inviteSheet}
+      {naming && <NamesDialog names={seatNames.names} numPlayers={match!.numPlayers} bots={botsOf(match!)} rename={seatNames.rename} close={() => setNaming(false)} />}
     </Frame>
   );
 }

@@ -1,14 +1,16 @@
 'use client';
 // Khung chung của các game: mặt sau hộp để chọn số người, rồi tới bàn chơi.
 import { who } from '../lib/names';
-import { useMemo, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { botSeat } from '../lib/bot';
 import type { Base, TurnGame } from '../lib/turn-game';
 import { localGame } from '../lib/i18n';
 import { useLang, useT } from '../lib/i18n/react';
 import { seatMoves, useLocalMatch } from '../lib/use-local-match';
+import { useSeatNames } from '../lib/use-seat-names';
 import { botsOf, TurnBanner } from './bot';
 import { BoxBack, Frame } from './box';
+import { namesItem, NamesDialog } from './names-menu';
 import { RoomScreen, useRoom } from './net';
 import { gameInfo, saveKey } from './games';
 import { addPlay, saveRecords } from '../lib/share/records';
@@ -34,6 +36,8 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   const { match, client, state: bgio, start } = useLocalMatch(game, saveKey(game.name!));
   // Giữ nguyên đối tượng giữa các lần vẽ: có game đặt hẹn giờ theo `moves`.
   const moves = useMemo(() => client && seatMoves(client, game.seats), [client, game]);
+  const seatNames = useSeatNames(saveKey(game.name!), room ? null : match);
+  const [naming, setNaming] = useState(false);
   const info = gameInfo(game.name!);
   const t = useT();
   const local = localGame(useLang(), info);
@@ -61,7 +65,8 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   const state = bgio.G;
   const isBot = (seat: number) => botSeat(seat, match.numPlayers, botsOf(match));
   return (
-    <Frame title={local.name} how={rules} over={!!state.over} onNew={() => start(null)}>
+    <Frame title={local.name} how={rules} over={!!state.over} onNew={() => start(null)}
+      items={(close) => namesItem(t('names.item'), () => { close(); setNaming(true); })}>
       {botsOf(match) > 0 && !state.over && <TurnBanner text={`${t('game.turn', { who: who(state.turn) })}${isBot(state.turn) ? t('game.bot') : ''}`} />}
       {children(state, moves, () => start(match.numPlayers, match.setupData), isBot, null, botsOf(match))}
     </Frame>
