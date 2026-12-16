@@ -5,10 +5,10 @@ import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/tho-ngoc/bot';
+import { brain } from '../../lib/tho-ngoc/bot';
 import { ThoNgoc } from '../../lib/tho-ngoc/game';
 import { bonus, CARDS, GEMS, GOLD, NOBLES, pass, price, type State } from '../../lib/tho-ngoc/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Face } from '../peek';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
@@ -34,10 +34,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const places = spots(players.length);
   useEffect(() => { setGems([]); setCard(null); }, [turn, returning]);
   useEffect(() => { feedback(over ? 'win' : 'step'); }, [turn, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const human = !over && !isBot(turn) && own(turn);
   const mover = players[turn]!;

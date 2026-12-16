@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { num } from '../cards.ts';
 import { canBeat, type State } from './rules.ts';
@@ -9,3 +10,5 @@ export function bot(s: State): BotMove {
   const beat = hand.find((c) => canBeat(s, c));
   return beat === undefined ? ['play', hand[0]!, false] : ['play', beat, true];
 }
+
+export const brain = turnBrain(bot);

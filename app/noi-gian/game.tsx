@@ -5,12 +5,14 @@ import { tr } from '../../lib/i18n';
 import { createElement, useEffect, useState, type ReactNode } from 'react';
 import { feedback, unlockAudio } from '../../lib/feedback';
 import { who } from '../../lib/names';
+import { brain } from '../../lib/noi-gian/bot';
 import { NoiGian } from '../../lib/noi-gian/game';
 import {
   failsNeeded, losses, MAX_REJECTS, MISSIONS, spyCount, teamSize, wins, type State,
 } from '../../lib/noi-gian/rules';
 import { Glyph } from '../card-art';
 import { CardDocs, type CardDoc } from '../card-info';
+import { useBrain } from '../bot';
 import { GameLog } from '../log';
 import { Face } from '../peek';
 import { Shell, type Moves } from '../shell';
@@ -108,17 +110,18 @@ function news({ lastVote, history, phase, over }: State): string {
 }
 
 /** `seat` null: một máy chuyền tay. */
-function Round({ state, moves, rematch, seat }: { state: State; moves: Moves; rematch: () => void; seat: number | null }) {
+function Round({ state, moves, rematch, seat, isBot }: { state: State; moves: Moves; rematch: () => void; seat: number | null; isBot: (seat: number) => boolean }) {
   const { phase, over, turn, team, votes, cards, ready, roles, lastVote, history, rejects, winner } = state;
   const n = roles.length;
   const size = teamSize(n, Math.min(history.length, MISSIONS - 1));
-  const leads = !over && phase === 'chon' && (seat === null || seat === turn);
+  const leads = !over && phase === 'chon' && (seat === null ? !isBot(turn) : seat === turn);
+  useBrain(brain, state, moves, isBot);
   const line = news(state);
   useEffect(() => { feedback(over ? 'win' : 'step'); }, [phase, history.length, rejects, over]);
 
   // Ai đang phải làm việc riêng: trong phòng là chính máy này, máy chung thì lần lượt từng người.
   const todo = (p: number) => (phase === 'xem' ? !ready[p] : phase === 'bau' ? votes[p] === null : phase === 'lam' && team.includes(p) && cards[p] === null);
-  const first = roles.findIndex((_, p) => todo(p));
+  const first = roles.findIndex((_, p) => todo(p) && !isBot(p));
   const actor = over ? -1 : seat === null ? first : todo(seat) ? seat : -1;
 
   const act = () => {
@@ -167,7 +170,7 @@ function Round({ state, moves, rematch, seat }: { state: State; moves: Moves; re
               disabled={!leads} onClick={() => moves.pick!(p)}>
               {over && <Glyph n={role === 'gian' ? 'matgian' : 'mattron'} />}
               {!over && p === turn && phase !== 'xem' && <Glyph n="crown" />}
-              <b>{who(p)}{p === seat ? tr(' (bạn)') : ''}</b>
+              <b>{who(p)}{p === seat ? tr(' (bạn)') : isBot(p) ? tr(' (máy)') : ''}</b>
               <small>
                 {over ? (role === 'gian' ? tr('Gián điệp') : tr('Phe ta'))
                   : [p === turn && phase !== 'xem' ? tr('đội trưởng') : '', team.includes(p) ? tr('trong đội') : ''].filter(Boolean).join(' · ') || ' '}
@@ -191,7 +194,7 @@ export function Game() {
   return (
     <CardDocs.Provider value={DOCS}>
       <Shell game={NoiGian} players={PLAYERS} rules={RULES} rooms>
-        {(state, moves, rematch, _, seat) => <Round state={state} moves={moves} rematch={rematch} seat={seat} />}
+        {(state, moves, rematch, isBot, seat) => <Round state={state} moves={moves} rematch={rematch} seat={seat} isBot={isBot} />}
       </Shell>
     </CardDocs.Provider>
   );

@@ -5,10 +5,10 @@ import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/giu-ai/bot';
+import { brain } from '../../lib/giu-ai/bot';
 import { GiuAi } from '../../lib/giu-ai/game';
 import { ARMS, armOf, open, power, type State } from '../../lib/giu-ai/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Face, Peek } from '../peek';
 import { Shell, type Moves } from '../shell';
 import { Table } from '../table';
@@ -31,10 +31,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const { hands, sides, owner, turn, over, winner, deck } = state;
   const [picked, setPicked] = useState<number | null>(null);
   useEffect(() => { setPicked(null); feedback(over ? 'win' : 'step'); }, [turn, deck.length, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const seat = (p: number) => ({
     at: p === 0 ? ('b' as const) : ('t' as const),

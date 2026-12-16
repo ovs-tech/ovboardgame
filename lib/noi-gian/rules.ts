@@ -20,6 +20,8 @@ export interface State extends Record<string, unknown> {
   history: Mission[];
   rejects: number; // số đội bị bác liên tiếp
   lastVote: Vote | null;
+  /** Mọi lần bỏ phiếu đã công bố, để người và máy đọc cách các ghế bỏ phiếu. Ván lưu từ bản cũ chưa có. */
+  voteLog?: Vote[];
   winner: 'ta' | 'gian' | null;
 }
 
@@ -60,6 +62,7 @@ export function deal(players: number, shuffle: <T>(list: T[]) => T[]): State {
     history: [],
     rejects: 0,
     lastVote: null,
+    voteLog: [],
     winner: null,
   };
 }
@@ -98,6 +101,7 @@ export function vote(s: State, seat: number, yes: boolean): State {
     ...s,
     votes: s.roles.map(() => null),
     lastVote: { leader: s.turn, team: s.team, yes: votes.map((v) => v === 1), passed },
+    voteLog: [...(s.voteLog ?? []), { leader: s.turn, team: s.team, yes: votes.map((v) => v === 1), passed }],
   };
   if (passed) return { ...after, phase: 'lam', rejects: 0 };
   const rejected: State = { ...after, phase: 'chon', team: [], rejects: s.rejects + 1, turn: next(s) };

@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { edgesAt, EDGES, HEXES, VERTICES } from './board.ts';
 import { afford, bank, canRoad, canVillage, COST, roadLength, victims, type State } from './rules.ts';
@@ -59,3 +60,5 @@ export function bot(s: State): BotMove {
   if (me.res[rich]! >= 5 && bank(s, rich, poor) !== s) return ['bank', rich, poor];
   return ['end'];
 }
+
+export const brain = turnBrain(bot, actor);

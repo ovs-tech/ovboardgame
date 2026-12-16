@@ -1,4 +1,4 @@
-import type { BotMove } from '../bot.ts';
+import type { BotMove, Brain } from '../bot.ts';
 import type { State } from './rules.ts';
 
 /** Máy lật bài sau cùng, khi mọi người thật đã nặn xong. */
@@ -7,3 +7,5 @@ export function bot(s: State, isBot: (seat: number) => boolean): BotMove | null 
   const seat = s.shown.findIndex((shown) => !shown);
   return seat < 0 ? null : ['reveal', seat];
 }
+
+export const brain: Brain<State> = bot;

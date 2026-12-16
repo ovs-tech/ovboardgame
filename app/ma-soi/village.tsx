@@ -9,7 +9,9 @@ import { TIE, type State, type Winner } from '../../lib/ma-soi/rules';
 import type { Moves } from '../shell';
 import { Night } from './night';
 import { VillageReport } from './report';
-import { Ring } from './ring';
+import { pointing } from '../../lib/ma-soi/bot';
+import type { RoomState } from '../../lib/ma-soi/room';
+import { Ring, useBots } from './ring';
 import { useSay } from './say';
 
 const DEBATE = 180; // giây tranh luận
@@ -123,6 +125,7 @@ function End({ state, moves }: { state: State; moves: Moves }) {
 
 export function Village({ state, moves }: { state: State; moves: Moves }) {
   const { phase, captain, config } = state;
+  const isBot = useBots();
   useEffect(() => { if (phase === 'end') feedback('win'); }, [phase]);
 
   if (phase === 'night') return <Nightfall key={state.night} state={state} moves={moves} />;
@@ -148,6 +151,8 @@ export function Village({ state, moves }: { state: State; moves: Moves }) {
     const extra = [
       captain !== null && tr('Trưởng làng ({0}): phiếu tính đôi.', who(captain)),
       state.marked !== null && state.alive[state.marked] && tr('{0} bị quạ nguyền: thêm 2 phiếu.', who(state.marked)),
+      // Máy không nói được, nên báo máy chỉ ai để quản trò tính cùng phiếu của người.
+      ...[pointing(state as RoomState, isBot).map(([bot, target]) => `${who(bot)} → ${who(target)}`).join(', ')].filter(Boolean).map((list) => tr('Máy chỉ tay: {0}.', list)),
     ].filter(Boolean).join(' ');
     return (
       <Choose key="vote" state={state} title={tr('Cả làng chỉ tay')}

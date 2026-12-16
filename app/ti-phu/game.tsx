@@ -2,11 +2,11 @@
 
 import { tr } from '../../lib/i18n';
 import { useEffect, useRef } from 'react';
-import { bot } from '../../lib/ti-phu/bot';
+import { brain } from '../../lib/ti-phu/bot';
 import { TiPhu } from '../../lib/ti-phu/game';
 import { assets, offer, rent, ROUNDS, SALARY, SQUARES, who, type State } from '../../lib/ti-phu/rules';
 import { feedback } from '../../lib/feedback';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { DiceCup, useThrow } from '../dice';
 import { useDrag } from '../drag';
 import { Shell, type Moves } from '../shell';
@@ -52,11 +52,7 @@ function Property({ state, moves, rematch, isBot, me }: {
 
   const botTurn = !over && isBot(turn);
   const playable = !botTurn && (me === null || me === turn);
-  useBot(botTurn && !rolling, () => {
-    const [move, ...args] = bot(state);
-    if (move === 'roll') throwDice(() => moves.roll!());
-    else moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot, rolling, ([move, ...args]) => (move === 'roll' ? throwDice(() => moves.roll!()) : moves[move]!(...args)));
   const endAt = winner !== null && !isBot(winner) ? winner : 0;
 
   useEffect(() => {

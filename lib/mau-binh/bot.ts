@@ -1,4 +1,4 @@
-import type { BotMove } from '../bot.ts';
+import type { BotMove, Brain } from '../bot.ts';
 import { compareKeys, evaluate, subsets } from '../poker.ts';
 import type { State } from './rules.ts';
 
@@ -30,3 +30,5 @@ export function bot(s: State, isBot: (seat: number) => boolean): BotMove | null 
   const seat = s.done.findIndex((d, p) => !d && isBot(p));
   return s.over || seat < 0 ? null : ['arrange', seat, best(s.hands[seat]!)];
 }
+
+export const brain: Brain<State> = bot;

@@ -4,12 +4,12 @@ import { tr } from '../../lib/i18n';
 import { Glyph, Hero } from '../card-art';
 import { who as seatName } from '../../lib/names';
 import { useEffect, useRef, useState } from 'react';
-import { bot } from '../../lib/dau-sung/bot';
+import { brain } from '../../lib/dau-sung/bot';
 import { CARDS, HEROES, LANG, type Kind } from '../../lib/dau-sung/cards';
 import { DauSung } from '../../lib/dau-sung/game';
 import { actor, answers, canPlay, distance, reach, ROLE_NAMES, type State } from '../../lib/dau-sung/rules';
 import { feedback } from '../../lib/feedback';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { CardAsk, CardDocs, type CardDoc } from '../card-info';
 import { GameLog } from '../log';
 import { Face, Peek } from '../peek';
@@ -50,10 +50,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   useEffect(() => { mover.current = who; }, [who]);
   useEffect(() => setPicked([]), [who, turn, players[turn]!.hand.length]);
   useEffect(() => { if (log.length) feedback(over ? 'win' : 'step'); }, [log.join(), over]);
-  useBot(!over && isBot(who), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const actions = (p: number) => {
     const me = players[p]!;

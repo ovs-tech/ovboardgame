@@ -3,11 +3,11 @@
 import { tr } from '../../lib/i18n';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/ban-thuyen/bot';
+import { brain } from '../../lib/ban-thuyen/bot';
 import { BanThuyen } from '../../lib/ban-thuyen/game';
 import { afloat, complete, NAMES, placed, SHIPS, SIZE, type State } from '../../lib/ban-thuyen/rules';
 import { who } from '../../lib/names';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Peek } from '../peek';
 import { Shell, type Moves } from '../shell';
 import { Table } from '../table';
@@ -57,8 +57,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
   const [sel, setSel] = useState<number | null>(null);
   const [vertical, setVertical] = useState(false);
 
-  const next = bot(state, isBot);
-  useBot(next !== null, () => moves[next![0]]!(...next!.slice(1)), state);
+  useBrain(brain, state, moves, isBot);
   useEffect(() => { if (last) feedback(over ? 'win' : hits[last.sea]![last.at] === 2 ? 'kick' : 'step'); }, [last?.sea, last?.at]);
 
   // Máy này đang nhìn biển của ghế nào: lúc xếp là người chưa xong, lúc bắn là người tới lượt.

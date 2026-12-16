@@ -4,8 +4,10 @@ import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
+import { brain } from '../../lib/tranh-mong/bot';
 import { TranhMong } from '../../lib/tranh-mong/game';
 import { GOAL, type State } from '../../lib/tranh-mong/rules';
+import { useBrain } from '../bot';
 import { Shell, type Moves } from '../shell';
 import { Art } from './art';
 
@@ -18,11 +20,13 @@ const RULES = [
 ];
 const name = (p: number) => `${who(p)}`;
 
-function Round({ state, moves, rematch, me }: { state: State; moves: Moves; rematch: () => void; me: number | null }) {
+
+function Round({ state, moves, rematch, me, isBot }: { state: State; moves: Moves; rematch: () => void; me: number | null; isBot: (seat: number) => boolean }) {
   const { hands, turn, teller, phase, clue, table, votes, scores, gained, over, winners } = state;
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<number | null>(null);
   const [text, setText] = useState('');
+  useBrain(brain, state, moves, isBot);
   useEffect(() => { setOpen(false); setPicked(null); setText(''); feedback(over ? 'win' : 'step'); }, [turn, phase, over]);
 
   const cards = (list: number[], can: (c: number) => boolean, note?: (c: number) => string) => (
@@ -50,9 +54,20 @@ function Round({ state, moves, rematch, me }: { state: State; moves: Moves; rema
         })}
         {scoreboard}
         {over && <p className="status">{tr('{0} thắng!', winners.map(name).join(', '))}</p>}
-        {(me === null || me === (over ? 0 : turn)) && (
+        {(me === null || me === (over ? 0 : turn) || (me === 0 && isBot(turn))) && (
           <button className="big small primary" onClick={() => (over ? rematch() : moves.proceed!())}>{over ? tr('Ván mới') : tr('Vòng sau')}</button>
         )}
+      </div>
+    );
+  }
+  // Máy đang kể, góp tranh hay chọn: người xem chờ.
+  if (isBot(turn)) {
+    return (
+      <div className="split">
+        {clue && <h2>“{clue}”</h2>}
+        <p className="status">{tr('{0} (máy) đang chơi…', name(turn))}</p>
+        {me !== null && cards(hands[me]!, () => false)}
+        {scoreboard}
       </div>
     );
   }
@@ -99,7 +114,7 @@ function Round({ state, moves, rematch, me }: { state: State; moves: Moves; rema
 export function Game() {
   return (
     <Shell game={TranhMong} players={[3, 4, 5, 6]} rules={RULES} rooms>
-      {(state, moves, rematch, _, me) => <Round state={state} moves={moves} rematch={rematch} me={me} />}
+      {(state, moves, rematch, isBot, me) => <Round state={state} moves={moves} rematch={rematch} me={me} isBot={isBot} />}
     </Shell>
   );
 }

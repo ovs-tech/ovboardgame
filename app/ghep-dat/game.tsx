@@ -4,10 +4,10 @@ import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/ghep-dat/bot';
+import { brain } from '../../lib/ghep-dat/bot';
 import { GhepDat } from '../../lib/ghep-dat/game';
 import { claims, spots, type Kind, type State } from '../../lib/ghep-dat/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { GameLog } from '../log';
 import { Shell, type Moves } from '../shell';
 import { spots as seatSpots, Table } from '../table';
@@ -43,10 +43,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
   const [claim, setClaim] = useState<{ kind: Kind; i: number } | null>(null);
   const [zoom, setZoom] = useState(1);
   useEffect(() => { setSpot(null); setClaim(null); setRot(0); if (board.length > 1) feedback(over ? 'win' : 'step'); }, [board.length, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const human = !over && !isBot(turn) && (me === null || me === turn) && tile !== null;
   const legal = human ? spots(board, tile) : [];

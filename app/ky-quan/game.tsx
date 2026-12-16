@@ -5,11 +5,11 @@ import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/ky-quan/bot';
+import { brain } from '../../lib/ky-quan/bot';
 import { CARDS, RES, TYPES, WONDERS, type Card, type Gain } from '../../lib/ky-quan/cards';
 import { KyQuan } from '../../lib/ky-quan/game';
 import { quote, score, type Action, type State } from '../../lib/ky-quan/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { CardDocs } from '../card-info';
 import { cardDoc, DOCS, typeArt, wonderArt } from './docs';
 import { GameLog } from '../log';
@@ -45,10 +45,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const places = spots(players.length);
   useEffect(() => setPicked(null), [turn, hands[turn]?.length]);
   useEffect(() => { if (log.length) feedback(over ? 'win' : 'step'); }, [log.join(), over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const panel = (p: number) => {
     const c = picked === null ? null : CARDS[picked]!;

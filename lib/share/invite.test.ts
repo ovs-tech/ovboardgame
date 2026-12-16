@@ -9,6 +9,12 @@ test('mã mời của chính web này', () => {
   assert.equal(read('https://vi.du/game/co-vua/?phong=ab12&ghe=1&may=2'), '/co-vua/?phong=ab12&ghe=1&may=2');
 });
 
+test('mã mời giữ số máy chơi thay', () => {
+  assert.equal(read('https://vi.du/game/co-vua/?phong=ab12&ghe=1&may=2&bot=2'), '/co-vua/?phong=ab12&ghe=1&may=2&bot=2');
+  assert.equal(read('https://vi.du/game/co-vua/?phong=ab12&ghe=1&may=2&bot=0'), '/co-vua/?phong=ab12&ghe=1&may=2');
+  assert.equal(read('https://vi.du/game/co-vua/?phong=ab12&ghe=1&may=2&bot=-1'), null);
+});
+
 test('bỏ qua mã lạ', () => {
   for (const text of [
     'xin chào',

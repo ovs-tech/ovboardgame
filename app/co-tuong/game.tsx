@@ -2,7 +2,7 @@
 
 import { tr } from '../../lib/i18n';
 import { named } from '../../lib/names';
-import { bot } from '../../lib/co-tuong/bot';
+import { bot, brain } from '../../lib/co-tuong/bot';
 import { CoTuong } from '../../lib/co-tuong/game';
 import { inCheck, legalMoves, newGame } from '../../lib/co-tuong/rules';
 import { GridGame } from '../grid-game';
@@ -37,7 +37,7 @@ export function Game() {
   return (
     <Shell game={CoTuong} players={[2]} rules={RULES} rooms>
       {(state, moves, rematch, isBot, me) => (
-        <GridGame me={me} isBot={isBot} think={() => bot(state)} state={state} moves={moves} rematch={rematch} names={[named(0, tr('Đỏ')), named(1, tr('Đen'))]}
+        <GridGame me={me} isBot={isBot} brain={brain} state={state} moves={moves} rematch={rematch} names={[named(0, tr('Đỏ')), named(1, tr('Đen'))]}
           legal={legalMoves(state)} check={inCheck(state.board, state.turn)}
           cols={9} rows={10} initial={newGame().board} background={background}
           piece={(p) => (

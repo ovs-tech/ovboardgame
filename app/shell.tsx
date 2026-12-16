@@ -16,17 +16,19 @@ import { useFinish } from './report';
 
 export type Moves = Record<string, (...args: unknown[]) => void>;
 
-export function Shell<S extends Base & Record<string, unknown>>({ game, players = [2, 3, 4], rules, onRoom, roomLabel, rooms, children }: {
+export function Shell<S extends Base & Record<string, unknown>>({ game, players = [2, 3, 4], rules, onRoom, roomBots, roomLabel, rooms, children }: {
   game: TurnGame<S>;
   players?: number[];
   rules: string[];
   /** Game tự mở phòng (ma sói, mật danh) thay cho `rooms`. */
-  onRoom?: (players: number) => void;
+  onRoom?: (players: number, bots: number) => void;
+  /** Game tự mở phòng vẫn cho máy chơi thay (mật danh). */
+  roomBots?: boolean;
   roomLabel?: string;
   /** Cho chơi mỗi người một máy; game phải khai báo `view`. */
   rooms?: boolean;
   /** `seat`: null khi chơi một máy, trong phòng là ghế của máy này. */
-  children: (state: S, moves: Moves, rematch: () => void, isBot: (seat: number) => boolean, seat: number | null) => ReactNode;
+  children: (state: S, moves: Moves, rematch: () => void, isBot: (seat: number) => boolean, seat: number | null, bots: number) => ReactNode;
 }) {
   const { room, open, leave } = useRoom(game.name!);
   const { match, client, state: bgio, start } = useLocalMatch(game, saveKey(game.name!));
@@ -41,7 +43,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   if (rooms && room) {
     return (
       <RoomScreen game={game} rules={rules} room={room} leave={leave} guests={Array.from({ length: room.devices - 1 }, (_, i) => t('person', { n: i + 2 }))}>
-        {(state, sent) => children(state, sent, () => sent.redeal!(), () => false, room.seat)}
+        {(state, sent, _meta, isBot) => children(state, sent, () => sent.redeal!(), isBot, room.seat, room.bots)}
       </RoomScreen>
     );
   }
@@ -51,7 +53,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
     return (
       <BoxBack info={info} players={players} how={rules}
         mode={(humans) => <p className="mode">{t('box.mode', { mode: t(humans === 1 ? 'box.modeSolo' : 'box.modeMiddle') })}</p>}
-        onRoom={onRoom ?? (rooms ? open : undefined)} roomLabel={roomLabel}
+        onRoom={onRoom ?? (rooms ? (n, bots) => open(n - bots, bots) : undefined)} roomBots={roomBots ?? (rooms && !onRoom)} roomLabel={roomLabel}
         onOpen={({ players: n, bots }) => start(n, { bots })} />
     );
   }
@@ -61,7 +63,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   return (
     <Frame title={local.name} how={rules} over={!!state.over} onNew={() => start(null)}>
       {botsOf(match) > 0 && !state.over && <TurnBanner text={`${t('game.turn', { who: who(state.turn) })}${isBot(state.turn) ? t('game.bot') : ''}`} />}
-      {children(state, moves, () => start(match.numPlayers, match.setupData), isBot, null)}
+      {children(state, moves, () => start(match.numPlayers, match.setupData), isBot, null, botsOf(match))}
     </Frame>
   );
 }

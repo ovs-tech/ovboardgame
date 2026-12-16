@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { bonus, buy, CARDS, GOLD, price, reserve, type State } from './rules.ts';
 
@@ -21,3 +22,5 @@ export function bot(s: State): BotMove {
   if (goal !== undefined && reserve(s, goal) !== s) return ['reserve', goal];
   return colors.length ? ['take', colors.slice(0, 3)] : ['pass'];
 }
+
+export const brain = turnBrain(bot);

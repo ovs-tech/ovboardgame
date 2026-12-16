@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { isWhite, numberOf, type State } from './rules.ts';
 
@@ -24,3 +25,5 @@ export function bot(s: State): BotMove {
   if (s.hit && list.length > 2) return ['stop'];
   return ['guess', target, at, list[Math.floor(list.length / 2)]!];
 }
+
+export const brain = turnBrain(bot);

@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { canDiscard, edible, split, value, type State } from './rules.ts';
 
@@ -10,3 +11,5 @@ export function bot(s: State): BotMove {
   const score = (card: number) => split(hand.filter((c) => c !== card), s.eaten[s.turn])!.points * 100 + pairs(card) * 10 - value(card);
   return ['discard', hand.filter((c) => canDiscard(s, c)).sort((a, b) => score(a) - score(b))[0]!];
 }
+
+export const brain = turnBrain(bot);

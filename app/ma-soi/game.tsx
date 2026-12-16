@@ -2,14 +2,19 @@
 // Ma sói, máy làm quản trò: chọn vai, chuyền máy xem vai, đêm gọi từng vai, ngày cả làng chỉ tay.
 import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
+import { useMemo } from 'react';
+import { brain } from '../../lib/ma-soi/bot';
 import { MaSoi } from '../../lib/ma-soi/game';
 import { MaSoiRoom } from '../../lib/ma-soi/room';
 import { PLAYERS } from '../../lib/ma-soi/rules';
 import { ROLE_IDS, ROLES, type Role, type Side } from '../../lib/ma-soi/roles';
 import { CardDocs, type CardDoc } from '../card-info';
+import { useBrain } from '../bot';
 import { RoomScreen, useRoom } from '../net';
-import { Shell } from '../shell';
+import { Shell, type Moves } from '../shell';
+import { Bots } from './ring';
 import { RoomTable } from './room';
+import type { RoomState } from '../../lib/ma-soi/room';
 import { Deal } from './deal';
 import { Setup } from './setup';
 import { Village } from './village';
@@ -40,15 +45,16 @@ function Play() {
     return (
       <RoomScreen game={MaSoiRoom} rules={RULES} room={room} leave={leave}
         guests={Array.from({ length: room.devices - 1 }, (_, i) => tr('Người {0}', i + 2))}>
-        {(state, moves) => <RoomTable state={state} moves={moves} seat={room.seat} />}
+        {(state, moves, _meta, isBot) => <RoomTable state={state} moves={moves} seat={room.seat} isBot={isBot} />}
       </RoomScreen>
     );
   }
   return (
     <Shell game={MaSoi} players={PLAYERS} rules={RULES}
-      onRoom={open}>
-      {(state, moves) => (
-        <>
+      onRoom={(n, bots) => open(n - bots, bots)} roomBots>
+      {(state, moves, _, isBot) => (
+        <Bots.Provider value={isBot}>
+          <Robots state={state} moves={moves} isBot={isBot} />
           <div className={`ms-bg ${state.phase}`} />
           <div className="ms">
             {state.phase === 'setup' ? <Setup state={state} moves={moves} />
@@ -56,8 +62,22 @@ function Play() {
               : state.phase === 'deal' ? <Deal key={state.viewing} state={state} moves={moves} />
               : <Village state={state} moves={moves} />}
           </div>
-        </>
+        </Bots.Provider>
       )}
     </Shell>
   );
+}
+
+/** Một máy: ghế máy làm việc của mình, nước đi vào đúng hàm của game một máy (không có tham số ghế). */
+function Robots({ state, moves, isBot }: { state: RoomState; moves: Moves; isBot: (seat: number) => boolean }) {
+  const own = useMemo<Moves>(() => ({
+    // Cả làng xem vai lần lượt: chỉ ghế đang cầm máy mới bấm "Xong" được.
+    ready: (seat) => { if (seat === state.viewing) moves.seen!(); },
+    act: (_seat, args) => moves.act!(args),
+    shoot: (target) => moves.shoot!(target),
+  }), [moves, state.viewing]);
+  // Chia vai: một máy chỉ ghế đang cầm máy mới bấm "Xong" được, ghế máy khác chưa tới lượt thì chờ.
+  const ready = (seat: number) => isBot(seat) && (state.phase !== 'deal' || seat === state.viewing);
+  useBrain(brain, state, own, ready, false, undefined, state.phase === 'night');
+  return null;
 }

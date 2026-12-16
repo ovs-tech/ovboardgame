@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { search } from '../search.ts';
 import { sow, squaresOf, type State } from './rules.ts';
@@ -13,3 +14,5 @@ export function bot(s: State): BotMove {
   }, { maxDepth: 10, ms: 500 });
   return ['move', ...best!];
 }
+
+export const brain = turnBrain(bot);

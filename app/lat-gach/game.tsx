@@ -4,10 +4,10 @@ import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/lat-gach/bot';
+import { brain } from '../../lib/lat-gach/bot';
 import { LatGach } from '../../lib/lat-gach/game';
 import { colOf, COLORS, FIRST, fits, type Board, type State } from '../../lib/lat-gach/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
@@ -51,10 +51,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
   const pieces = factories.flat().length + center.length;
   useEffect(() => setPick(null), [turn, pieces]);
   useEffect(() => { feedback(over ? 'win' : 'step'); }, [pieces, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
 
   const human = !over && !isBot(turn) && (me === null || me === turn);
   const source = (tiles: number[], from: number) => (

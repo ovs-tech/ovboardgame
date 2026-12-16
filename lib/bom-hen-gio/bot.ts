@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { play, type Kind, type State } from './rules.ts';
 
@@ -20,3 +21,5 @@ export function bot(s: State): BotMove {
   if (pair && play(s, pair, 2, target) !== s) return ['play', pair, 2, target, null];
   return ['draw'];
 }
+
+export const brain = turnBrain(bot, actor);

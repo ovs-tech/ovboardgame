@@ -3,12 +3,12 @@
 import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
-import { best, bot } from '../../lib/mau-binh/bot';
+import { best, brain } from '../../lib/mau-binh/bot';
 import { MauBinh } from '../../lib/mau-binh/game';
 import { chis, valid, type State } from '../../lib/mau-binh/rules';
 import { feedback } from '../../lib/feedback';
 import { evaluate, HANDS } from '../../lib/poker';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Card } from '../cards';
 import { Shell, type Moves } from '../shell';
 import { seating, Table } from '../table';
@@ -46,8 +46,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
   const [drafts, setDrafts] = useState<Record<number, number[]>>({});
   const [picked, setPicked] = useState<number | null>(null);
   const places = seating(hands.length, seat);
-  const next = bot(state, isBot);
-  useBot(next !== null, () => moves[next![0]]!(...next!.slice(1)), state);
+  useBrain(brain, state, moves, isBot);
   useEffect(() => {
     if (over) feedback('win');
   }, [over]);

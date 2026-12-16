@@ -1,5 +1,5 @@
 // Máy đồng đội: chỉ đọc bàn mở.
-import type { BotMove } from '../bot.ts';
+import type { BotMove, Brain } from '../bot.ts';
 import { HEROES, ITEMS } from './data.ts';
 import {
   alive, attacksOf, BUY, canTake, canTrade, damageOf, HP, LEVEL, specialOf, type State,
@@ -60,3 +60,9 @@ export function bot(s: State, seat: number = actor(s)!): BotMove {
       return ['roll'];
   }
 }
+
+/** Máy đi khi có ghế máy phải làm việc; cuối lượt (`result`) là người bấm, máy không tự lướt qua. */
+export const brain: Brain<State> = (s, isBot) => {
+  const seat = actor(s, isBot);
+  return seat === null || s.phase === 'result' ? null : bot(s, seat);
+};

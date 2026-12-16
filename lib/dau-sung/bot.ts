@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { CARDS, type Kind } from './cards.ts';
 import { actor, alive, answers, canPlay, type State } from './rules.ts';
@@ -31,3 +32,5 @@ export function bot(s: State): BotMove {
   const spare = [...me.hand].sort((a, b) => (WORTH[a] ?? (CARDS[a].gear ? 1 : 2)) - (WORTH[b] ?? (CARDS[b].gear ? 1 : 2)));
   return ['end', spare.slice(0, Math.max(0, me.hand.length - me.life))];
 }
+
+export const brain = turnBrain(bot);

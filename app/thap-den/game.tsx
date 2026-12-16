@@ -5,10 +5,10 @@ import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
 import { useEffect } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/thap-den/bot';
+import { brain } from '../../lib/thap-den/bot';
 import { ThapDen } from '../../lib/thap-den/game';
 import { bidding, canBid, canPlay, NIGHTS, rankOf, suitOf, SUITS, type State } from '../../lib/thap-den/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Face, Peek } from '../peek';
 import { flyFrom, Heap, useLaid } from '../pile';
 import { Shell, type Moves } from '../shell';
@@ -28,10 +28,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const { hands, turn, trick, last, trump, bids, won, night, scores, over, winners } = state;
   const places = spots(scores.length);
   useEffect(() => { feedback(over ? 'win' : 'step'); }, [trick.length, night, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
   const shown = trick.length ? trick : last;
   // Các nước trước của đêm này nằm lại thành chồng.
   const laid = useLaid(

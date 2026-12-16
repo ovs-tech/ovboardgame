@@ -4,17 +4,17 @@ import { tr } from '../../lib/i18n';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { botSeat } from '../../lib/bot';
-import { bot } from '../../lib/ca-ngua/bot';
+import { brain } from '../../lib/ca-ngua/bot';
 import { stepToward } from '../../lib/ca-ngua/anim';
 import { CaNgua, CaNguaRoom, toState, type G } from '../../lib/ca-ngua/game';
-import { current, DEFAULTS, legalMoves, type Options } from '../../lib/ca-ngua/rules';
+import { current, DEFAULTS, legalMoves, type Options, type State } from '../../lib/ca-ngua/rules';
 import { feedback } from '../../lib/feedback';
 import { decodeHouse } from '../../lib/share/house';
 import { addCaNgua, addPlay, saveRecords } from '../../lib/share/records';
 import { useLocalMatch } from '../../lib/use-local-match';
 import { RoomScreen, useRoom, type Meta } from '../net';
 import type { Moves } from '../shell';
-import { botsOf, TurnBanner, useBot } from '../bot';
+import { botsOf, TurnBanner, useBrain } from '../bot';
 import { BoxBack, Chips, Frame } from '../box';
 import { DiceCup, useThrow } from '../dice';
 import { gameInfo, saveKey } from '../games';
@@ -68,29 +68,30 @@ interface Net {
   moves: Moves;
   meta: Meta;
   seat: number;
-  count: number;
+  count: number; // cả ghế máy
+  bots: number;
 }
 
 export function Game() {
   const { room, open, leave } = useRoom('ca-ngua');
   const [{ autoMove: _, ...options }] = useSettings();
   if (room === undefined) return null;
-  if (!room) return <Play onRoom={open} />;
+  if (!room) return <Play onRoom={(devices, bots) => open(devices - bots, bots)} />;
   return (
     // Luật trong phòng là luật nhà của máy chủ phòng.
     <RoomScreen game={CaNguaRoom} setupData={options} rules={rulesText(options)} room={room} leave={leave}
       guests={Array.from({ length: room.devices - 1 }, (_, i) => tr('Người {0}', i + 2))}>
-      {(G, moves, meta) => <Play net={{ G, moves, meta, seat: room.seat, count: room.devices }} />}
+      {(G, moves, meta) => <Play net={{ G, moves, meta, seat: room.seat, count: room.devices + room.bots, bots: room.bots }} />}
     </RoomScreen>
   );
 }
 
 /** `net`: đang ở trong phòng, bàn và nước đi lấy từ đó thay cho ván lưu trong máy. */
-function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }) {
+function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: number) => void }) {
   // Trong phòng không đụng tới ván một máy đang lưu.
   const local = useLocalMatch(CaNgua, net ? 'ovbg.ca-ngua.phong' : saveKey('ca-ngua'));
   const { start } = local;
-  const match = net ? { id: 'phong', numPlayers: net.count, setupData: undefined } : local.match;
+  const match = net ? { id: 'phong', numPlayers: net.count, setupData: { bots: net.bots } } : local.match;
   const bgio = net ? { G: net.G, ctx: { currentPlayer: String(net.meta.turn) }, _stateID: net.meta.version } : local.state;
   const netMoves = net?.moves;
   const client = useMemo(() => (netMoves ? { moves: netMoves } : local.client), [netMoves, local.client]);
@@ -109,12 +110,10 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
   const botTurn = !!state && state.winner === null && isBot(state.turn);
   const away = !!net && !!state && net.seat !== state.turn; // lượt của máy khác
   // Máy đổ và chọn ngựa; không có nước nào thì phần tự bỏ lượt bên dưới lo.
-  useBot(botTurn && !busy, () => {
-    if (!client || !state) return;
-    if (state.dice === null) return throwDice(() => client.moves.rollDie!());
-    const horse = bot(state);
-    if (horse !== null) client.moves.moveHorse!(horse);
-  }, version);
+  // Trong phòng chỉ máy chủ đi thay máy; máy khách chỉ xem.
+  useBrain<State | null>((s, is) => (s ? brain(s, is) : null), state ?? null, client?.moves ?? {}, isBot,
+    busy || (!!net && net.seat !== 0),
+    ([move, ...args]) => (move === 'rollDie' ? throwDice(() => client!.moves.rollDie!()) : client!.moves[move]!(...args)));
   const [hidden, setHidden] = useState(false); // đã gấp biên bản lại
   const [invite, setInvite] = useState<Options | null>(null);
   useEffect(() => setInvite(decodeHouse(new URLSearchParams(location.search).get('luat'))), []);
@@ -200,7 +199,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
       {inviteSheet}
       <BoxBack info={gameInfo('ca-ngua')} players={[2, 3, 4]} how={rulesText(options)}
         house={<HouseRules settings={settings} onChange={setSettings} />}
-        onRoom={onRoom}
+        onRoom={onRoom} roomBots
         mode={(humans) => (
             <Chips label={tr('Kiểu chơi (tự chọn theo số người)')} value={layoutChoice} onChange={setLayoutChoice}
               options={humans === 1
@@ -296,7 +295,8 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (devices: number) => void }
             {!over && cup(state.players[0]!, !botTurn)}
             {!over && !botTurn && <p className="hint" aria-live="polite">{status}</p>}
             {winButton}
-            <button className="outline-btn" disabled={!canUndo} onClick={() => { client.moves.undo!(); reset(); }}>{tr('Đi lại nước vừa rồi')}</button>
+            {/* Trong phòng bàn không lưu nước đi để đi lại. */}
+            {!net && <button className="outline-btn" disabled={!canUndo} onClick={() => { client.moves.undo!(); reset(); }}>{tr('Đi lại nước vừa rồi')}</button>}
           </div>
         </aside>
       </div>

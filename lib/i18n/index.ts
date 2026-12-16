@@ -28,7 +28,9 @@ export function tr(key: string, ...args: unknown[]): string {
   if (!args.length) return text;
   const parts = text.split(/\{(\d+)\}/);
   if (!args.some((a) => typeof a === 'object' && a !== null)) {
-    return parts.map((p, i) => (i % 2 ? String(args[Number(p)] ?? '') : p)).join('');
+    // `false` từ `điều kiện && chữ` là không có gì, như trong JSX.
+    const text = (a: unknown) => (a === false ? '' : String(a ?? ''));
+    return parts.map((p, i) => (i % 2 ? text(args[Number(p)]) : p)).join('');
   }
   return createElement(Fragment, null, ...parts.map((p, i) => (i % 2 ? createElement(Fragment, { key: i }, args[Number(p)] as never) : p))) as never;
 }

@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import { bestStep, sideOf } from '../grid.ts';
 import type { BotMove } from '../bot.ts';
 import { advance, inCheck, legalMoves, type State } from './rules.ts';
@@ -17,3 +18,5 @@ export function bot(s: State): BotMove | null {
   const m = bestStep(s, { legalMoves, advance, score, capture: (p) => VALUE[p.toUpperCase()]! + 1, none: (x) => (inCheck(x.board, x.turn) ? -100000 : 0) });
   return m && ['move', m.from, m.to, m.promo];
 }
+
+export const brain = turnBrain(bot);

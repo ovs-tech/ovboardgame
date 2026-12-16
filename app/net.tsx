@@ -1,10 +1,10 @@
 'use client';
 // Kết nối nhiều máy: một máy mở phòng (ghế 0), máy khác vào bằng link có mã phòng và số ghế.
-import { tr } from '../lib/i18n';
+import { t, tr } from '../lib/i18n';
 import { Client } from 'boardgame.io/client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { setNames, who } from '../lib/names';
-import { netGame, roomMoves, wire } from '../lib/net-match';
+import { mergeViews, netGame, roomMoves, wire } from '../lib/net-match';
 import { createSide, type Side } from '../lib/room-side';
 import type { TurnGame } from '../lib/turn-game';
 import { DebugPanel, log, report, useDebug, watchLink } from './debug';
@@ -17,10 +17,11 @@ import type { Moves } from './shell';
 export interface Room {
   id: string;
   seat: number; // 0 là máy chủ phòng
-  devices: number;
+  devices: number; // số máy có người; các ghế sau đó là máy chơi thay
+  bots: number;
 }
 
-/** `?phong=mã&ghe=n&may=số` là máy khách; máy chủ phòng nhớ mã trong phiên để tải lại vẫn đúng phòng. */
+/** `?phong=mã&ghe=n&may=số&bot=số` là máy khách; máy chủ phòng nhớ mã trong phiên để tải lại vẫn đúng phòng. */
 export function useRoom(slug: string) {
   const key = `ovbg.${slug}.phong`;
   // undefined: chưa đọc; null: chơi một máy.
@@ -29,13 +30,15 @@ export function useRoom(slug: string) {
     const query = new URLSearchParams(location.search);
     const id = query.get('phong');
     const seat = Number(query.get('ghe'));
-    const [own, size] = sessionStorage.getItem(key)?.split(':') ?? [];
-    setRoom(id && seat > 0 ? { id, seat, devices: Number(query.get('may')) } : own ? { id: own, seat: 0, devices: Number(size) } : null);
+    const [own, size, bots] = sessionStorage.getItem(key)?.split(':') ?? [];
+    setRoom(id && seat > 0
+      ? { id, seat, devices: Number(query.get('may')), bots: Number(query.get('bot')) || 0 }
+      : own ? { id: own, seat: 0, devices: Number(size), bots: Number(bots) || 0 } : null);
   }, [key]);
-  const open = (devices: number) => {
+  const open = (devices: number, bots = 0) => {
     const id = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => (b % 36).toString(36)).join('');
-    sessionStorage.setItem(key, `${id}:${devices}`);
-    setRoom({ id, seat: 0, devices });
+    sessionStorage.setItem(key, `${id}:${devices}:${bots}`);
+    setRoom({ id, seat: 0, devices, bots });
   };
   const leave = () => {
     sessionStorage.removeItem(key);
@@ -152,10 +155,11 @@ interface Roster {
   side: Side;
 }
 
-function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devices, room, kicked, onKicked }: {
+function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devices, bots, room, kicked, onKicked }: {
   game: TurnGame<S>;
   setupData?: unknown;
   devices: number;
+  bots: number;
   room: Room;
   kicked: boolean;
   onKicked: () => void;
@@ -174,10 +178,13 @@ function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devic
     const side: Side = createSide({
       seat: room.seat,
       devices,
+      bots,
+      botName: (n) => t('room.bot', { n }),
       name: localStorage.getItem(NAME) ?? '',
       onChange: (names, live) => {
         if (stopped) return;
-        setNames(names);
+        // Trên máy chủ phòng giao diện tự ghi "(máy)" sau tên ghế máy.
+        setNames(room.seat === 0 ? names.map((n, i) => (i >= devices ? '' : n)) : names);
         setRoster({ names, live, side });
       },
       onKicked: () => onKick.current(),
@@ -186,19 +193,33 @@ function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devic
     // Nạp lúc chạy: thư viện P2P chỉ dùng được trong trình duyệt.
     import('@boardgame.io/p2p').then(({ P2P }) => {
       if (stopped) return;
+      // Máy chủ phòng có máy chơi thay thì giữ bàn thật để ghép phần các ghế máy được thấy.
+      let truth: S | null = null;
+      const botSeats = Array.from({ length: bots }, (_, i) => devices + i);
+      const withBots = room.seat === 0 && bots > 0 && !!game.seats?.view;
       const client = Client<S>({
-        game: netGame(game, setupData),
-        numPlayers: devices,
+        game: netGame(game, setupData, withBots ? (g) => { truth = g; } : undefined),
+        numPlayers: devices + bots,
         matchID: room.id,
         playerID: String(room.seat),
         multiplayer: rejoining(P2P({ isHost: room.seat === 0, onError: (e) => setError(e.message) }), setStuck, () => setError(''), side),
         debug: false,
       });
-      const moves = roomMoves(client, game.seats); // giữ nguyên giữa các lần vẽ
+      const moves = roomMoves(client, game.seats, bots > 0 ? {
+        is: (seat) => seat >= devices,
+        // Master trong phòng không đòi chứng thực, chỉ cần ghi đúng ghế vào nước đi.
+        play: (seat, name, args) => (client as any).transport.sendAction(client.getState(), {
+          type: 'MAKE_MOVE', payload: { type: name, args, playerID: String(seat), credentials: undefined },
+        }),
+      } : undefined); // giữ nguyên giữa các lần vẽ
       const unsubscribe = client.subscribe((s) => {
         if (!s) return;
         if (room.seat === 0 && (s.G as { waiting?: boolean }).waiting) setTimeout(() => client.moves.redeal!());
-        setSnapshot({ state: s.G, moves, online: s.isConnected, meta: { turn: Number(s.ctx.currentPlayer), version: s._stateID } });
+        const view = game.seats!.view!;
+        const state = withBots && truth && !(s.G as { waiting?: boolean }).waiting
+          ? mergeViews(truth, [s.G, ...botSeats.map((seat) => view(truth!, seat))])
+          : s.G;
+        setSnapshot({ state, moves, online: s.isConnected, meta: { turn: Number(s.ctx.currentPlayer), version: s._stateID } });
       });
       client.start();
       stop = () => { unsubscribe(); client.stop(); };
@@ -210,7 +231,7 @@ function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devic
     };
     // setupData đọc một lần lúc mở phòng.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [game, devices, room.id, room.seat, kicked]);
+  }, [game, devices, bots, room.id, room.seat, kicked]);
 
   // Máy chủ phòng khoá màn hình là mất kết nối cả bàn.
   useEffect(() => {
@@ -241,14 +262,14 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   guests: string[];
   /** Dòng nhắc trên máy khách. */
   note?: string;
-  children: (state: S, moves: Moves, meta: Meta) => ReactNode;
+  children: (state: S, moves: Moves, meta: Meta, isBot: (seat: number) => boolean) => ReactNode;
 }) {
   // null: tự mở khi còn thiếu người.
   const [menu, setMenu] = useState<boolean | null>(null);
   const [debug, toggleDebug] = useDebug();
   const [kicked, setKicked] = useState(false);
   const { snapshot, roster, error, stuck, waiting, down } = useNetMatch({
-    game, setupData, devices: room.devices, room, kicked,
+    game, setupData, devices: room.devices, bots: room.bots, room, kicked,
     onKicked: () => {
       history.replaceState(null, '', location.pathname); // tải lại không tự vào lại
       setKicked(true);
@@ -279,7 +300,7 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   return (
     <Frame title={info.name} how={rules} over={over} room
       onNew={host && over ? () => snapshot!.moves.redeal!() : undefined}
-      foot={debug && <DebugPanel info={tr('{0} · phòng {1} · ghế {2}/{3}', game.name, room.id, room.seat + 1, room.devices)} />}
+      foot={debug && <DebugPanel info={tr('{0} · phòng {1} · ghế {2}/{3}', game.name, room.id, room.seat + 1, room.devices) + (room.bots ? ` + ${room.bots}` : '')} />}
       items={(close) => (
         <>
           {host
@@ -301,12 +322,12 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
       )}
       {open && (
         <RoomMenu names={roster.names} live={roster.live} guests={guests}
-          url={(seat) => appUrl(`/${game.name}/?phong=${room.id}&ghe=${seat}&may=${room.devices}`)}
+          url={(seat) => appUrl(`/${game.name}/?phong=${room.id}&ghe=${seat}&may=${room.devices}${room.bots ? `&bot=${room.bots}` : ''}`)}
           rename={rename} kick={roster.side.kick} close={() => setMenu(false)} />
       )}
       {!host && note && <p className="hint">{note}</p>}
       {!host && roster && !roster.names[room.seat] && myName}
-      {!down && children(snapshot!.state, snapshot!.moves, snapshot!.meta)}
+      {!down && children(snapshot!.state, snapshot!.moves, snapshot!.meta, host ? (seat) => seat >= room.devices : () => false)}
     </Frame>
   );
 }

@@ -1,3 +1,4 @@
+import { turnBrain } from '../bot.ts';
 import type { BotMove } from '../bot.ts';
 import { colorOf, playable, valueOf, WILD, type State } from './rules.ts';
 
@@ -11,3 +12,5 @@ export function bot(s: State): BotMove {
   if (card === undefined) return s.drawn === null ? ['draw'] : ['keep'];
   return ['play', card, [0, 1, 2, 3].sort((a, b) => count(b) - count(a))[0]!];
 }
+
+export const brain = turnBrain(bot);

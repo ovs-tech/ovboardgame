@@ -8,6 +8,7 @@ import { unlockAudio } from '../../lib/feedback';
 import { ROLES } from '../../lib/ma-soi/roles';
 import type { State } from '../../lib/ma-soi/rules';
 import type { Moves } from '../shell';
+import { useBots } from './ring';
 
 export function Deal({ state, moves, seat }: {
   state: State;
@@ -16,10 +17,12 @@ export function Deal({ state, moves, seat }: {
 }) {
   const [held, setHeld] = useState(false);
   const [looked, setLooked] = useState(false);
+  const isBot = useBots();
   const viewer = seat ?? state.viewing;
   const role = ROLES[state.roles[viewer]!];
   const show = () => { unlockAudio(); setHeld(true); setLooked(true); };
   const hide = () => setHeld(false);
+  if (seat === undefined && isBot(viewer)) return <div className="ms"><h2>{tr('{0} (máy) đang xem vai…', who(viewer))}</h2></div>;
   return (
     <div className="ms">
       <p className="ms-gold">{seat === undefined ? tr('Chia vai · người {0} trong {1}', viewer + 1, state.players) : tr('Đã xem {0}/{1}', state.viewing, state.players)}</p>

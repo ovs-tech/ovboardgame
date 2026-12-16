@@ -3,11 +3,11 @@
 import { tr } from '../../lib/i18n';
 import { useEffect } from 'react';
 import { feedback } from '../../lib/feedback';
-import { bot } from '../../lib/caro/bot';
+import { brain } from '../../lib/caro/bot';
 import { Caro } from '../../lib/caro/game';
 import { SIZE, WIN, type State } from '../../lib/caro/rules';
 import { who } from '../../lib/names';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Shell, type Moves } from '../shell';
 import { Table } from '../table';
 
@@ -26,10 +26,7 @@ const Mark = ({ seat }: { seat: number }) => seat === 0
 function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   const { board, turn, last, line, winner, over } = state;
   useEffect(() => { if (last !== null) feedback(over ? 'win' : 'step'); }, [last, over]);
-  useBot(!over && isBot(turn), () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot);
   const playable = !over && !isBot(turn) && (me === null || me === turn);
 
   const seat = (p: number) => ({

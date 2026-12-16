@@ -5,13 +5,13 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { feedback, unlockAudio } from '../../lib/feedback';
 import { who } from '../../lib/names';
-import { actor, bot } from '../../lib/tru-yeu/bot';
+import { brain } from '../../lib/tru-yeu/bot';
 import { BOSSES, HEROES, ITEMS, KINDS, REGIONS } from '../../lib/tru-yeu/data';
 import { TruYeu } from '../../lib/tru-yeu/game';
 import {
   alive, attacksOf, BUY, canGive, canTake, canTrade, extraHp, GATE, hero, HP, LEVEL, regionOf, SIDE, specialOf, type Gear, type State,
 } from '../../lib/tru-yeu/rules';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Glyph } from '../card-art';
 import { CardAsk, CardDocs, type CardDoc } from '../card-info';
 import { GameLog } from '../log';
@@ -262,12 +262,8 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const turn = s.turn;
   const started = s.phase !== 'boss' && s.phase !== 'hero';
   const f = s.fight;
-  const botNow = actor(s, isBot);
-  // Đọc xong kết cục là người bấm, máy không tự lướt qua.
-  useBot(!tumbling && botNow !== null && s.phase !== 'result', () => {
-    const [move, ...args] = bot(s, botNow!);
-    moves[move]!(...args);
-  }, s);
+  // Đang gieo xúc xắc thì máy đợi.
+  useBrain(brain, s, moves, isBot, tumbling);
   useEffect(() => { if (s.over) feedback('win'); }, [s.over]);
 
   const mine = own(turn);

@@ -1,4 +1,4 @@
-import type { BotMove } from '../bot.ts';
+import type { BotMove, Brain } from '../bot.ts';
 import { complete, SHIPS, SIZE, view, type State } from './rules.ts';
 
 const STEPS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
@@ -41,3 +41,5 @@ export function bot(state: State, isBot: (seat: number) => boolean): BotMove | n
   if (!isBot(state.turn)) return null;
   return ['fire', aim(view(state, state.turn))];
 }
+
+export const brain: Brain<State> = bot;

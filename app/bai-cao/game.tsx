@@ -3,11 +3,11 @@
 import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useState } from 'react';
-import { bot } from '../../lib/bai-cao/bot';
+import { brain } from '../../lib/bai-cao/bot';
 import { BaiCao } from '../../lib/bai-cao/game';
 import { winners, type State } from '../../lib/bai-cao/rules';
 import { threeName } from '../../lib/three';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { Card, Squeeze } from '../cards';
 import { Shell, type Moves } from '../shell';
 import { seating, Table } from '../table';
@@ -26,8 +26,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
   const best = over ? winners(hands) : [];
   const places = seating(hands.length, seat);
   const dealAt = best[0] !== undefined && !isBot(best[0]) ? best[0] : 0;
-  const next = bot(state, isBot);
-  useBot(next !== null, () => moves[next![0]]!(...next!.slice(1)), state);
+  useBrain(brain, state, moves, isBot);
 
   const open = (p: number, card: number) => {
     const next = [...opened, card];

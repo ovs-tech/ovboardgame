@@ -3,6 +3,10 @@ import { tr } from '../i18n';
 import { who } from '../names';
 import { isWolfCard, ROLE_IDS, ROLES, type Role } from './roles.ts';
 
+export interface Probe {
+  seat: number;
+  wolf: boolean;
+}
 export type Phase = 'setup' | 'deal' | 'night' | 'captain' | 'day' | 'vote' | 'shoot' | 'successor' | 'dusk' | 'end';
 export type Winner = 'village' | 'wolf' | 'lovers' | 'piper' | 'whitewolf' | 'angel' | 'none';
 export type Step =
@@ -65,6 +69,8 @@ export type State = {
   next: 'day' | 'dusk'; // đi đâu sau khi xử lý xong người chết
   winner: Winner | null;
   log?: Death[]; // cho biên bản; ván lưu từ bản cũ chưa có
+  /** Điều mỗi ghế đã soi được (tiên tri): máy dùng để nhớ, ghế khác không thấy. Ván lưu từ bản cũ chưa có. */
+  memory?: (Probe[] | null)[];
   turn: number; // luôn 0: cả làng dùng chung một máy
   over: boolean;
 };
@@ -110,7 +116,7 @@ export function create(players: number): State {
     lastGuard: null, lovers: null, charmed: [], model: null, potions: { heal: true, poison: true },
     infectUsed: false, elderHit: false, powerless: false, foxLost: false, wolfDied: false, idiotShown: false,
     captain: null, rusty: null, marked: null, deaths: [], notes: [], shooters: [], needSuccessor: false,
-    next: 'day', winner: null, log: [], turn: 0, over: false,
+    next: 'day', winner: null, log: [], memory: Array<Probe[] | null>(players).fill(null), turn: 0, over: false,
   };
 }
 
@@ -285,7 +291,12 @@ export function act(state: State, args: number[]): State {
     else if (step === 'raven') s.marked = a;
     else if (step === 'piper') for (const t of args) s.charmed[t] = true;
     else if (step === 'fox') s.foxLost = !neighbours(s, a).some((t) => s.wolf[t]);
-    // Tiên tri chỉ xem, không đổi gì.
+    else if (step === 'seer') {
+      // Tiên tri chỉ xem; máy nhớ lại điều đã soi.
+      const seer = holder(s, 'seer');
+      const memory = (s.memory ??= s.roles.map(() => null));
+      memory[seer] = [...(memory[seer] ?? []), { seat: a, wolf: s.wolf[a]! }];
+    }
   }
   return advance(s);
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { tr } from '../../lib/i18n';
-import { bot } from '../../lib/lieng/bot';
+import { brain } from '../../lib/lieng/bot';
 import { Lieng } from '../../lib/lieng/game';
 import { threeName } from '../../lib/three';
 import { BettingGame } from '../betting-game';
@@ -14,5 +14,5 @@ const RULES = [
 ];
 
 export function Game() {
-  return <BettingGame game={Lieng} title={tr('Liêng')} rules={RULES} bot={bot} faceUp={() => false} label={threeName} />;
+  return <BettingGame game={Lieng} title={tr('Liêng')} rules={RULES} brain={brain} faceUp={() => false} label={threeName} />;
 }

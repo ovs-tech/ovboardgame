@@ -4,11 +4,11 @@ import { tr } from '../../lib/i18n';
 import { Glyph, type GlyphName } from '../card-art';
 import { who as seatName } from '../../lib/names';
 import { useEffect, useState } from 'react';
-import { actor, bot } from '../../lib/bom-hen-gio/bot';
+import { actor, brain } from '../../lib/bom-hen-gio/bot';
 import { BomHenGio } from '../../lib/bom-hen-gio/game';
 import { CARDS, type Kind, type State } from '../../lib/bom-hen-gio/rules';
 import { feedback } from '../../lib/feedback';
-import { useBot } from '../bot';
+import { useBrain } from '../bot';
 import { CardDocs, type CardDoc } from '../card-info';
 import { GameLog } from '../log';
 import { Face, Peek } from '../peek';
@@ -58,10 +58,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   useEffect(() => { if (log) feedback(over ? 'win' : 'step'); }, [log, over]);
   // Người thật còn lá Chặn thì máy không tự bấm Cho qua: người đó quyết.
   const canBlock = !!pending && hands.some((h, p) => !isBot(p) && h.includes('chan'));
-  useBot(!over && isBot(who) && !canBlock, () => {
-    const [move, ...args] = bot(state);
-    moves[move]!(...args);
-  }, state);
+  useBrain(brain, state, moves, isBot, canBlock);
 
   // Số lá còn trên tay và trong nọc chỉ giảm dần, dùng làm khoá cho từng lần đánh.
   const left = hands.reduce((n, h) => n + h.length, 0) + deck.length;
