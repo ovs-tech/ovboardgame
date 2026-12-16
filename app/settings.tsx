@@ -2,7 +2,9 @@
 // Màn cài đặt chung kiểu menu game: thanh bên chọn nhóm, bên phải là các mục của nhóm.
 // Thêm mục mới: thêm một <Row> vào nhóm có sẵn. Thêm nhóm: thêm một phần tử vào `GROUPS`.
 import { useState, type ReactNode } from 'react';
+import { INTRO_KEY } from '../lib/controls/controls';
 import { isMuted, setMuted } from '../lib/feedback';
+import { introOn } from './controls';
 import { LANGS } from '../lib/i18n';
 import { chooseLang, useLang, useT } from '../lib/i18n/react';
 import { BOTDIM_KEY, MOTION_KEY, pickSkin, saveSkin, SKIN_KEY, SKINS } from '../lib/skin/skin';
@@ -65,7 +67,12 @@ function Sound() {
 function Play() {
   const t = useT();
   const [botDim, setBotDim] = useState(() => localStorage.getItem(BOTDIM_KEY) !== '0');
+  const [intro, setIntro] = useState(introOn);
   return (
+    <>
+    <Row label={t('set.intro')} hint={t('set.intro.hint')}>
+      <Switch label={t('set.intro')} on={intro} onChange={(on) => { localStorage.setItem(INTRO_KEY, on ? '1' : '0'); setIntro(on); }} />
+    </Row>
     <Row label={t('set.botDim')} hint={t('set.botDim.hint')}>
       <Switch label={t('set.botDim')} on={botDim} onChange={(on) => {
         localStorage.setItem(BOTDIM_KEY, on ? '1' : '0');
@@ -73,6 +80,7 @@ function Play() {
         applyLook(pickSkin(localStorage.getItem(SKIN_KEY)), motionOn());
       }} />
     </Row>
+    </>
   );
 }
 

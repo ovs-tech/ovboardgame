@@ -1,0 +1,25 @@
+/* Sổ sửa lỗi: dùng khung sách lật của tờ hướng dẫn, thêm hình cho từng bước. */
+.sheet-back.help-back { z-index: 37; }
+.help-index { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.help-index button { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 48px; padding: 8px 14px; border: 2px solid #2a1d1622; border-radius: 14px; background: #fff; color: var(--ink); font-weight: 700; text-align: left; }
+.help-index span { font-size: 22px; color: var(--accent); }
+.help-q { margin: 0; font-size: 19px; color: var(--accent); text-align: center; }
+.help-step { align-items: center; }
+.help-step p { margin: 0; font-size: 14px; line-height: 1.4; }
+.help-art { flex: none; width: 96px; height: 48px; }
+.help-art text { font-size: 9.5px; font-weight: 700; fill: var(--ink); text-anchor: middle; }
+.help-art .h-left { text-anchor: start; }
+.help-art .h-big { font-size: 18px; }
+.h-box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.h-line { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.h-faint { stroke: var(--line); stroke-width: 6; }
+.h-hot { fill: var(--gold); stroke: var(--accent); stroke-width: 2; animation: h-blink 1.2s ease-in-out infinite; }
+.h-dot { fill: var(--ink); }
+.h-on { fill: var(--accent); }
+.h-knob { fill: #fff; }
+.h-blink { animation: h-blink 1.2s ease-in-out infinite; }
+@keyframes h-blink { 50% { opacity: .35; } }
+.help-shortcut { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 13px; text-align: center; }
+.help-shortcut code { max-width: 100%; padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--line); word-break: break-all; user-select: all; }
+.help-shortcut button { min-height: 40px; padding: 0 20px; border: 2px solid var(--gold); border-radius: 999px; background: none; color: var(--ink); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .h-hot, .h-blink { animation: none; } }

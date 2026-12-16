@@ -3,12 +3,16 @@
 import { t, tr } from '../lib/i18n';
 import { Client } from 'boardgame.io/client';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { modeOf } from '../lib/controls/controls';
 import { botName, NAME_KEY, setNames, who } from '../lib/names';
 import { mergeViews, netGame, roomMoves, wire } from '../lib/net-match';
-import { createSide, type Side } from '../lib/room-side';
+import { createSide, type Lobby, type Side } from '../lib/room-side';
 import type { TurnGame } from '../lib/turn-game';
 import { DebugPanel, log, report, useDebug, watchLink } from './debug';
 import { Frame } from './box';
+import { queryLocalNet } from '../lib/net-perm/net-perm';
+import { Help, type Topic } from './help';
+import { NetGate } from './net-perm';
 import { gameInfo } from './games';
 import { appUrl } from './report';
 import { NameField, RoomMenu } from './room-menu';
@@ -150,6 +154,7 @@ export interface Meta {
 interface Roster {
   names: string[];
   live: boolean[]; // chỉ máy chủ phòng biết
+  lobby: Lobby;
   side: Side;
 }
 
@@ -179,11 +184,11 @@ function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devic
       bots,
       botName: (n) => botName(room.id, n - 1),
       name: localStorage.getItem(NAME_KEY) ?? '',
-      onChange: (names, live) => {
+      onChange: (names, live, lobby) => {
         if (stopped) return;
         // Máy chủ phòng tự ghi "(máy)" sau tên ghế máy; máy khách không có `isBot` nên gắn vào tên.
         setNames(room.seat === 0 ? names : names.map((n, i) => (i >= devices && n ? n + t('game.bot') : n)));
-        setRoster({ names, live, side });
+        setRoster({ names, live, lobby, side });
       },
       onKicked: () => onKick.current(),
     });
@@ -266,6 +271,9 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   const [menu, setMenu] = useState<boolean | null>(null);
   const [debug, toggleDebug] = useDebug();
   const [kicked, setKicked] = useState(false);
+  // Máy khách vào bằng link nên hỏi quyền ở đây; máy chủ phòng đã được hỏi trên mặt sau hộp.
+  const [net, setNet] = useState(room.seat !== 0);
+  const [help, setHelp] = useState<Topic | 'index' | null>(null);
   const { snapshot, roster, error, stuck, waiting, down } = useNetMatch({
     game, setupData, devices: room.devices, bots: room.bots, room, kicked,
     onKicked: () => {
@@ -273,6 +281,20 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
       setKicked(true);
     },
   });
+  // Nối lỗi mà không chắc đã có quyền thì tự mở sổ sửa lỗi, một lần. "Chưa thấy máy chủ phòng" không phải do quyền.
+  const failed = (stuck === 'path' && down) || (!!error && stuck !== 'host');
+  const warned = useRef(false);
+  const [allowed, setAllowed] = useState(false); // biết chắc đã có quyền
+  useEffect(() => {
+    if (!failed || net) return;
+    void queryLocalNet().then((state) => {
+      setAllowed(state === 'granted');
+      if (warned.current || state === 'granted') return;
+      warned.current = true;
+      setHelp('net');
+    });
+  }, [failed, net]);
+  const fix: Topic = stuck === 'host' ? 'host' : allowed ? 'wifi' : 'net';
   const rename = (seat: number, name: string) => {
     if (seat === room.seat) localStorage.setItem(NAME_KEY, name.trim().slice(0, 12));
     roster!.side.rename(seat, name);
@@ -297,6 +319,12 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   }
   return (
     <Frame title={info.name} how={rules} over={over} room
+      // Đợi bàn lên và phòng đủ người, để không che lời mời, và để cả phòng cùng xem.
+      controls={!down && !open && roster && (roster.lobby.full || roster.lobby.go) ? { slug: info.slug, mode: modeOf(info.slug, { room: true }) } : undefined}
+      gate={roster ? {
+        go: roster.lobby.go, ready: roster.lobby.ready, total: room.devices,
+        done: roster.side.done, force: host ? roster.side.go : undefined,
+      } : undefined}
       onNew={host && over ? () => snapshot!.moves.redeal!() : undefined}
       foot={debug && <DebugPanel info={tr('{0} · phòng {1} · ghế {2}/{3}', game.name, room.id, room.seat + 1, room.devices) + (room.bots ? ` + ${room.bots}` : '')} />}
       items={(close) => (
@@ -304,6 +332,7 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
           {host
             ? <button className="pause-item" onClick={() => { close(); setMenu(true); }}>{tr('👥 Quản lý phòng')}</button>
             : myName}
+          <button className="pause-item" onClick={() => { close(); setHelp('index'); }}>❓ {t('help.title')}</button>
           <button className="pause-item" aria-pressed={debug} onClick={toggleDebug}>{tr('🛠 Gỡ lỗi: {0}', debug ? tr('bật') : tr('tắt'))}</button>
           <button className="pause-item" onClick={() => { if (confirm(host ? tr('Đóng phòng? Ván đang chơi sẽ mất.') : tr('Rời phòng?'))) leave(); }}>
             🚪 {host ? tr('Đóng phòng') : tr('Rời phòng')}
@@ -315,6 +344,9 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
         : down ? <p className="status">{tr('Mất kết nối với phòng, đang nối lại…')}</p>
         : null}
       {stuck && down && <p className="hint" role="status">{STUCK[stuck]}</p>}
+      {((stuck && down) || error) && <button className="outline-btn" onClick={() => setHelp(fix)}>{t('help.open')}</button>}
+      {net && <NetGate onDone={() => setNet(false)} />}
+      {help && <Help topic={help === 'index' ? undefined : help} onClose={() => setHelp(null)} />}
       {host && roster && joined < guests.length && (
         <button className="outline-btn" aria-haspopup="dialog" onClick={() => setMenu(true)}>{tr('Mời người chơi · đã vào {0}/{1}', joined, guests.length)}</button>
       )}

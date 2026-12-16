@@ -7,12 +7,15 @@ import { Thanks } from './community';
 import { localGame } from '../lib/i18n';
 import { useLang, useT } from '../lib/i18n/react';
 import { Thinking } from './bot';
+import { modeOf, type Mode } from '../lib/controls/controls';
+import { Intro, introOn, ModeIcon, ModeLine, type Gate } from './controls';
 import { OpenBox, still } from './box-fx';
 import { Cover } from './covers';
 import { CardDocs } from './card-info';
 import { Guide } from './guide';
 import { Fit } from './fit';
 import { LogSlot } from './log';
+import { NetGate } from './net-perm';
 import { PauseMenu, setPaused } from './pause';
 import { SEATS_KEY, type GameInfo } from './games';
 import { Celebrate } from './skin-fx';
@@ -20,15 +23,16 @@ import { Celebrate } from './skin-fx';
 export function Chips<T extends string | number | boolean>({ label, value, options, onChange }: {
   label: string;
   value: T;
-  options: [string, T][];
+  /** Phần thứ ba: icon đứng trước chữ. */
+  options: [string, T, ReactNode?][];
   onChange: (value: T) => void;
 }) {
   return (
     <div className="choice" role="group" aria-label={label}>
       <h3>{label}</h3>
       <div className="chips">
-        {options.map(([text, v]) => (
-          <button key={text} className="chip" aria-pressed={v === value} onClick={() => onChange(v)}>{text}</button>
+        {options.map(([text, v, icon]) => (
+          <button key={text} className="chip" aria-pressed={v === value} onClick={() => onChange(v)}>{icon}{text}</button>
         ))}
       </div>
     </div>
@@ -76,6 +80,7 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomB
 
   const seating = solo ? { players: soloBots + 1, bots: soloBots } : { players: count, bots: Math.min(friendBots, count - 1) };
   const [unboxing, setUnboxing] = useState(false);
+  const [asking, setAsking] = useState(false); // đang hỏi quyền trước khi mở phòng
   const open = () => {
     unlockAudio();
     if (still()) onOpen(seating);
@@ -108,11 +113,12 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomB
             options={Array.from({ length: count }, (_, i): [string, number] => [i ? String(i) : t('box.none'), i])}
             onChange={setFriendBots} />
         )}
-        {mode?.(seating.players - seating.bots, seating.players)}
+        {mode ? mode(seating.players - seating.bots, seating.players)
+          : <ModeLine mode={modeOf(info.slug, { humans: seating.players - seating.bots })} />}
         <div className="open-row">
           {onRoom && (
-            <button className="primary-btn open many" disabled={seating.bots > 0 && !roomBots} onClick={() => { unlockAudio(); onRoom(seating.players, seating.bots); }}>
-              {t('box.rooms')}
+            <button className="primary-btn open many" disabled={seating.bots > 0 && !roomBots} onClick={() => { unlockAudio(); setAsking(true); }}>
+              <span><ModeIcon mode="rooms" />{t('box.rooms')}</span>
               <small>{seating.bots > 0 ? (roomBots ? t('box.roomsWithBots', { n: seating.players - seating.bots, b: seating.bots }) : t('box.roomsBots')) : roomLabel ?? t('box.roomsDefault', { n: seating.players })}</small>
             </button>
           )}
@@ -122,13 +128,18 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomB
       </div>
       {guide && <Guide title={local.name} how={how} house={house} onClose={() => setGuide(false)} action={{ label: t('box.setup'), run: open }} />}
       {unboxing && <OpenBox slug={info.slug} onDone={() => onOpen(seating)} />}
+      {asking && <NetGate onDone={() => onRoom!(seating.players, seating.bots)} onCancel={() => setAsking(false)} />}
     </main>
   );
 }
 
 /** Khung lúc đang chơi: một thanh mỏng với nút menu và dòng nhật ký, còn lại dành cho bàn. */
-export function Frame({ title, how, over, onNew, room, items, foot, children }: {
+export function Frame({ title, how, over, onNew, room, controls, gate, items, foot, children }: {
   title: string;
+  /** Có thì lúc vào bàn hiện hoạt hoạ hướng dẫn điều khiển (một lần cho mỗi lần vào). */
+  controls?: { slug: string; mode: Mode };
+  /** Trong phòng: cả phòng xem xong mới chơi. */
+  gate?: Gate;
   how: string[];
   over: boolean;
   onNew?: () => void;
@@ -145,10 +156,20 @@ export function Frame({ title, how, over, onNew, room, items, foot, children }: 
   const [guide, setGuide] = useState(false);
   const [menu, setMenu] = useState(false);
   const [slot, setSlot] = useState<HTMLDivElement | null>(null);
+  // null: chưa tới lúc; 'open': đang xem; 'done': máy này xem xong. Tắt trong cài đặt thì xong ngay.
+  const [intro, setIntro] = useState<'open' | 'done' | null>(null);
+  const ready = !!controls;
   useEffect(() => {
-    setPaused(!room && (menu || guide));
+    if (ready && !intro) setIntro(introOn() ? 'open' : 'done');
+  }, [ready, intro]);
+  const done = intro === 'done';
+  useEffect(() => { if (done) gate?.done(); }, [done]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Trong phòng còn đợi máy khác thì bảng vẫn mở, kể cả máy đã xem xong.
+  const showIntro = !!controls && (intro === 'open' || (done && !!gate && !gate.go));
+  useEffect(() => {
+    setPaused(showIntro || (!room && (menu || guide)));
     return () => setPaused(false);
-  }, [menu, guide, room]);
+  }, [menu, guide, showIntro, room]);
   return (
     <main className="screen game" onPointerDown={unlockAudio}>
       <div className="topbar">
@@ -172,6 +193,7 @@ export function Frame({ title, how, over, onNew, room, items, foot, children }: 
           onClose={() => setMenu(false)} />
       )}
       {guide && <Guide title={title} how={how} onClose={() => setGuide(false)} />}
+      {showIntro && <Intro {...controls!} gate={gate} done={done} hidden={!introOn()} close={() => setIntro('done')} />}
     </main>
   );
 }
