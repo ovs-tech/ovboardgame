@@ -62,6 +62,8 @@ Control walkthrough: `lib/controls/controls.ts` gives each game its control styl
 
 Box covers are hand-drawn SVG in `app/covers.tsx` (one entry per slug, no images or emoji); shelf and unboxing animations are in `app/box-fx.tsx`. Card faces use the hand-drawn glyphs in `app/card-art.tsx`, not emoji.
 
+Every game must end with a match report (biên bản). `Frame` shows `GameSheet` (`app/game-report.tsx`) from `reportOf`: the winner from `resultOf` (`lib/result/result.ts`, reads `over` plus `winner`, `winners`, `result.winner` or a per-slug rule), a line per seat from `detailOf` (`lib/result/detail.ts`, defaults to `scores`), mascot cards, QR, send and play again (`moves.again` when the game has it). Give a new game that records these differently a case there. Cờ cá ngựa and ma sói have their own reports that embed `ResultCards`. The shared card image is the on-screen SVG (`app/result-card.tsx`, art in `app/mascot.tsx`, lines in `lib/result/quips.ts`), so it uses plain SVG attributes, no classes, CSS variables or web fonts.
+
 Skins (`lib/skin/skin.ts`, picked in `app/settings.tsx` from the shelf's `Cài đặt`) restyle only the surroundings: background, window borders, shelf, board surface; never card faces or backs. Each is `app/skins/<id>.css` scoped to `[data-skin='<id>']` with hand-drawn SVGs beside it; give a board's background rect `className="board-base"` so a skin can replace it. Append new skins at the end of `SKINS`: the last one is applied to everyone once, over their earlier choice.
 
 To add a game: the three layers above, then register it in `GAMES` in `app/games.ts` (with `added`) and give it a row in `GESTURES`. It should not require changes to the shared code.

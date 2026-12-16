@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { chronicle } from '../../lib/ma-soi/report';
 import type { State } from '../../lib/ma-soi/rules';
 import { appUrl, Paper, Qr, SendButton } from '../report';
+import { ResultCards } from '../result-card';
 
 export function VillageReport({ state, title, onAgain, onRoles, onClose }: {
   state: State;
@@ -29,6 +30,8 @@ export function VillageReport({ state, title, onAgain, onRoles, onClose }: {
         <p>{tr('Biên bản làng · Ma sói')}</p>
         <h2>{title}</h2>
       </div>
+      {/* Phe thắng đã ghi ở `title`; thẻ không nêu ai thua để khỏi lộ thêm vai. */}
+      <ResultCards game={tr('Ma sói')} names={{ won: title, lost: null }} />
       <dl className="chronicle">
         {nights.map((n) => (
           <div key={n.night}><dt>{tr('Đêm {0}', n.night)}</dt><dd>{n.lines.map((l, i) => <p key={i}>{l}</p>)}</dd></div>

@@ -13,6 +13,7 @@ import { Frame } from './box';
 import { queryLocalNet } from '../lib/net-perm/net-perm';
 import { ErrorPopup, HelpLayer } from './error-popup';
 import type { Topic } from './help';
+import { reportOf } from './game-report';
 import { gameInfo } from './games';
 import { appUrl } from './report';
 import { NameField, RoomMenu } from './room-menu';
@@ -313,6 +314,8 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   }
   return (
     <Frame title={info.name} how={rules} over={over} room
+      report={over ? reportOf(info.slug, snapshot!.state as object, room.devices + room.bots,
+        host ? () => (snapshot!.moves.again ?? snapshot!.moves.redeal)!() : undefined) : null}
       // Đợi bàn lên và phòng đủ người, để không che lời mời, và để cả phòng cùng xem.
       controls={!down && !open && roster && (roster.lobby.full || roster.lobby.go) ? { slug: info.slug, mode: modeOf(info.slug, { room: true }) } : undefined}
       gate={roster ? {

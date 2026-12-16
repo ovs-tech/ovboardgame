@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react';
 import { awards } from '../../lib/ca-ngua/report';
 import type { State, Stats } from '../../lib/ca-ngua/rules';
 import { appUrl, Paper, Qr, SendButton } from '../report';
+import { ResultCards } from '../result-card';
 import { colorName, COLORS } from './board';
 
 /** Cú đá vừa diễn xong trên bàn, hoặc null. Tự đóng sau vài giây để không phải chạm thêm. */
@@ -62,6 +63,10 @@ export function GameReport({ state, onRematch, onClose }: { state: State; onRema
         <p>{tr('Biên bản ván · Cờ cá ngựa')}</p>
         <h2 style={{ color: COLORS[state.winner!] }}>{tr('{0} thắng!', winner)}</h2>
       </div>
+      <ResultCards game={tr('Cờ cá ngựa')} names={{
+        won: winner,
+        lost: state.players.filter((c) => c !== state.winner).map((c) => colorName(state.players, c)).join(', '),
+      }} />
       <div className="report-body">
         <ul className="awards">
           {rows.map((r) => (
