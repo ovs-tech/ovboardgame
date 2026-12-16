@@ -1,3 +1,4 @@
+import { tr } from './index';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DICTS, vi } from './dict';
@@ -37,4 +38,8 @@ test('translate thay biến và dịch thời lượng', () => {
   assert.equal(localGame('en', GAMES[0]!).time, '10–30 min');
   assert.equal(localGame('ja', GAMES[0]!).name, 'お馬さんレース');
   assert.equal(localGame('vi', GAMES[0]!).name, 'Cờ cá ngựa');
+});
+
+test('tr bỏ qua đối số false từ `điều kiện && chữ`', () => {
+  assert.equal(tr('Lượt {0}{1}', 'A', false), 'Lượt A');
 });

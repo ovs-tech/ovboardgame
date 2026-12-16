@@ -76,9 +76,8 @@ function Robots({ state, moves, isBot }: { state: RoomState; moves: Moves; isBot
     act: (_seat, args) => moves.act!(args),
     shoot: (target) => moves.shoot!(target),
   }), [moves, state.viewing]);
-  // Đêm: máy chờ lâu như người dậy, đừng để vai nào của máy lộ vì đi nhanh.
   // Chia vai: một máy chỉ ghế đang cầm máy mới bấm "Xong" được, ghế máy khác chưa tới lượt thì chờ.
   const ready = (seat: number) => isBot(seat) && (state.phase !== 'deal' || seat === state.viewing);
-  useBrain(brain, state, own, ready, false, undefined, state.phase === 'night' ? [4000, 8000] : undefined);
+  useBrain(brain, state, own, ready, false, undefined, state.phase === 'night');
   return null;
 }

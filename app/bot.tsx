@@ -18,7 +18,7 @@ const subscribe = (w: () => void) => { watchers.add(w); return () => { watchers.
 const IDLE = { ms: 0, id: 0 };
 
 /** `active`: đang tới lúc máy đi. Máy "nghĩ" một lúc sau mỗi thay đổi của `state` cho người xem kịp. */
-export function useBot(active: boolean, act: () => void, state: unknown, wait: [number, number] = [1500, 2400]) {
+export function useBot(active: boolean, act: () => void, state: unknown, secret = false) {
   const paused = usePaused();
   const key = active && !paused ? JSON.stringify(state) : '';
   // Gọi bản act của lần render mới nhất: client.moves đổi sau khi máy chuyển sang người đang có lượt,
@@ -28,8 +28,8 @@ export function useBot(active: boolean, act: () => void, state: unknown, wait: [
   useEffect(() => {
     if (!key) return;
     // Không đều nhau thì đỡ giống máy.
-    const ms = wait[0] + Math.round(Math.random() * (wait[1] - wait[0]));
-    think(ms);
+    const ms = secret ? 4000 + Math.round(Math.random() * 4000) : 1500 + Math.round(Math.random() * 900);
+    if (!secret) think(ms);
     const timer = setTimeout(() => {
       think(0);
       latest.current();
@@ -46,11 +46,11 @@ type Moves = Record<string, (...args: unknown[]) => void>;
 /**
  * Cho máy đi theo `brain` của game, ở một máy hay trong phòng (trong phòng chỉ máy chủ có `isBot` thật).
  * `hold`: game đang diễn hoạt cảnh, máy đợi. `run`: game muốn tự diễn nước đó (xúc xắc), mặc định gọi thẳng `moves`.
- * `wait`: khoảng chờ (ms) trước khi đi; ma sói chờ lâu như người dậy đêm để không lộ ai là máy.
+ * `secret`: nước kín (đêm ma sói): chờ 4–8 giây như người dậy đêm và không báo "Máy đang tính", để không lộ vai nào là máy.
  */
-export function useBrain<S>(brain: Brain<S>, state: S, moves: Moves, isBot: (seat: number) => boolean, hold = false, run?: (move: BotMove) => void, wait?: [number, number]) {
+export function useBrain<S>(brain: Brain<S>, state: S, moves: Moves, isBot: (seat: number) => boolean, hold = false, run?: (move: BotMove) => void, secret = false) {
   const next = brain(state, isBot);
-  useBot(next !== null && !hold, () => (run ?? ((m) => moves[m[0]]!(...m.slice(1))))(next!), state, wait);
+  useBot(next !== null && !hold, () => (run ?? ((m) => moves[m[0]]!(...m.slice(1))))(next!), state, secret);
 }
 
 export function Thinking() {

@@ -74,7 +74,7 @@ export function RoomTable({ isBot, ...props }: { state: RoomState; moves: Moves;
 function Table({ state, moves, seat, isBot }: { state: RoomState; moves: Moves; seat: number; isBot: (seat: number) => boolean }) {
   const { phase, you } = state;
   // Chỉ máy chủ phòng có ghế máy: các máy khách luôn trả về "không phải máy".
-  useBrain(brain, state, moves, isBot, false, undefined, phase === 'night' ? [4000, 8000] : undefined);
+  useBrain(brain, state, moves, isBot, false, undefined, phase === 'night');
   const host = seat === 0;
   const [report, setReport] = useState(true);
   useEffect(() => { if (phase !== 'end') setReport(true); }, [phase]);
