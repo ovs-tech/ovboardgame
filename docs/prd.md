@@ -101,6 +101,8 @@ Ngồi bốn góc hay ngồi hai bên là tuỳ chọn chỗ ngồi của kiểu
 | F7 | Chơi được khi mất mạng sau lần tải đầu | Đã có, cần HTTPS |
 | F8 | Hiện phiên bản, tự cập nhật khi có bản mới | Đã có |
 | F9 | Âm thanh, rung, đi lại nước vừa rồi | Chưa làm (P1) |
+| F13 | Màn Cài đặt chung kiểu menu game, chia nhóm ở thanh bên (Giao diện, Âm thanh, Trong ván, Ngôn ngữ), thêm mục mới không phải đổi bố cục | Đã có |
+| F14 | Đo lượt dùng bằng Firebase Analytics; thiếu cấu hình hoặc mất mạng thì app vẫn chạy như thường | Đã có, chờ phát hành |
 
 ## 7. Game
 
@@ -144,7 +146,7 @@ Cần làm rõ trước khi code: danh sách vai, điều kiện thắng, cách 
 | N1 | Dùng tốt trên tablet màn ngang và điện thoại, cả iOS lẫn Android |
 | N2 | Giao diện tiếng Việt |
 | N3 | Không thêm bước xác nhận cho thao tác thường; chỉ hỏi khi mất ván |
-| N4 | Không thu thập dữ liệu cá nhân |
+| N4 | Không hỏi tên thật, không có tài khoản, không gửi nội dung ván chơi cho Analytics. Chỉ đo lượt dùng bằng Firebase Analytics (đặt cookie, gửi thông tin thiết bị về Google) ở bản phát hành; chưa có hỏi đồng ý và chưa có nút tắt |
 | N5 | Luật game là hàm thuần, tách khỏi giao diện và có test |
 | N6 | Host được trên dịch vụ web tĩnh bất kỳ |
 
@@ -154,6 +156,7 @@ N1 chưa được thử trên máy thật.
 
 - Next.js xuất tĩnh, React, TypeScript, boardgame.io
 - localStorage để lưu ván, service worker để chơi offline
+- Firebase Analytics, cấu hình qua biến môi trường `NEXT_PUBLIC_FIREBASE_*` (xem `.env.example`)
 - boardgame.io chưa có bản mới từ cuối 2022
 - Kiến trúc và quy trình thêm game: xem `CLAUDE.md`
 - Luật đang dùng của từng game: xem trong game và `README.md`
