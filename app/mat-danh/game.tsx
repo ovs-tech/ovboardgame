@@ -36,7 +36,7 @@ function Round({ state, moves, rematch, seat = null, bots = 0, isBot }: { state:
   useEffect(() => { feedback(over ? 'win' : 'step'); }, [shown.join(), over]);
 
   return (
-    <div className="split">
+    <div className="split codewords">
       <p className="status" style={{ color: PAINT[winner ?? team] }}>{tr('{0} · Đỏ còn {1} · Xanh còn {2}', over ? tr('Đội {0} thắng!', TEAMS[winner!]) : tr('Lượt đội {0}', TEAMS[team]), remaining(state, 0), remaining(state, 1))}</p>
       <div className="words">
         {words.map((w, i) => {

@@ -28,7 +28,8 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 /* Cờ vua, cờ tướng */
 .grid-board { height: auto; aspect-ratio: auto; touch-action: manipulation; }
 .chess, .xq text { font-size: .8px; text-anchor: middle; dominant-baseline: central; }
-.chess.white { fill: #fff; stroke: var(--ink); stroke-width: .03; }
+/* Viền nằm dưới phần tô, không thì viền che hết ruột mảnh của quân vua trắng. */
+.chess.white { fill: #fff; stroke: var(--ink); stroke-width: .07; paint-order: stroke; }
 .chess.black { fill: var(--ink); }
 .xq circle { fill: #fff6df; stroke: currentColor; stroke-width: .05; color: var(--ink); }
 .xq text { font-size: .55px; fill: var(--ink); font-weight: 700; }
@@ -70,6 +71,9 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .seat .name { font-size: 14px; font-weight: 700; color: var(--seat); }
 .seat .hint { font-size: 12px; opacity: .8; }
 .seat .status { font-size: 17px; }
+/* Dòng trạng thái rỗng vẫn giữ chỗ, không thì ghế co lại và bàn cờ xê dịch khi đổi lượt. */
+.seat .oaq-act { min-height: 48px; display: flex; align-items: center; justify-content: center; }
+.seat .status:empty::after { content: "\00a0"; }
 .big.small { min-height: 44px; min-width: 64px; padding: 0 12px; font-size: 16px; }
 .game .board { width: min(100%, calc(100dvh - 360px)); min-width: 260px; touch-action: none; }
 .game .grid-board { width: min(100%, calc((100dvh - 290px) * .9)); }
@@ -121,14 +125,23 @@ button .hint { display: block; }
 /* Chia bài: cả lá lẫn lớp lưng cùng bay vào, không để hé mặt. */
 .squeeze { animation: deal .3s ease-out; }
 .squeeze .playing-card { animation: none; }
-.version { opacity: .6; margin-top: auto; }
+.version { opacity: .85; margin-top: auto; }
 .shelf-foot { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 8px; }
-.shelf-foot .version { margin-top: 0; }
+.shelf-foot .version { margin-top: 0; opacity: 1; }
+/* Nền riêng để chữ không chìm vào cảnh trang trí phía sau. */
+.shelf-foot, .game > .thanks { align-self: center; padding: 10px 20px; border-radius: 16px; background: #120c08e6; color: var(--paper); }
+.game > .thanks { opacity: 1; }
 .community { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 20px; font-size: 15px; }
-.community a, .thanks a { color: var(--paper); opacity: .7; text-decoration: underline; text-decoration-color: #f8efe055; text-underline-offset: 4px; padding: 10px 2px; }
-.community a:hover, .thanks a:hover { opacity: 1; }
+.community a, .thanks a { color: var(--paper); text-decoration: underline; text-decoration-color: #f8efe055; text-underline-offset: 4px; padding: 10px 2px; }
+.community a:hover, .thanks a:hover { color: var(--gold); }
+/* Mặt sau hộp là giấy sáng: chữ và hình màu mực. */
+.box-back .thanks, .box-back .thanks a { color: var(--ink); }
+.box-back .link-icon { stroke: var(--ink); }
+.link-icon { width: 20px; height: 20px; fill: none; stroke: var(--gold); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; vertical-align: -4px; margin-right: 6px; }
+/* Ở chân kệ: hình to trên, chữ nhỏ dưới. */
+.community a { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; text-decoration: none; }
+.community .link-icon { width: 30px; height: 30px; margin: 0; }
 .thanks { margin: 0; text-align: center; font-size: 14px; opacity: .85; }
-.box-back .thanks { color: var(--paper); }
 
 /* Cát tê: bài giữa bàn kèm số người đánh */
 .trick { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
@@ -240,10 +253,11 @@ input.pull-tab { width: 200px; user-select: text; }
 .house .chip { flex: 1; }
 
 /* Bàn cờ cá ngựa */
-.seat.active { border-width: 4px; }
+/* Viền dày hơn khi tới lượt vẽ bằng bóng trong: đổi border-width thì ghế to ra và bàn cờ xê dịch. */
+.seat.active { box-shadow: inset 0 0 0 2px var(--seat); }
 .seat .name { font-family: var(--display); font-weight: 800; }
 .board-table .seat { border: 3px solid var(--seat); }
-.board-table .seat.active { border-width: 6px; }
+.board-table .seat.active { box-shadow: inset 0 0 0 3px var(--seat); }
 .board-table .seat-box { justify-content: center; min-height: 118px; gap: 6px; }
 .board-table .name { font-size: 22px; color: var(--paper); }
 .seat .cup, .panel .cup { border: 6px solid var(--seat, var(--gold)); border-radius: 24px; background: var(--paper); }
@@ -372,6 +386,13 @@ button:disabled { cursor: default; }
 .words { width: min(100%, 700px); display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
 .words button { min-height: 56px; padding: 2px; border: 0; border-radius: 8px; background: var(--paper); color: var(--ink); font-weight: 800; font-size: clamp(12px, 3vw, 18px); }
 .words button.open { opacity: .65; }
+/* Mật danh nằm ngang: bảng từ một cột, phần còn lại xếp cột bên, không chen thành một hàng. */
+@media (orientation: landscape) {
+  .split.codewords { display: grid; grid-template-columns: minmax(0, 640px) minmax(0, 240px); align-content: center; justify-content: center; justify-items: center; gap: 12px 16px; }
+  .codewords > * { grid-column: 2; text-align: center; }
+  .codewords > .words { grid-column: 1; grid-row: 1 / span 4; width: 100%; }
+  .codewords .row { flex-wrap: wrap; justify-content: center; }
+}
 .clue input, .clue select, .clue-input { min-height: 44px; min-width: 0; padding: 0 12px; border-radius: 10px; border: 0; font: inherit; user-select: text; }
 .clue-input { width: min(100%, 420px); }
 .gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }

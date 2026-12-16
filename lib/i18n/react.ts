@@ -2,7 +2,7 @@
 // Ngôn ngữ đang chọn, lưu trong localStorage. Máy chủ và lần vẽ đầu luôn là tiếng Việt,
 // rồi chuyển sang ngôn ngữ đã chọn ngay sau khi trang gắn vào, để HTML tĩnh khớp với bản vẽ đầu.
 import { useCallback, useEffect, useSyncExternalStore } from 'react';
-import { translate, type Key, type Vars } from '.';
+import { translate, trIn, type Key, type Vars } from '.';
 import { detectLang, LANG_KEY, setCurrentLang, type Lang } from './lang';
 
 const watchers = new Set<() => void>();
@@ -34,6 +34,13 @@ export const useLang = (): Lang => useSyncExternalStore(subscribe, snapshot, () 
 export function useT() {
   const lang = useLang();
   return useCallback((key: Key, vars?: Vars) => translate(lang, key, vars), [lang]);
+}
+
+/** `tr` cho chữ hiện ngay ở lần vẽ đầu: lần đó giữ tiếng Việt để khớp HTML tĩnh. */
+export function useTr() {
+  const lang = useLang();
+  // Không đọc ngôn ngữ toàn cục: lúc hydrate, LangSync còn tạm đặt nó là tiếng Việt.
+  return useCallback((key: string) => trIn(lang, key), [lang]);
 }
 
 /** Đặt trong layout: đồng bộ `<html lang>` và ngôn ngữ cho các hàm không dùng hook. */
