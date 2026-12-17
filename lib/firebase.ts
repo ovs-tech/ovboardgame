@@ -1,8 +1,9 @@
 // Firebase (chỉ Analytics). Cấu hình lấy từ biến môi trường, xem .env.example; thiếu thì tắt hẳn.
 // Next chỉ nhúng được biến NEXT_PUBLIC_* khi viết đủ tên, đừng đọc qua vòng lặp hay destructure.
-import { initializeApp } from 'firebase/app';
+import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { initializeAnalytics, isSupported, logEvent, type Analytics } from 'firebase/analytics';
 import { cleanUrl } from './share/clean-url';
+import { applyLinks, DEFAULT_LINKS, linkParam, loadRememberedLinks, type LinkName } from './links/links';
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -38,7 +39,30 @@ export function trackPage(url: string) {
   if (analytics && page !== from) logEvent(analytics, 'page_view');
 }
 
+let app: FirebaseApp | undefined;
+const firebaseApp = () => (app ??= initializeApp(config));
+
+/**
+ * Remote Config: chỉnh từ xa các liên kết cộng đồng và ủng hộ (`link_discord`, `link_itch`, `link_kofi`).
+ * Chạy cả khi dev; thiếu cấu hình hoặc mất mạng thì giữ bản đã nhớ, rồi tới mặc định trong app.
+ */
+function startRemoteConfig() {
+  loadRememberedLinks();
+  if (!config.apiKey || !config.appId || !config.projectId) return;
+  import('firebase/remote-config')
+    .then(async ({ getRemoteConfig, fetchAndActivate, getString }) => {
+      const rc = getRemoteConfig(firebaseApp());
+      rc.settings.minimumFetchIntervalMillis = process.env.NODE_ENV === 'production' ? 3_600_000 : 0;
+      rc.defaultConfig = Object.fromEntries((Object.keys(DEFAULT_LINKS) as LinkName[]).map((n) => [linkParam(n), '']));
+      await fetchAndActivate(rc);
+      const names = Object.keys(DEFAULT_LINKS) as LinkName[];
+      applyLinks(Object.fromEntries(names.map((n) => [n, getString(rc, linkParam(n))])), true);
+    })
+    .catch(() => {});
+}
+
 export function startFirebase() {
+  startRemoteConfig();
   // Chạy dev thì không gửi số liệu.
   if (process.env.NODE_ENV !== 'production' || !config.apiKey || !config.appId || !config.measurementId) return;
   page = cleanUrl(location.href);
@@ -46,6 +70,6 @@ export function startFirebase() {
   setPage('set', { page_location: page, page_referrer: cleanUrl(document.referrer) });
   // Trình duyệt chặn cookie hoặc không có IndexedDB thì bỏ qua, game vẫn chạy.
   isSupported()
-    .then((ok) => { if (ok) analytics = initializeAnalytics(initializeApp(config)); })
+    .then((ok) => { if (ok) analytics = initializeAnalytics(firebaseApp()); })
     .catch(() => {});
 }

@@ -16,11 +16,9 @@ test('kiểu chơi theo game, số người và chỗ ngồi', () => {
   assert.equal(modeOf('ma-soi', { room: true }), 'rooms');
   assert.equal(modeOf('ca-ngua', { humans: 4, layout: 'sides' }), 'sides');
   assert.equal(modeOf('ca-ngua', { humans: 1, layout: 'table' }), 'solo');
-  assert.equal(modeOf('ca-ngua', { humans: 1, layout: 'remote' }), 'remote');
 });
 
 test('thao tác đổi theo kiểu chơi', () => {
-  assert.deepEqual(gesturesOf('ca-ngua', 'remote'), ['keys']);
   assert.deepEqual(gesturesOf('mam-com', 'rooms'), ['tap']);
   assert.deepEqual(gesturesOf('mat-danh', 'rooms'), ['tap']);
   assert.deepEqual(gesturesOf('mau-binh', 'rooms'), ['peek', 'tap']);

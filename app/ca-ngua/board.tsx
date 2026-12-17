@@ -12,12 +12,11 @@ export const colorName = (players: readonly number[], color: number) => named(pl
 const ALL: Color[] = [0, 1, 2, 3];
 const mid = (v: number) => v + 0.5;
 
-export function Board({ state, horses, busy, onMove, selected }: {
+export function Board({ state, horses, busy, onMove }: {
   state: State;
   horses: number[][]; // vị trí đang hiển thị, có thể còn đi sau state
   busy: boolean;
   onMove: (horse: number, to: number) => void; // người chơi đã tự đặt ngựa vào đúng ô
-  selected?: number; // ngựa đang chọn bằng nút (TV, bàn phím)
 }) {
   const movable = busy ? [] : legalMoves(state); // lượt của máy thì truyền busy
   const turn = current(state);
@@ -30,7 +29,7 @@ export function Board({ state, horses, busy, onMove, selected }: {
     const [cx, cy] = horseCell(turn, move.horse, move.to);
     if (Math.hypot(x - mid(cx), y - mid(cy)) < 1.1) onMove(move.horse, move.to);
   }, `${state.turn}-${state.dice}`);
-  const picked = drag.active ?? selected;
+  const picked = drag.active ?? undefined;
   const chosen = picked === undefined ? undefined : moveOf(picked);
   const square = ([x, y]: Cell, fill: string, key: string) => (
     <rect key={key} x={x + 0.05} y={y + 0.05} width={0.9} height={0.9} rx={0.2} fill={fill} />
@@ -78,7 +77,6 @@ export function Board({ state, horses, busy, onMove, selected }: {
               data-piece={move ? i : undefined} opacity={c === turn && drag.held?.id === i ? 0.3 : 1}
               role={move ? 'button' : undefined} aria-label={tr('Ngựa {0} {1}', NAMES[c], i + 1)}>
               {move && <circle r={0.62} className="halo" />}
-              {move && i === selected && <circle r={0.6} className="capture" />}
               {/* key theo vị trí để hoạt ảnh nhảy chạy lại ở mỗi ô. */}
               <g key={pos} className={pos === -1 ? undefined : 'hop'}>{body(c)}</g>
               {/* Vùng chạm rộng hơn hình vẽ cho ngón tay trên điện thoại. */}

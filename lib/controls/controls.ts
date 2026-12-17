@@ -1,8 +1,8 @@
 // Mỗi game được điều khiển thế nào: kiểu chơi (cách ngồi quanh máy) và các thao tác tay.
 // Thêm game mới thì thêm một dòng vào `GESTURES` (có test).
 
-export type Mode = 'solo' | 'middle' | 'sides' | 'pass' | 'host' | 'rooms' | 'remote';
-export type Gesture = 'tap' | 'drag' | 'shake' | 'squeeze' | 'swipe' | 'peek' | 'hold' | 'pull' | 'keys';
+export type Mode = 'solo' | 'middle' | 'sides' | 'pass' | 'host' | 'rooms';
+export type Gesture = 'tap' | 'drag' | 'shake' | 'squeeze' | 'swipe' | 'peek' | 'hold' | 'pull';
 
 /** '0' là tắt hướng dẫn điều khiển lúc vào bàn (mặc định bật). */
 export const INTRO_KEY = 'ovbg.intro';
@@ -54,7 +54,6 @@ const PASS = ['noi-gian', 'tranh-mong'];
 /** `humans`: số người thật ngồi quanh máy này. `layout`: kiểu ngồi người chơi tự chọn (cờ cá ngựa). */
 export function modeOf(slug: string, { humans, room, layout }: { humans?: number; room?: boolean; layout?: string }): Mode {
   if (room) return 'rooms';
-  if (layout === 'remote') return 'remote';
   if (slug === 'ma-soi') return 'host';
   if (humans === 1) return 'solo';
   if (PASS.includes(slug)) return 'pass';
@@ -62,7 +61,6 @@ export function modeOf(slug: string, { humans, room, layout }: { humans?: number
 }
 
 export function gesturesOf(slug: string, mode: Mode): Gesture[] {
-  if (mode === 'remote') return ['keys'];
   const all = GESTURES[slug] ?? ['tap'];
   if (mode !== 'rooms') return all;
   // Trong phòng mỗi máy một người: bài của mình mở sẵn, đội trưởng mật danh thấy sẵn sơ đồ.

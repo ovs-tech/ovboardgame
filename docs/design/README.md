@@ -14,7 +14,6 @@ Phác thảo cho tablet (1180×820), chỉ để tham khảo, không nằm trong
 | B. Ngồi hai bên | kiểu "Hai bên" (chỉ khi máy nằm ngang) |
 | C. Một mình với máy | tự chọn khi chỉ có 1 người |
 | D. Chuyền tay, bài giấu | chưa làm: design ghi là ví dụ cho game bài tương lai |
-| E. Laptop / TV | kiểu "Dùng nút": ◀ ▶ chọn ngựa, Enter đổ / đi, Esc cất hộp |
 | Ma sói 1–4: chia vai, đêm, ngày, bỏ phiếu | `app/ma-soi/` |
 | Quảng bá 1. Cao trào | `app/ca-ngua/report.tsx` (`KickSplash`) |
 | Quảng bá 2. Biên bản ván + QR | `app/ca-ngua/report.tsx` (`GameReport`) |

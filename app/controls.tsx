@@ -22,7 +22,6 @@ const ICONS: Record<Mode, string> = {
   pass: 'M8 9h8v12H8zM4 9c1-8 15-8 16 0M17 7l3 2 2-3',
   host: 'M3 10v5h4l9 4V6l-9 4zM7 15v5h3v-4M19 9l2-2M19.5 12.5H22M19 16l2 2',
   rooms: 'M3 9h6v12H3zM15 9h6v12h-6zM8 5c2-3 6-3 8 0M10.5 6.5c1-1 2-1 3 0',
-  remote: 'M7 2h10v20H7zM12 8h.01M12 5.5v.01M9.5 8h.01M14.5 8h.01M12 10.5v.01M10 15h4M10 18h4',
 };
 
 export function ModeIcon({ mode }: { mode: Mode }) {
@@ -66,7 +65,6 @@ const MODE_SCENES: Record<Mode, ReactNode> = {
   pass: <><Person x={20} y={70} c={BLUE} /><Person x={60} y={22} c={RED} /><Person x={100} y={70} c={GREEN} /><g className="c-pass"><Phone x={28} y={52} w={18} h={28} /></g></>,
   host: <><Phone x={60} y={47} /><path className="c-wave" d="M78 36q8 11 0 22M84 30q14 17 0 34M42 36q-8 11 0 22M36 30q-14 17 0 34" /><path fill={GOLD} d="M62 4a10 10 0 1 0 9 14 8 8 0 0 1-9-14z" /><Person x={16} y={74} c={BLUE} /><Person x={104} y={74} c={RED} /><Person x={16} y={24} c={GREEN} /><Person x={104} y={24} c={GOLD} /></>,
   rooms: <><Phone x={22} y={40} /><Phone x={60} y={40} /><Phone x={98} y={40} /><Person x={22} y={74} c={BLUE} /><Person x={60} y={74} c={RED} /><Person x={98} y={74} c={GREEN} /><path className="c-wave" d="M30 14q11-9 22 0M68 14q11-9 22 0" /></>,
-  remote: <><rect className="c-ink" x="6" y="12" width="70" height="48" rx="5" /><rect className="c-screen" x="10" y="16" width="62" height="40" rx="2" /><path className="c-line" d="M30 70h22M41 60v10" /><rect className="c-ink" x="88" y="24" width="24" height="58" rx="9" /><circle className="c-blink" cx="100" cy="40" r="6" fill={GOLD} /><Person x={41} y={38} c={BLUE} /></>,
 };
 
 const GESTURE_SCENES: Record<Gesture, ReactNode> = {
@@ -78,7 +76,6 @@ const GESTURE_SCENES: Record<Gesture, ReactNode> = {
   peek: <><g className="c-flip-back"><CardBack x={43} y={10} /></g><g className="c-flip-front"><CardFront x={43} y={10} /></g><Finger x={62} y={44} className="c-tap" /></>,
   hold: <><g className="c-while"><CardFront x={43} y={2} /></g><rect className="c-btn" x="28" y="56" width="64" height="18" rx="9" /><Finger x={60} y={64} className="c-press" /></>,
   pull: <><g fill="#c99a5b" stroke="#5b4330">{[14, 27, 53, 66].map((y) => <rect key={y} x="36" y={y} width="48" height="12" rx="2" />)}</g><g className="c-pull"><rect x="36" y="40" width="48" height="12" rx="2" fill="#e8c98a" stroke="#5b4330" /><Finger x={78} y={46} /></g></>,
-  keys: <><rect className="c-paper" x="14" y="30" width="28" height="28" rx="7" /><rect className="c-paper" x="78" y="30" width="28" height="28" rx="7" /><path className="c-line" d="M31 37l-7 7 7 7M89 37l7 7-7 7" /><circle className="c-blink" cx="60" cy="44" r="15" fill={GOLD} /><path className="c-line" d="M53 44l5 5 9-10" /></>,
 };
 
 function Scene({ art, title, text }: { art: ReactNode; title: string; text: string }) {
