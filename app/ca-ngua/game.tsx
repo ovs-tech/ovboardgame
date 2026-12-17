@@ -2,7 +2,7 @@
 
 import { t, tr } from '../../lib/i18n';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, useContext } from 'react';
 import { botSeat } from '../../lib/bot';
 import { brain } from '../../lib/ca-ngua/bot';
 import { modeOf } from '../../lib/controls/controls';
@@ -23,6 +23,8 @@ import { DiceCup, useThrow } from '../dice';
 import { namesItem, NamesDialog } from '../names-menu';
 import { gameInfo, saveKey } from '../games';
 import { useFinish } from '../report';
+import { LuotContext } from '../session-report';
+import { addRound, clearRounds, type Round } from '../../lib/result/session';
 import { Table, type Spot } from '../table';
 import { Board, colorName, COLORS, NAMES } from './board';
 import { Invite } from './invite';
@@ -109,6 +111,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
   const { horses, moving, place, reset } = useHorses(state?.horses);
   const { spin, rolling, throwDice } = useThrow();
   const faces = useRef<number[][]>([]); // mỗi người giữ mặt xúc xắc của mình
+  const room = useContext(LuotContext)?.table ?? ''; // trong phòng là mã phòng
   const splash = useKick(state?.stats, !!state && !moving);
   // Đang diễn cú đá thì máy cũng đứng chờ.
   const busy = moving || rolling || !!splash.kick;
@@ -128,6 +131,12 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
   // Trong phòng, ván mới không đổi match.id: thấy hết người thắng là dọn lại.
   useEffect(() => { if (net && winner === null) { setHidden(false); splash.reset(); reset(); } }, [winner]); // eslint-disable-line react-hooks/exhaustive-deps
   useFinish(state ? winner !== null : undefined, () => {
+    const round: Round = {
+      names: state!.players.map((c) => colorName(state!.players, c)),
+      winners: [state!.players.indexOf(state!.winner!)],
+      points: null,
+    };
+    addRound('ca-ngua', room, round);
     if (net) return saveRecords((r) => addPlay(r, 'ca-ngua'));
     const kicks = state!.stats?.kicks ?? [];
     const top = state!.players.reduce((best, c) => ((kicks[c] ?? 0) > (kicks[best] ?? 0) ? c : best));
@@ -213,7 +222,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
                 return [t(`mode.${mode}`), value, <ModeIcon key={mode} mode={mode} />];
               })} />
         )}
-        onOpen={({ players, bots }) => start(players, { ...options, bots, layout: layoutChoice })} />
+        onOpen={({ players, bots }) => { clearRounds('ca-ngua', ''); start(players, { ...options, bots, layout: layoutChoice }); }} />
       </>
     );
   }
@@ -344,6 +353,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
   );
   if (net) return body;
   return (
+    <LuotContext.Provider value={{ slug: 'ca-ngua', table: '', title: tr('Cờ cá ngựa') }}>
     <Frame title={tr('Cờ cá ngựa')} how={rulesText(state.options)} over={over} onNew={() => start(null)}
       controls={{ slug: 'ca-ngua', mode: modeOf('ca-ngua', { humans: match!.numPlayers - botsOf(match!), layout }) }}
       items={(close) => namesItem(t('names.item'), () => { close(); setNaming(true); })}>
@@ -352,5 +362,6 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
       {inviteSheet}
       {naming && <NamesDialog names={seatNames.names} numPlayers={match!.numPlayers} bots={botsOf(match!)} rename={seatNames.rename} close={() => setNaming(false)} />}
     </Frame>
+    </LuotContext.Provider>
   );
 }

@@ -6,7 +6,7 @@ import { Help, type Topic } from './help';
 import './error-popup.css';
 
 /** `<dialog>` modal nằm ở lớp trên cùng, nên nổi trên cả các hộp thoại đang mở (quản lý phòng, máy quét). */
-function Layer({ label, className = '', onClose, children }: { label: string; className?: string; onClose: () => void; children: ReactNode }) {
+export function Layer({ label, className = '', onClose, children }: { label: string; className?: string; onClose: () => void; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (!ref.current!.open) ref.current!.showModal(); }, []);
   return (
@@ -14,6 +14,7 @@ function Layer({ label, className = '', onClose, children }: { label: string; cl
       // Đóng bằng state để Esc và nút bấm đi cùng một đường; chặn sự kiện khỏi nổi lên hộp thoại bên ngoài.
       onCancel={(e) => { e.preventDefault(); e.stopPropagation(); onClose(); }}
       onClose={(e) => e.stopPropagation()}
+      onKeyDown={(e) => e.stopPropagation()}
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       {children}
     </dialog>

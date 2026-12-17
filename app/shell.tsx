@@ -17,6 +17,8 @@ import { gameInfo, saveKey } from './games';
 import { addPlay, saveRecords } from '../lib/share/records';
 import { useFinish } from './report';
 import { reportOf } from './game-report';
+import { LuotContext } from './session-report';
+import { addRound, clearRounds, roundOf } from '../lib/result/session';
 
 export type Moves = Record<string, (...args: unknown[]) => void>;
 
@@ -45,7 +47,11 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   const info = gameInfo(game.name!);
   const t = useT();
   const local = localGame(useLang(), info);
-  useFinish(bgio ? !!bgio.G.over : undefined, () => saveRecords((r) => addPlay(r, game.name!)));
+  useFinish(bgio ? !!bgio.G.over : undefined, () => {
+    saveRecords((r) => addPlay(r, game.name!));
+    const round = roundOf(game.name!, bgio!.G, match!.numPlayers);
+    if (round) addRound(game.name!, '', round);
+  });
 
   if (rooms && room === undefined) return null;
   if (rooms && room) {
@@ -61,7 +67,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
     return (
       <BoxBack info={info} players={players} how={rules}
         onRoom={onRoom ?? (rooms ? (n, bots) => open(n - bots, bots) : undefined)} roomBots={roomBots ?? (rooms && !onRoom)} roomLabel={roomLabel}
-        onOpen={({ players: n, bots }) => start(n, { bots })} />
+        onOpen={({ players: n, bots }) => { clearRounds(info.slug, ''); start(n, { bots }); }} />
     );
   }
 
@@ -70,11 +76,13 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   // Game bài chia ván mới mà vẫn giữ điểm (`again`); còn lại là mở ván mới.
   const rematch = () => (moves.again ? moves.again() : start(match.numPlayers, match.setupData));
   return (
+    <LuotContext.Provider value={{ slug: info.slug, table: '', title: local.name }}>
     <Frame title={local.name} how={rules} over={!!state.over} report={reportOf(info.slug, state, match.numPlayers, rematch)} onNew={() => start(null)}
       controls={{ slug: info.slug, mode: modeOf(info.slug, { humans: match.numPlayers - botsOf(match) }) }}
       items={teams ? undefined : (close) => namesItem(t('names.item'), () => { close(); setNaming(true); })}>
       {botsOf(match) > 0 && !state.over && <TurnBanner text={`${t('game.turn', { who: who(state.turn) })}${isBot(state.turn) ? t('game.bot') : ''}`} />}
       {children(state, moves, () => start(match.numPlayers, match.setupData), isBot, null, botsOf(match))}
     </Frame>
+    </LuotContext.Provider>
   );
 }

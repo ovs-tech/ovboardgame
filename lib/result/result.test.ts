@@ -51,7 +51,16 @@ test('thắng, thua, hoà và thắng theo phe', () => {
 });
 
 test('mỗi linh vật có đủ bốn câu cho từng kiểu', () => {
-  for (const m of MASCOTS) for (const mood of MOODS) assert.equal(quips(m, mood).length, 4);
+  for (const m of MASCOTS) {
+    for (const mood of MOODS) {
+      const lines = quips(m, mood, 'Nguyễn Văn A');
+      assert.equal(lines.length, 4);
+      for (const line of lines) {
+        assert.match(line, /Nguyễn Văn A/);
+        assert.ok(wrap(line, 30).length <= 3, `tràn khung thẻ: ${line}`);
+      }
+    }
+  }
 });
 
 test('ngắt dòng theo bề rộng, chữ Hán ngắt được giữa câu', () => {

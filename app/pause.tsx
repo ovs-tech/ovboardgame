@@ -1,8 +1,8 @@
 'use client';
 // Menu tạm dừng: gom mọi nút chức năng vào một chỗ để bàn chơi không bị chiếm.
-import Link from 'next/link';
 import { useState, useSyncExternalStore } from 'react';
 import { useT } from '../lib/i18n/react';
+import { PutAway } from './session-report';
 
 // Đang mở menu hay tờ hướng dẫn thì máy và các đồng hồ tự chạy đứng lại.
 let paused = false;
@@ -47,7 +47,7 @@ export function PauseMenu({ title, over, muted, room, extra, onMute, onGuide, on
           </button>
         )}
         {extra}
-        <Link href="/" className="pause-item">📦 {t('pause.put')}{!over && !room && <small>{t('pause.kept')}</small>}</Link>
+        <PutAway className="pause-item" keep={!over && !room}>📦 {t('pause.put')}{!over && !room && <small>{t('pause.kept')}</small>}</PutAway>
       </div>
     </div>
   );
