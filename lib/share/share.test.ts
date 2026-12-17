@@ -39,7 +39,7 @@ test('link luật nhà: đóng gói rồi mở lại, mã lạ thì bỏ', () =>
 });
 
 test('kỷ lục: giữ ván nhanh nhất và lần đá nhiều nhất', () => {
-  let r = addPlay(addPlay({ plays: {} }, 'ca-ngua'), 'ca-ngua');
+  let r = addPlay(addPlay({ plays: {} }, 'ca-ngua', 10), 'ca-ngua', 20);
   r = addCaNgua(addCaNgua(r, 500, 'Vàng', 7), 900, 'Đỏ', 3);
-  assert.deepEqual(r, { plays: { 'ca-ngua': 2 }, fastest: 500, kicks: { name: 'Vàng', n: 7 } });
+  assert.deepEqual(r, { plays: { 'ca-ngua': 2 }, last: { 'ca-ngua': 20 }, fastest: 500, kicks: { name: 'Vàng', n: 7 } });
 });

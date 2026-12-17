@@ -50,7 +50,7 @@ Cộng đồng (Discord, itch.io, Ko-fi) và thông báo release/devlog lên Dis
 
 ## Cài đặt (chọn trước khi bắt đầu ván)
 
-- Kiểu chơi: đặt giữa bàn, ngồi hai bên (máy nằm ngang), hoặc dùng nút trên TV/laptop (◀ ▶, Enter, Esc). Một mình với máy thì được đi lại nước vừa rồi.
+- Kiểu chơi: đặt giữa bàn, ngồi hai bên (máy nằm ngang). Một mình với máy thì được đi lại nước vừa rồi.
 - Đi ngựa: tự kéo (mặc định) hoặc tự đi khi chỉ có một nước.
 - 1 hoặc 2 xí ngầu. 2 viên: một ngựa đi tổng hai viên; ra quân và đổ thêm khi đôi hoặc 1+6; đổ dư thì dừng ở cửa chuồng.
 - Ra quân chỉ bằng 6 (2 viên: chỉ đôi).

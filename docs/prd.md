@@ -71,7 +71,6 @@ Mỗi game khai báo các kiểu mình hỗ trợ. App tự chọn kiểu theo s
 | Giữa bàn | Mỗi người một góc hoặc một cạnh, **nút riêng**, chữ xoay về phía người đó | P0 |
 | Một mình | Nút dồn về một phía, hiện máy đang làm gì | P0 |
 | Chuyền tay | Màn che, giữ để xem, thả là úp | P1 |
-| Laptop / TV | Chọn, xác nhận, quay lại bằng phím hoặc remote | P2 |
 
 Ngồi bốn góc hay ngồi hai bên là tuỳ chọn chỗ ngồi của kiểu giữa bàn.
 

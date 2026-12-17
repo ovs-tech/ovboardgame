@@ -4,13 +4,14 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState, type MouseEvent } from 'react';
+import { Chips } from './box';
 import { PullBox, still } from './box-fx';
 import { Cover } from './covers';
 import { Community } from './community';
 import { localGame } from '../lib/i18n';
 import { useLang, useT } from '../lib/i18n/react';
 import { readRecords, type Records } from '../lib/share/records';
-import { isNew, newFirst } from '../lib/shelf/shelf';
+import { arrange, DEFAULT_VIEW, filtered, isNew, readView, saveView, toggleFav, type View } from '../lib/shelf/shelf';
 import { fitsSeats, headingKey, subKey, suggest, surprise } from '../lib/tonight/tonight';
 import { GAMES, saveKey, SEATS_KEY, type GameInfo } from './games';
 import { Scanner } from './scan';
@@ -24,20 +25,22 @@ const read = (key: string) => {
   }
 };
 
-/** Ván dở mới nhất. `color` là màu đang tới lượt (chỉ cờ cá ngựa). */
-function openBox() {
-  let best: { game: GameInfo; id: number; players: number; color?: number } | null = null;
+interface Unfinished { game: GameInfo; id: number; players: number; color?: number }
+
+/** Mọi ván còn dở, mỗi game một ván (ván lưu gần nhất). `color` là màu đang tới lượt (chỉ cờ cá ngựa). */
+function openBoxes() {
+  const found: Unfinished[] = [];
   for (const game of GAMES) {
     const key = saveKey(game.slug);
     const match = read(key);
-    if (!match || (best && Number(match.id) <= best.id)) continue;
+    if (!match) continue;
     // Local master lưu dạng danh sách [matchID, state].
     const state = new Map<string, any>(read(`${key}_state`) ?? []).get(match.id);
     if (state?.ctx?.gameover || state?.G?.over) continue;
     const color = game.slug === 'ca-ngua' && state ? state.G.players[Number(state.ctx.currentPlayer)] : undefined;
-    best = { game, id: Number(match.id), players: match.numPlayers, color };
+    found.push({ game, id: Number(match.id), players: match.numPlayers, color });
   }
-  return best;
+  return found;
 }
 
 /** Giờ hiện tại, cập nhật mỗi phút để tiêu đề và gợi ý đổi theo buổi. Chưa gắn vào trang thì là null. */
@@ -57,7 +60,9 @@ export default function Home() {
   const now = useNow();
   const [seats, setSeats] = useState(0);
   const [query, setQuery] = useState<string | null>(null);
-  const [open, setOpen] = useState<ReturnType<typeof openBox>>(null);
+  const [unfinished, setUnfinished] = useState<Unfinished[]>([]);
+  const [view, setView] = useState<View>(DEFAULT_VIEW);
+  const [filtering, setFiltering] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [settings, setSettings] = useState(false);
   const [lucky, setLucky] = useState<string | null>(null);
@@ -77,8 +82,20 @@ export default function Home() {
   useEffect(() => {
     setRecords(readRecords());
     setSeats(Number(read(SEATS_KEY)) || 0);
-    setOpen(openBox());
+    setUnfinished(openBoxes());
+    setView(readView());
   }, []);
+
+  const change = (next: View) => { setView(next); saveView(next); };
+  // Ván dở mới nhất nằm ở dải dưới kệ; mọi ván dở có chấm trên hộp và lọc được.
+  const open = unfinished.reduce<Unfinished | null>((best, u) => (!best || u.id > best.id ? u : best), null);
+  const openSet = useMemo(() => new Set(unfinished.map((u) => u.game.slug)), [unfinished]);
+  // Lần chơi gần nhất: ván xong gần nhất hoặc ván dở (id ván là lúc bắt đầu).
+  const last = useMemo(() => {
+    const all = { ...records.last };
+    for (const u of unfinished) all[u.game.slug] = Math.max(all[u.game.slug] ?? 0, u.id);
+    return all;
+  }, [records, unfinished]);
 
   const pick = (n: number) => {
     const next = seats === n ? 0 : n;
@@ -89,7 +106,7 @@ export default function Home() {
   // Một người thì chơi với máy nên hộp nào cũng vừa.
   const fits = (g: GameInfo) => fitsSeats(g, seats);
   const q = query?.trim().toLowerCase();
-  const shown = (now ? newFirst(GAMES, now) : GAMES).filter((g) => !q || g.name.toLowerCase().includes(q) || localGame(lang, g).name.toLowerCase().includes(q));
+  const shown = (now ? arrange(GAMES, now, view, last, openSet) : GAMES).filter((g) => !q || g.name.toLowerCase().includes(q) || localGame(lang, g).name.toLowerCase().includes(q));
 
   // Đổi theo ngày và buổi (không đổi theo từng phút), nên chỉ tính lại khi buổi, số người hay lịch sử chơi đổi.
   const partKey = now ? `${now.toDateString()}|${headingKey(now)}` : '';
@@ -146,12 +163,26 @@ export default function Home() {
         {[1, 2, 3, 4, 5, 6].map((n) => (
           <button key={n} aria-pressed={seats === n} onClick={() => pick(n)}>{n}</button>
         ))}
+        <button className="filter-btn" aria-expanded={filtering} aria-controls="shelf-filter" onClick={() => setFiltering(!filtering)}>
+          {t('shelf.filter')}{filtered(view) && <i aria-hidden="true" />}
+        </button>
       </div>
+      {filtering && (
+        <section id="shelf-filter" className="shelf-filter">
+          <Chips label={t('shelf.show')} value={view.show} onChange={(show) => change({ ...view, show })}
+            options={[[t('shelf.show.all'), 'all'], [`♥ ${t('shelf.show.fav')}`, 'fav'], [t('shelf.show.open'), 'open']]} />
+          <Chips label={t('shelf.sort')} value={view.sort} onChange={(sort) => change({ ...view, sort })}
+            options={[[t('shelf.sort.new'), 'new'], [t('shelf.sort.recent'), 'recent']]} />
+        </section>
+      )}
       <button className="outline-btn" onClick={() => setScanning(true)}>{t('shelf.scan')}</button>
       {scanning && <Scanner close={() => setScanning(false)} />}
       <div className="shelf">
-        {shown.map((g) => (
+        {shown.map((g) => {
+          const faved = view.fav.includes(g.slug);
+          return (
           <div key={g.slug} className={`slot${seats ? (fits(g) ? ' fit' : ' unfit') : ''}`}>
+            <div className="holder">
             <Link href={`/${g.slug}/`} aria-label={`${localGame(lang, g).name}${now && isNew(g.added, now) ? ` — ${t('shelf.new')}` : ''}`} title={localGame(lang, g).name} className={`box${pulled?.slug === g.slug ? ' gone' : ''}`} style={{ '--box': g.color } as React.CSSProperties} onClick={(e) => pull(e, g.slug)}>
               <Cover slug={g.slug} />
               {now && isNew(g.added, now) && <b className="new-tag" aria-hidden="true">{t('shelf.new')}</b>}
@@ -159,14 +190,22 @@ export default function Home() {
                 <b className="stamp">{t('shelf.stamp', { n: records.plays[g.slug]! }).split('|')[0]}<br />{stampUnit}</b>
               )}
             </Link>
+            {/* Ghim hộp yêu thích: nằm trên ván gỗ dưới hộp, không che bìa. */}
+            <button className="fav-btn" aria-pressed={faved} title={t(faved ? 'shelf.favDel' : 'shelf.favAdd', { game: localGame(lang, g).name })}
+              aria-label={t(faved ? 'shelf.favDel' : 'shelf.favAdd', { game: localGame(lang, g).name })} onClick={() => change(toggleFav(view, g.slug))}>
+              {faved ? '♥' : '♡'}
+            </button>
+            {openSet.has(g.slug) && <b className="open-tag">{t('shelf.openTag')}</b>}
+            </div>
             {/* Chú thích tên hộp: bìa không dịch nên người nước ngoài rê chuột hoặc focus để đọc tên. */}
             <span className="box-tip" aria-hidden="true">
               <b>{localGame(lang, g).name}</b>
               {lang !== 'vi' && <small>{g.name}</small>}
             </span>
           </div>
-        ))}
-        {!shown.length && <p>{t('shelf.none')}</p>}
+          );
+        })}
+        {!shown.length && <p>{t(!q && view.show === 'fav' ? 'shelf.noneFav' : !q && view.show === 'open' ? 'shelf.noneOpen' : 'shelf.none')}</p>}
       </div>
       {pulled && <PullBox slug={pulled.slug} from={pulled.from} onDone={() => router.push(`/${pulled.slug}/`)} />}
       {open && openGame && (
