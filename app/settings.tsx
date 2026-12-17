@@ -10,6 +10,7 @@ import { LANGS } from '../lib/i18n';
 import { chooseLang, useLang, useT } from '../lib/i18n/react';
 import { BOTDIM_KEY, MOTION_KEY, pickSkin, saveSkin, SKIN_KEY, SKINS } from '../lib/skin/skin';
 import { applyLook, motionOn } from './skin';
+import { checkUpdate, forceUpdate, type Result } from '../lib/update/update';
 
 /** Một mục cài đặt: tên và giải thích bên trái, nút chỉnh bên phải. */
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -101,12 +102,35 @@ function Language() {
   );
 }
 
+function Update() {
+  const t = useT();
+  const [state, setState] = useState<Result | 'checking' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const check = () => { setState('checking'); checkUpdate().then(setState); };
+  const msg = { latest: 'set.update.latest', newer: 'set.update.newer', offline: 'set.update.offline', dev: 'set.update.dev', checking: 'set.update.checking' } as const;
+  return (
+    <>
+      <Row label={t('set.update.version')} hint={state ? t(msg[state]) : undefined}>
+        <strong>{process.env.NEXT_PUBLIC_VERSION ?? ''}</strong>
+      </Row>
+      <button className="set-btn" disabled={state === 'checking' || busy} onClick={check}>{t('set.update.check')}</button>
+      {state === 'newer' && (
+        <>
+          <button className="set-btn primary" disabled={busy} onClick={() => { setBusy(true); forceUpdate(); }}>{t('set.update.force')}</button>
+          <small className="set-note">{t('set.update.hint')}</small>
+        </>
+      )}
+    </>
+  );
+}
+
 // Hình nét đơn cho thanh bên, khung 24×24.
 const GROUPS = [
   { id: 'look', label: 'set.cat.look', icon: 'M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 5M16 9h.01', Panel: Look },
   { id: 'sound', label: 'set.cat.sound', icon: 'M4 9h4l5-4v14l-5-4H4zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12', Panel: Sound },
   { id: 'play', label: 'set.cat.play', icon: 'M5 5h14v14H5zM9 9h.01M15 9h.01M12 12h.01M9 15h.01M15 15h.01', Panel: Play },
   { id: 'lang', label: 'set.cat.lang', icon: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c-5 5-5 13 0 18 5-5 5-13 0-18', Panel: Language },
+  { id: 'update', label: 'set.cat.update', icon: 'M12 4v10M7 9l5 5 5-5M5 19h14', Panel: Update },
 ] as const;
 
 export function Settings({ close }: { close: () => void }) {
