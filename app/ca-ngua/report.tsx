@@ -1,12 +1,12 @@
 'use client';
 // Cao trào khi đá ngựa và biên bản cuối ván.
 import { tr } from '../../lib/i18n';
-import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { awards } from '../../lib/ca-ngua/report';
 import type { State, Stats } from '../../lib/ca-ngua/rules';
 import { appUrl, Paper, Qr, SendButton } from '../report';
 import { ResultCards } from '../result-card';
+import { PutAway, ScoreButton } from '../session-report';
 import { colorName, COLORS } from './board';
 
 /** Cú đá vừa diễn xong trên bàn, hoặc null. Tự đóng sau vài giây để không phải chạm thêm. */
@@ -64,9 +64,12 @@ export function GameReport({ state, onRematch, onClose }: { state: State; onRema
         <h2 style={{ color: COLORS[state.winner!] }}>{tr('{0} thắng!', winner)}</h2>
       </div>
       <ResultCards game={tr('Cờ cá ngựa')} names={{
-        won: winner,
-        lost: state.players.filter((c) => c !== state.winner).map((c) => colorName(state.players, c)).join(', '),
-      }} />
+        won: [winner],
+        lost: state.players.filter((c) => c !== state.winner).map((c) => colorName(state.players, c)),
+      }} extra={<>
+        <SendButton label={tr('Gửi vào nhóm chat')} text={text} url={url} />
+        <Qr url={url} caption={tr('Quét để mang tủ game này về')} />
+      </>} />
       <div className="report-body">
         <ul className="awards">
           {rows.map((r) => (
@@ -77,12 +80,11 @@ export function GameReport({ state, onRematch, onClose }: { state: State; onRema
             </li>
           ))}
         </ul>
-        <Qr url={url} caption={tr('Quét để mang tủ game này về')} />
       </div>
-      <SendButton label={tr('Gửi vào nhóm chat')} text={text} url={url} />
       <div className="report-actions">
-        {onRematch && <button className="primary-btn" autoFocus onClick={onRematch}>{tr('Chơi lại')}</button>}
-        <Link href="/" className="gold-btn">{tr('Cất hộp')}</Link>
+        {onRematch && <button className="primary-btn" autoFocus onClick={onRematch}>{tr('Chơi tiếp')}</button>}
+        <ScoreButton />
+        <PutAway className="gold-btn">{tr('Cất hộp')}</PutAway>
       </div>
     </Paper>
   );

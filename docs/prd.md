@@ -102,6 +102,7 @@ Ngồi bốn góc hay ngồi hai bên là tuỳ chọn chỗ ngồi của kiểu
 | F8 | Hiện phiên bản, tự cập nhật khi có bản mới | Đã có |
 | F9 | Âm thanh, rung, đi lại nước vừa rồi | Chưa làm (P1) |
 | F13 | Màn Cài đặt chung kiểu menu game, chia nhóm ở thanh bên (Giao diện, Âm thanh, Trong ván, Ngôn ngữ), thêm mục mới không phải đổi bố cục | Đã có |
+| F15 | Chơi tiếp nhiều ván thì có bảng điểm; cất hộp thì xem biên bản lượt chơi gộp mọi ván | Đã có |
 | F14 | Đo lượt dùng bằng Firebase Analytics; thiếu cấu hình hoặc mất mạng thì app vẫn chạy như thường | Đã có, chờ phát hành |
 
 ## 7. Game

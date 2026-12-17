@@ -2,12 +2,13 @@
 // Biên bản làng sau khi ván ma sói kết thúc.
 import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
-import Link from 'next/link';
 import { useState } from 'react';
 import { chronicle } from '../../lib/ma-soi/report';
 import type { State } from '../../lib/ma-soi/rules';
 import { appUrl, Paper, Qr, SendButton } from '../report';
 import { ResultCards } from '../result-card';
+import { PutAway, ScoreButton } from '../session-report';
+import { maSoiTeam } from '../../lib/result/session';
 
 export function VillageReport({ state, title, onAgain, onRoles, onClose }: {
   state: State;
@@ -30,8 +31,8 @@ export function VillageReport({ state, title, onAgain, onRoles, onClose }: {
         <p>{tr('Biên bản làng · Ma sói')}</p>
         <h2>{title}</h2>
       </div>
-      {/* Phe thắng đã ghi ở `title`; thẻ không nêu ai thua để khỏi lộ thêm vai. */}
-      <ResultCards game={tr('Ma sói')} names={{ won: title, lost: null }} />
+      {/* Thẻ chỉ nêu phe thắng, không nêu ai thua để khỏi lộ thêm vai. */}
+      <ResultCards game={tr('Ma sói')} names={{ won: [maSoiTeam(state.winner!)].filter((n) => n !== undefined), lost: [] }} />
       <dl className="chronicle">
         {nights.map((n) => (
           <div key={n.night}><dt>{tr('Đêm {0}', n.night)}</dt><dd>{n.lines.map((l, i) => <p key={i}>{l}</p>)}</dd></div>
@@ -49,9 +50,10 @@ export function VillageReport({ state, title, onAgain, onRoles, onClose }: {
         <Qr url={url} caption={tr('Rủ làng khác chơi')} />
       </div>
       <div className="report-actions">
-        {onAgain && <button className="primary-btn" autoFocus onClick={onAgain}>{tr('Chơi lại')}</button>}
+        {onAgain && <button className="primary-btn" autoFocus onClick={onAgain}>{tr('Chơi tiếp')}</button>}
         {onRoles && <button className="gold-btn" onClick={onRoles}>{tr('Đổi vai')}</button>}
-        <Link href="/" className="gold-btn">{tr('Cất hộp')}</Link>
+        <ScoreButton />
+        <PutAway className="gold-btn">{tr('Cất hộp')}</PutAway>
       </div>
     </Paper>
   );

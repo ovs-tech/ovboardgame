@@ -14,8 +14,10 @@ import { queryLocalNet } from '../lib/net-perm/net-perm';
 import { ErrorPopup, HelpLayer } from './error-popup';
 import type { Topic } from './help';
 import { reportOf } from './game-report';
+import { LuotContext, useLeaveTable } from './session-report';
+import { addRound, roundOf } from '../lib/result/session';
 import { gameInfo } from './games';
-import { appUrl } from './report';
+import { appUrl, useFinish } from './report';
 import { NameField, RoomMenu } from './room-menu';
 import type { Moves } from './shell';
 
@@ -297,6 +299,13 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   };
   const info = gameInfo(game.name!);
   const host = room.seat === 0;
+  const luot = { slug: info.slug, table: room.id, title: info.name };
+  const table = useLeaveTable(luot);
+  // Mỗi máy tự ghi sổ. Đọc bàn gần nhất, mất mạng rồi nối lại không bị ghi hai lần.
+  useFinish(snapshot && !waiting ? !!(snapshot.state as { over?: boolean }).over : undefined, () => {
+    const round = roundOf(info.slug, snapshot!.state as object, room.devices + room.bots);
+    if (round) addRound(info.slug, room.id, round);
+  });
   const over = !down && !!(snapshot!.state as { over?: boolean }).over;
   const joined = roster ? guests.filter((_, i) => roster.live[i + 1]).length : 0;
   const open = host && !!roster && (menu ?? joined < guests.length);
@@ -313,6 +322,7 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
     );
   }
   return (
+    <LuotContext.Provider value={luot}>
     <Frame title={info.name} how={rules} over={over} room
       report={over ? reportOf(info.slug, snapshot!.state as object, room.devices + room.bots,
         host ? () => (snapshot!.moves.again ?? snapshot!.moves.redeal)!() : undefined) : null}
@@ -331,7 +341,7 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
             : myName}
           <button className="pause-item" onClick={() => { close(); setHelp(true); }}>❓ {t('help.title')}</button>
           <button className="pause-item" aria-pressed={debug} onClick={toggleDebug}>{tr('🛠 Gỡ lỗi: {0}', debug ? tr('bật') : tr('tắt'))}</button>
-          <button className="pause-item" onClick={() => { if (confirm(host ? tr('Đóng phòng? Ván đang chơi sẽ mất.') : tr('Rời phòng?'))) leave(); }}>
+          <button className="pause-item" onClick={() => { close(); table.ask(() => { if (confirm(host ? tr('Đóng phòng? Ván đang chơi sẽ mất.') : tr('Rời phòng?'))) leave(); }); }}>
             🚪 {host ? tr('Đóng phòng') : tr('Rời phòng')}
           </button>
         </>
@@ -345,6 +355,7 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
           text={failure === 'error' ? tr('Không nối được: {0}', error) : STUCK[failure]} onClose={() => setDismissed(failure)} />
       )}
       {help && <HelpLayer onClose={() => setHelp(false)} />}
+      {table.sheet}
       {host && roster && joined < guests.length && (
         <button className="outline-btn" aria-haspopup="dialog" onClick={() => setMenu(true)}>{tr('Mời người chơi · đã vào {0}/{1}', joined, guests.length)}</button>
       )}
@@ -357,5 +368,6 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
       {!host && roster && !roster.names[room.seat] && myName}
       {!down && children(snapshot!.state, snapshot!.moves, snapshot!.meta, host ? (seat) => seat >= room.devices : () => false)}
     </Frame>
+    </LuotContext.Provider>
   );
 }

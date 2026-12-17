@@ -16,6 +16,7 @@ import { Guide } from './guide';
 import { Fit } from './fit';
 import { LogSlot } from './log';
 import { PauseMenu, setPaused } from './pause';
+import { useLeaveTable } from './session-report';
 import { GameSheet, type Report } from './game-report';
 import { SEATS_KEY, type GameInfo } from './games';
 import { Celebrate } from './skin-fx';
@@ -151,6 +152,7 @@ export function Frame({ title, how, over, report, onNew, room, controls, gate, i
   children: ReactNode;
 }) {
   const t = useT();
+  const table = useLeaveTable();
   const [muted, setMutedState] = useState(false);
   useEffect(() => setMutedState(isMuted()), []);
   const [guide, setGuide] = useState(false);
@@ -199,10 +201,12 @@ export function Frame({ title, how, over, report, onNew, room, controls, gate, i
           </>}
           onMute={() => { setMuted(!muted); setMutedState(!muted); }}
           onGuide={() => setGuide(true)}
-          onNew={onNew && (() => { setMenu(false); onNew(); })}
+          // Trong phòng "ván mới" là chơi tiếp cùng bàn, không phải dọn bàn.
+          onNew={onNew && (() => { setMenu(false); if (room) onNew(); else table.ask(onNew); })}
           onClose={() => setMenu(false)} />
       )}
       {guide && <Guide title={title} how={how} onClose={() => setGuide(false)} />}
+      {table.sheet}
       {showIntro && <Intro {...controls!} gate={gate} done={done} hidden={off} close={() => setIntro('done')} />}
       {review && !showIntro && controls && <Intro {...controls} done={false} hidden={false} close={() => setReview(false)} />}
     </main>
