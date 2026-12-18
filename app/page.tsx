@@ -187,7 +187,7 @@ export default function Home() {
               <Cover slug={g.slug} />
               {now && isNew(g.added, now) && <b className="new-tag" aria-hidden="true">{t('shelf.new')}</b>}
               {records.plays[g.slug] && (
-                <b className="stamp">{t('shelf.stamp', { n: records.plays[g.slug]! }).split('|')[0]}<br />{stampUnit}</b>
+                <b className="stamp">{t('shelf.stamp', { n: records.plays[g.slug]! }).split('|')[0]}{' '}<br />{stampUnit}</b>
               )}
             </Link>
             {/* Ghim hộp yêu thích: nằm trên ván gỗ dưới hộp, không che bìa. */}

@@ -55,7 +55,8 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const top = pile[pile.length - 1]!;
   const mover = useRef(turn); // người đi trước đó: lá mới bay ra từ chỗ họ
   useEffect(() => { mover.current = turn; }, [turn]);
-  useEffect(() => setWild(null), [turn]);
+  // Hai người: +2, +4, đổi chiều giữ nguyên lượt, nên cũng phải bỏ bảng chọn màu khi có lá mới được đánh.
+  useEffect(() => setWild(null), [turn, pile.length]);
   useEffect(() => { if (pile.length > 1) feedback(over ? 'win' : 'step'); }, [pile.length, over]);
   useBrain(brain, state, moves, isBot);
 
