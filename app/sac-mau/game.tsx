@@ -3,15 +3,18 @@
 import { tr } from '../../lib/i18n';
 import { Glyph } from '../card-art';
 import { who } from '../../lib/names';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { brain } from '../../lib/sac-mau/bot';
+import { advance, track, type Said } from '../../lib/sac-mau/events';
 import { SacMau } from '../../lib/sac-mau/game';
 import { COLOR_NAMES, COLORS, colorOf, DRAW2, playable, REVERSE, SKIP, valueOf, WILD, WILD4, type State } from '../../lib/sac-mau/rules';
 import { useBrain } from '../bot';
 import { CardDocs, type CardDoc } from '../card-info';
+import { Card } from '../cards';
 import { Face, Peek } from '../peek';
-import { Heap } from '../pile';
+import { still } from '../box-fx';
+import { Heap, towards } from '../pile';
 import { Shell, type Moves } from '../shell';
 import { spots, Table } from '../table';
 
@@ -46,6 +49,34 @@ const info = (c: number) => {
   return doc && { ...doc, color: paint(c) };
 };
 
+/** Lá úp bay từ nọc về chỗ ngồi, từng lá một. */
+function dealTo(deck: HTMLElement, seat: number, n: number, wait: number) {
+  const [dx, dy] = towards(deck, document.querySelector(`[data-seat="${seat}"]`));
+  for (let i = 0; i < n; i++) {
+    const card = deck.appendChild(document.createElement('span'));
+    card.className = 'flying-back';
+    card.animate(
+      [{ translate: '0 0' }, { translate: `${dx}px ${dy}px`, rotate: '20deg', scale: '.7' }],
+      { duration: 400, delay: wait + i * 200, fill: 'both', easing: 'ease-in' },
+    ).onfinish = () => { card.remove(); feedback('step'); };
+  }
+}
+
+/** Nhãn ở chỗ ngồi: người này vừa làm gì. */
+function Saying({ said }: { said: Said }) {
+  if (said.kind === 'skip') return <p className="said">⊘ {tr('Mất lượt')}</p>;
+  if (said.kind === 'draw') {
+    const text = said.why === 'turn' ? tr('Rút {0} lá', said.n) : said.why === 'caught' ? tr('Bị bắt lỗi: rút {0}', said.n) : tr('Bị rút {0}, mất lượt', said.n);
+    return <p className="said">{text}</p>;
+  }
+  return (
+    <p className="said">
+      {tr('Đánh')} <i style={{ background: paint(said.card) }}>{label(said.card)}</i>
+      {valueOf(said.card) >= WILD && <> → <i style={{ background: COLORS[said.color] }} aria-label={COLOR_NAMES[said.color]} /></>}
+    </p>
+  );
+}
+
 function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   /** Chỗ ngồi này do người đang nhìn máy điều khiển. */
   const own = (p: number) => (seatHere === null ? !isBot(p) : p === seatHere);
@@ -53,11 +84,21 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   const [wild, setWild] = useState<number | null>(null);
   const places = spots(hands.length);
   const top = pile[pile.length - 1]!;
-  const mover = useRef(turn); // người đi trước đó: lá mới bay ra từ chỗ họ
-  useEffect(() => { mover.current = turn; }, [turn]);
+  // Cập nhật ngay lúc vẽ, để lá mới hiện ra là đã biết ai ném.
+  const [seen, setSeen] = useState(() => track(state));
+  if (seen.state !== state) setSeen(advance(seen, state));
+  const deck = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!still()) seen.draws.forEach((d) => dealTo(deck.current!, d.seat, d.n, d.after ? 700 : 0));
+  }, [seen]);
   // Hai người: +2, +4, đổi chiều giữ nguyên lượt, nên cũng phải bỏ bảng chọn màu khi có lá mới được đánh.
   useEffect(() => setWild(null), [turn, pile.length]);
-  useEffect(() => { if (pile.length > 1) feedback(over ? 'win' : 'step'); }, [pile.length, over]);
+  // Tiếng "phạch" lúc lá đáp xuống, không phải lúc rời tay.
+  useEffect(() => {
+    if (pile.length < 2) return;
+    const timer = setTimeout(() => feedback(over ? 'win' : 'step'), still() ? 0 : 550);
+    return () => clearTimeout(timer);
+  }, [top, over]); // eslint-disable-line react-hooks/exhaustive-deps
   useBrain(brain, state, moves, isBot);
 
   return (
@@ -68,6 +109,8 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         content: (
           <>
             <p className="name">{tr('{0}{1} · {2} lá{3}{4}', who(p), isBot(p) && tr(' (máy)'), hand.length, called[p] && tr(' · đã hô'), winner === p && tr(' · Thắng!'))}</p>
+            {seen.said[p] && <Saying key={JSON.stringify(seen.said[p])} said={seen.said[p]!} />}
+            {!over && !own(p) && <div className="fan tiny" aria-hidden>{hand.slice(0, 10).map((_, i) => <Card key={i} card={null} />)}</div>}
             {!over && own(p) && (seatHere !== null || p === turn) && (
               <Peek turnKey={turn}>
                 {wild === null ? (
@@ -101,7 +144,14 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           </>
         ),
       }))}>
-      <Heap items={pile.map((c) => ({ key: `${c}`, from: pile.length > 1 ? places[mover.current] : undefined, node: <Face icon={label(c)} color={paint(c)} info={info(c)} /> }))} />
+      <div className="piles">
+        <div className="deck-back" ref={deck} role="img" aria-label={tr('Nọc bài')} />
+        <Heap items={pile.map((c) => ({
+          key: `${c}`,
+          seat: seen.by[c],
+          node: <span className="pip-card"><span className="pip" aria-hidden>{label(c)}</span><Face icon={label(c)} color={paint(c)} info={info(c)} /></span>,
+        }))} />
+      </div>
       <p className="hint" style={{ color: COLORS[color] }}>{tr('Màu đang đi: {0} {1}', COLOR_NAMES[color], state.dir > 0 ? '↻' : '↺')}</p>
     </Table>
   );

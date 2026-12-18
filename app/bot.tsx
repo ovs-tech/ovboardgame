@@ -17,18 +17,11 @@ const think = (ms: number) => {
 const subscribe = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
 const IDLE = { ms: 0, id: 0 };
 
-// Đang tới lượt máy: khung bàn dùng để phủ xám, người xem khỏi nhầm với bàn của người chơi.
-let botTurn = false;
-let clearTimer: ReturnType<typeof setTimeout> | undefined;
-const turnWatchers = new Set<() => void>();
-const setBotTurn = (on: boolean) => {
-  if (on === botTurn) return;
-  botTurn = on;
-  turnWatchers.forEach((w) => w());
-};
-const subscribeTurn = (w: () => void) => { turnWatchers.add(w); return () => { turnWatchers.delete(w); }; };
-/** Máy đang giữ lượt. */
-export const useBotTurn = () => useSyncExternalStore(subscribeTurn, () => botTurn, () => false);
+/** Đợi các hiệu ứng đang chạy (lá bay, quân nhảy) xong; quá 3 giây thì thôi đợi. */
+const settled = () => Promise.race([
+  Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)),
+  new Promise((done) => setTimeout(done, 3000)),
+]);
 
 /** `active`: đang tới lúc máy đi. Máy "nghĩ" một lúc sau mỗi thay đổi của `state` cho người xem kịp. */
 export function useBot(active: boolean, act: () => void, state: unknown, secret = false) {
@@ -38,26 +31,23 @@ export function useBot(active: boolean, act: () => void, state: unknown, secret 
   // bản cũ sẽ đi nhân danh người trước và bị từ chối.
   const latest = useRef(act);
   useEffect(() => { latest.current = act; });
-  // Tắt chậm một nhịp: giữa hai nước của máy (hoạt cảnh, xúc xắc) `active` rớt ngắn, đừng để bàn nháy.
-  // Nước kín (`secret`) không phủ xám: bàn đổi màu là lộ vai đó do máy giữ.
-  useEffect(() => {
-    if (!active || secret) return;
-    clearTimeout(clearTimer);
-    setBotTurn(true);
-    return () => {
-      clearTimer = setTimeout(() => setBotTurn(false), 400);
-    };
-  }, [active, secret]);
   useEffect(() => {
     if (!key) return;
     // Không đều nhau thì đỡ giống máy.
     const ms = secret ? 4000 + Math.round(Math.random() * 4000) : 1500 + Math.round(Math.random() * 900);
-    if (!secret) think(ms);
-    const timer = setTimeout(() => {
-      think(0);
-      latest.current();
-    }, ms);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let gone = false;
+    // Hiệu ứng của game phải bắt đầu trong useLayoutEffect thì mới kịp được đợi ở đây.
+    void settled().then(() => {
+      if (gone) return;
+      if (!secret) think(ms);
+      timer = setTimeout(() => {
+        think(0);
+        latest.current();
+      }, ms);
+    });
     return () => {
+      gone = true;
       clearTimeout(timer);
       think(0);
     };
@@ -86,7 +76,7 @@ export function Thinking() {
   );
 }
 
-/** Băng chuyển lượt: lướt qua giữa màn hình mỗi khi `text` đổi. */
+/** Băng chuyển lượt: pill nhỏ lướt qua ở mép trên mỗi khi `text` đổi, không che bàn. */
 export function TurnBanner({ text }: { text: string }) {
   const [shown, setShown] = useState<string | null>(null);
   useEffect(() => {

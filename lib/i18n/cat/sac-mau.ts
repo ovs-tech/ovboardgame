@@ -30,4 +30,9 @@ export default {
   "Bài sắc màu": ["Colour Cards","彩色牌","カラーカード"],
   "Lá": ["Card","牌","カード"],
   "Dương": ["Blue","蓝","青"],
+  "Rút {0} lá": ["Drew {0}","抽了 {0} 张","{0}枚引いた"],
+  "Bị bắt lỗi: rút {0}": ["Caught: drew {0}","被抓：抽 {0} 张","指摘された：{0}枚"],
+  "Bị rút {0}, mất lượt": ["Drew {0}, skipped","抽 {0} 张并跳过","{0}枚引いて休み"],
+  "Đánh": ["Played","出了","出した"],
+  "Nọc bài": ["Draw pile","牌堆","山札"],
 } satisfies Cat;

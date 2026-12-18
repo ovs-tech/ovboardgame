@@ -1,7 +1,6 @@
 'use client';
 // Bàn chơi: mỗi người một chỗ ở góc/cạnh máy, chỗ ngồi xoay về phía người đó.
 import { createContext, type ReactNode } from 'react';
-import { useBotTurn } from './bot';
 
 export type Spot = 'tl' | 't' | 'tr' | 'ml' | 'mr' | 'bl' | 'b' | 'br';
 
@@ -32,14 +31,14 @@ export interface SeatSpec {
 export const seating = (count: number, me: number | null): Spot[] =>
   me === null ? spots(count) : Array.from({ length: count }, (_, p) => (p === me ? 'b' : 't'));
 
+// `data-seat` trên mỗi ghế: để hiệu ứng tìm được chỗ ngồi trên màn hình.
 /** `me`: trong phòng, máy này ngồi ghế nào; `seats` xếp theo số ghế và không xoay. */
 export function Table({ seats, children, className = '', me = null }: {
   seats: SeatSpec[]; children?: ReactNode; className?: string; me?: number | null;
 }) {
-  const dim = useBotTurn() ? ' bot-dim' : '';
   if (me !== null) {
     const box = (s: SeatSpec, p: number, kind: string) => (
-      <section key={p} className={`seat ${kind}${s.active ? ' active' : ''}`} style={{ '--seat': s.color ?? '#f5d90a' } as React.CSSProperties}>
+      <section key={p} data-seat={p} className={`seat ${kind}${s.active ? ' active' : ''}`} style={{ '--seat': s.color ?? '#f5d90a' } as React.CSSProperties}>
         <div className="seat-box">{s.content}</div>
       </section>
     );
@@ -47,7 +46,7 @@ export function Table({ seats, children, className = '', me = null }: {
     return (
       <div className={`table ${className}`}>
         <div className="peers">{others.map((p) => box(seats[p]!, p, 'peer'))}</div>
-        <div className="table-mid"><div className={`center${dim}`}>{children}</div></div>
+        <div className="table-mid"><div className={`center`}>{children}</div></div>
         <div className="seat-row"><Private.Provider value>{box(seats[me]!, me, 'wide')}</Private.Provider></div>
       </div>
     );
@@ -58,7 +57,7 @@ export function Table({ seats, children, className = '', me = null }: {
     const side = at === 'ml' || at === 'mr';
     const angle = s.angle ?? ANGLE[at];
     return (
-      <section key={at} className={`seat ${side ? 'side' : at.length === 1 ? 'wide' : 'corner'}${s.active ? ' active' : ''}${s.angle === undefined ? '' : ' turned'} at-${at}`}
+      <section key={at} data-seat={seats.indexOf(s)} className={`seat ${side ? 'side' : at.length === 1 ? 'wide' : 'corner'}${s.active ? ' active' : ''}${s.angle === undefined ? '' : ' turned'} at-${at}`}
         style={{ '--seat': s.color ?? '#f5d90a' } as React.CSSProperties}>
         <Rotation.Provider value={angle}>
           <div className="seat-box" style={{ rotate: `${angle}deg` }}>{s.content}</div>
@@ -70,7 +69,7 @@ export function Table({ seats, children, className = '', me = null }: {
   return (
     <div className={`table ${className}`}>
       <div className="seat-row">{seat('tl')}{seat('t')}{seat('tr')}</div>
-      <div className="table-mid">{seat('ml')}<div className={`center${dim}`}>{children}</div>{seat('mr')}</div>
+      <div className="table-mid">{seat('ml')}<div className={`center`}>{children}</div>{seat('mr')}</div>
       <div className="seat-row">{seat('bl')}{seat('b')}{seat('br')}</div>
     </div>
   );

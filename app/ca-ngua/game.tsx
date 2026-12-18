@@ -222,7 +222,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
   // Trong phòng chỉ máy chủ phòng mở ván mới.
   const rematch = net ? (net.seat === 0 ? () => net.moves.redeal!() : undefined) : () => start(match.numPlayers, match.setupData);
   const cup = (c: number, mine: boolean) => (
-    <DiceCup values={faces.current[c] ?? Array<number>(state.options.dice).fill(c + 1)} spin={mine ? spin : 0}
+    <DiceCup values={faces.current[c] ?? Array<number>(state.options.dice).fill(c + 1)} spin={mine ? spin : 0} flying={mine && rolling}
       enabled={mine && canRoll && !botTurn} onThrow={roll} />
   );
   const winButton = over && rematch && (
