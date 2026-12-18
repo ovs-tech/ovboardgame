@@ -70,7 +70,7 @@ function Property({ state, moves, rematch, isBot, me }: {
       <>
         <p className="name">{who(p)}{isBot(p) && tr(' (máy)')} · {out[p] ? tr('phá sản') : `${money[p]} (${assets(state, p)})`}</p>
         {!out[p] && !(p === turn && phase === 'buy' && playable) && (
-          <DiceCup values={faces.current[p]!} spin={p === turn ? spin : 0} enabled={!over && playable && p === turn && phase === 'roll'}
+          <DiceCup values={faces.current[p]!} spin={p === turn ? spin : 0} flying={p === turn && rolling} enabled={!over && playable && p === turn && phase === 'roll'}
             onThrow={() => throwDice(() => moves.roll!())} />
         )}
         {!over && playable && p === turn && phase === 'buy' && (

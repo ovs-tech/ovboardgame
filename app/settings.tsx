@@ -8,7 +8,7 @@ import { NAME_KEY, saveName } from '../lib/names';
 import { NameField } from './room-menu';
 import { LANGS } from '../lib/i18n';
 import { chooseLang, useLang, useT } from '../lib/i18n/react';
-import { BOTDIM_KEY, MOTION_KEY, pickSkin, saveSkin, SKIN_KEY, SKINS } from '../lib/skin/skin';
+import { MOTION_KEY, pickSkin, saveSkin, SKIN_KEY, SKINS } from '../lib/skin/skin';
 import { applyLook, motionOn } from './skin';
 import { checkUpdate, forceUpdate, type Result } from '../lib/update/update';
 
@@ -68,7 +68,6 @@ function Sound() {
 
 function Play() {
   const t = useT();
-  const [botDim, setBotDim] = useState(() => localStorage.getItem(BOTDIM_KEY) !== '0');
   const [intro, setIntro] = useState(() => introOn());
   const [name, setName] = useState(() => localStorage.getItem(NAME_KEY) ?? '');
   return (
@@ -78,13 +77,6 @@ function Play() {
     </Row>
     <Row label={t('set.intro')} hint={t('set.intro.hint')}>
       <Switch label={t('set.intro')} on={intro} onChange={(on) => { setIntroAll(on); setIntro(on); }} />
-    </Row>
-    <Row label={t('set.botDim')} hint={t('set.botDim.hint')}>
-      <Switch label={t('set.botDim')} on={botDim} onChange={(on) => {
-        localStorage.setItem(BOTDIM_KEY, on ? '1' : '0');
-        setBotDim(on);
-        applyLook(pickSkin(localStorage.getItem(SKIN_KEY)), motionOn());
-      }} />
     </Row>
     </>
   );

@@ -83,7 +83,11 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 /* Xúc xắc 3D */
 .cup { display: flex; justify-content: center; gap: 14px; min-width: 96px; padding: 10px 14px; border: 0; border-radius: 20px; background: #0003; touch-action: none; -webkit-touch-callout: none; }
 .cup:disabled { cursor: default; opacity: .55; }
-.die3d { width: 44px; height: 44px; perspective: 300px; }
+.die-slot { position: relative; display: block; }
+.die-shadow { position: absolute; left: 4px; right: 4px; bottom: -5px; height: 10px; border-radius: 50%; background: #0005; filter: blur(3px); }
+.die3d { position: relative; display: block; width: 44px; height: 44px; perspective: 300px; }
+/* Đang bay thì không mờ dù nút đã khoá, và nằm trên bàn cờ. */
+.cup.flying { position: relative; z-index: 20; opacity: 1; }
 .cube { display: block; position: relative; width: 44px; height: 44px; transform-style: preserve-3d; transition: transform 1s cubic-bezier(.2, .8, .3, 1.15); }
 .face { position: absolute; inset: 0; width: 44px; height: 44px; background: #fff; border: 1px solid #c9c3b4; border-radius: 8px; backface-visibility: hidden; }
 .face-1 { transform: translateZ(22px); }
@@ -508,17 +512,16 @@ button:disabled { cursor: default; }
 .records p { margin: 8px 0 0; }
 
 /* Máy đang tính, chuyển lượt */
-/* Tới lượt máy: phủ xám nhẹ lên bàn, không chặn thao tác (ván chưa tới lượt người thì không có gì để chạm). */
 .center { position: relative; }
-.center::after { content: ''; position: absolute; inset: -4px; border-radius: 12px; pointer-events: none; z-index: 5; opacity: 0; transition: opacity .3s;
-  background: #8a8a8c; mix-blend-mode: saturation; }
-[data-botdim='on'] .center.bot-dim::after { opacity: .9; }
+/* Huy hiệu lượt: người hay máy đều như nhau, xoay theo chỗ ngồi vì nằm trong tên. */
+.seat.active .name::before { content: '▶'; display: inline-flex; align-items: center; justify-content: center; width: 1.4em; height: 1.4em; margin-right: 6px; border-radius: 50%; background: var(--seat); color: var(--ink); font-size: .75em; vertical-align: middle; animation: turn-pulse 1.2s ease-in-out infinite; }
+@keyframes turn-pulse { 50% { scale: 1.25; } }
 .thinking { position: fixed; z-index: 30; right: 6px; bottom: 6px; overflow: hidden; padding: 6px 10px 9px; border-radius: 99px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 700; white-space: nowrap; box-shadow: 0 4px 14px #0006; pointer-events: none; }
 .thinking .dots i { font-style: normal; animation: blink 1s infinite; }
 .thinking .dots i:nth-child(2) { animation-delay: .2s; }
 .thinking .dots i:nth-child(3) { animation-delay: .4s; }
 .thinking-bar { position: absolute; left: 0; bottom: 0; width: 100%; height: 3px; background: var(--gold); transform-origin: left; animation: fill var(--ms) linear both; }
-.turn-banner { position: fixed; z-index: 29; left: 0; right: 0; top: 42%; padding: 14px; background: #000c; color: #fff; font-family: var(--display); font-size: 24px; font-weight: 800; text-align: center; pointer-events: none; animation: banner 1.3s ease both; }
+.turn-banner { position: fixed; z-index: 29; top: 6px; left: 0; right: 0; width: fit-content; max-width: 80%; margin-inline: auto; padding: 6px 16px; border-radius: 99px; background: #000e; color: #fff; font-family: var(--display); font-size: 16px; font-weight: 800; text-align: center; pointer-events: none; animation: banner 1.3s ease both; }
 @keyframes blink { 50% { opacity: .2; } }
 @keyframes fill { from { transform: scaleX(0); } }
 @keyframes banner { 0% { opacity: 0; translate: -40px 0; } 15%, 80% { opacity: 1; translate: 0 0; } 100% { opacity: 0; translate: 40px 0; } }
@@ -533,8 +536,26 @@ button:disabled { cursor: default; }
 .heap.small { height: 64px; scale: .7; margin: -8px 0; }
 .trick figure { animation: throw .5s cubic-bezier(.2, .8, .3, 1); }
 .trick figure .playing-card, .trick figure .face-card { animation: none; }
-@media (prefers-reduced-motion: reduce) { .heap .laid, .trick figure, .turn-banner, .thinking .dots i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .heap .laid, .trick figure, .turn-banner, .seat.active .name::before, .thinking .dots i { animation: none; } }
 .heap-row { display: flex; gap: 2px; }
+/* Lá ném từ chỗ ngồi: đường bay do pile.tsx diễn, lá cũ sáng hơn để còn đọc được. */
+.heap .laid.thrown { animation: none; }
+.heap:has(.thrown) { z-index: 20; }
+.heap .laid.thrown:not(.top) { filter: brightness(.85); }
+.flip-back, .flying-back, .deck-back { width: 58px; height: 80px; border: 3px solid #fbf4e2; border-radius: 8px; background: repeating-linear-gradient(45deg, #35619c 0 5px, #2c4a75 5px 10px); box-shadow: 0 2px 6px #0007; }
+.flip-back { position: absolute; inset: 0; margin: auto; opacity: 0; pointer-events: none; }
+.piles { display: flex; align-items: center; justify-content: center; gap: 4px; max-width: 100%; }
+.piles .heap { flex: 0 1 150px; }
+.deck-back { position: relative; flex: none; }
+.flying-back { position: absolute; top: -3px; left: -3px; z-index: 20; pointer-events: none; }
+.pip-card { position: relative; display: flex; }
+.pip { position: absolute; top: 3px; left: 4px; z-index: 1; display: flex; font-size: 13px; font-weight: 800; color: #fbf4e2; -webkit-text-stroke: 3px #22160f; paint-order: stroke fill; pointer-events: none; }
+.pip .glyph { width: 15px; height: 15px; }
+.pip .num { font-size: 14px; }
+.said { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px 10px; border-radius: 99px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 800; animation: throw .3s ease-out; }
+.said i { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 2px; border-radius: 4px; border: 1px solid #22160f; font-style: normal; }
+.said .glyph { width: 13px; height: 13px; }
+.said .num { font-size: 12px; -webkit-text-stroke: 0; color: var(--ink); }
 
 /* Khung ván đúng một màn hình */
 .screen.game { height: 100dvh; min-height: 0; overflow: hidden; }
