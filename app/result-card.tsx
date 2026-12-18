@@ -101,7 +101,8 @@ export function ResultCards({ game, names, extra }: { game: string; names: Who; 
   const png = useRef<Blob | null>(null);
 
   const at = n % 4; // mỗi kiểu có bốn câu
-  const quip = quips(mascot, mood, calledOut(mood, names, n))[at]!;
+  const raw = quips(mascot, mood, calledOut(mood, names, n))[at]!;
+  const quip = raw.charAt(0).toLocaleUpperCase() + raw.slice(1); // "cả bàn" đứng đầu câu
   const title = headline(mood, names);
   const card = { game, mascot, mood, at, title, quip };
   const url = typeof location === 'undefined' ? '' : appUrl();

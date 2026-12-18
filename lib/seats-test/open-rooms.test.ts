@@ -86,6 +86,7 @@ const CASES: Case[] = [
   { game: LatGach, players: 3, next: byTurn(latGach), secret: (v) => hidden(v.bag) },
   { game: GhepDat, players: 3, next: byTurn(ghepDat), secret: (v) => hidden(v.bag) },
   { game: SacMau, players: 3, next: byTurn(sacMau), secret: (v, s) => hidden(v.deck) && others(v.hands as number[][], s).every(hidden) },
+  { game: SacMau, players: 2, next: byTurn(sacMau), secret: (v, s) => hidden(v.deck) && others(v.hands as number[][], s).every(hidden) },
   { game: BomHenGio, players: 3, next: byActor(bomActor, bom), secret: (v, s) => blank(v.deck) && others(v.hands as string[][], s).every(blank) },
   {
     game: DauSung, players: 4, next: byActor((s) => s.pending?.queue[0] ?? s.turn, dauSung),

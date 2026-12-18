@@ -89,7 +89,7 @@ export function Squeeze({ card, onOpen }: { card: number; onOpen?: () => void })
       onPointerUp={() => release(Math.hypot(...pull) > 45)}
       onPointerCancel={() => release(false)}
       onKeyDown={(e) => { if (e.key === 'Enter') onOpen?.(); }}>
-      <Card card={card} />
+      <span aria-hidden="true" style={{ display: 'contents' }}><Card card={card} /></span>
       <span className="playing-card back-side cover" style={{ transform: `translate(${pull[0]}px, ${pull[1]}px)` }} />
     </span>
   );
