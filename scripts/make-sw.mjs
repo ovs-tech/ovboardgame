@@ -5,6 +5,7 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const root = 'out';
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 const walk = (dir) =>
   readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
@@ -21,7 +22,8 @@ const urls = walk(root)
 
 writeFileSync(
   join(root, 'sw.js'),
-  `const CACHE = 'ovbg-${hash.digest('hex').slice(0, 10)}';
+  `const VERSION = '${version}';
+const CACHE ='ovbg-${hash.digest('hex').slice(0, 10)}';
 const URLS = ${JSON.stringify(urls)};
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(URLS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => clients.claim())));

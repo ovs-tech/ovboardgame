@@ -1,28 +1,21 @@
-// Kiểm tra bản mới: so tên cache của service worker đang chạy với sw.js trên mạng (tên đổi theo nội dung mỗi release).
+// Kiểm tra bản mới: so phiên bản của trang đang chạy với phiên bản ghi trong sw.js trên mạng.
+// Không nhìn vào tên cache trên máy: cache được tạo ngay khi bản mới bắt đầu tải, kể cả khi tải dở hay lỗi.
 export const CACHE_PREFIX = 'ovbg-';
 
-/** Lấy tên cache trong nội dung sw.js do `scripts/make-sw.mjs` sinh ra. */
-export function cacheOf(sw: string): string | null {
-  return /const CACHE = '(ovbg-[^']+)'/.exec(sw)?.[1] ?? null;
+/** Lấy phiên bản trong nội dung sw.js do `scripts/make-sw.mjs` sinh ra. */
+export function versionOf(sw: string): string | null {
+  return /const VERSION = '([^']+)'/.exec(sw)?.[1] ?? null;
 }
 
-export type Found = 'latest' | 'newer' | 'dev';
-
-/** `running`: các cache hiện có trên máy; `remote`: tên cache trong sw.js mới tải. */
-export function compare(running: string[], remote: string | null): Found {
-  if (!remote) return 'dev';
-  return running.includes(remote) ? 'latest' : 'newer';
-}
-
-export type Result = Found | 'offline';
+export type Result = 'latest' | 'newer' | 'offline' | 'dev';
 
 export async function checkUpdate(): Promise<Result> {
   if (process.env.NODE_ENV !== 'production' || !('serviceWorker' in navigator) || !('caches' in window)) return 'dev';
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_BASE_PATH ?? ''}/sw.js?t=${Date.now()}`, { cache: 'no-store' });
-    if (!res.ok) return 'offline';
-    const running = (await caches.keys()).filter((k) => k.startsWith(CACHE_PREFIX));
-    return compare(running, cacheOf(await res.text()));
+    const remote = res.ok ? versionOf(await res.text()) : null;
+    if (!remote) return 'offline';
+    return remote === process.env.NEXT_PUBLIC_VERSION ? 'latest' : 'newer';
   } catch {
     return 'offline';
   }
