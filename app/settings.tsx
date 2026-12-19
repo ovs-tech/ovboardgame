@@ -10,7 +10,7 @@ import { LANGS } from '../lib/i18n';
 import { chooseLang, useLang, useT } from '../lib/i18n/react';
 import { MOTION_KEY, pickSkin, saveSkin, SKIN_KEY, SKINS } from '../lib/skin/skin';
 import { applyLook, motionOn } from './skin';
-import { checkUpdate, forceUpdate, type Result } from '../lib/update/update';
+import { applyUpdate, checkUpdate, type Result } from '../lib/update/update';
 
 /** Một mục cài đặt: tên và giải thích bên trái, nút chỉnh bên phải. */
 function Row({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
@@ -96,19 +96,19 @@ function Language() {
 
 function Update() {
   const t = useT();
-  const [state, setState] = useState<Result | 'checking' | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<Result | 'checking' | 'loading' | 'failed' | null>(null);
   const check = () => { setState('checking'); checkUpdate().then(setState); };
-  const msg = { latest: 'set.update.latest', newer: 'set.update.newer', offline: 'set.update.offline', dev: 'set.update.dev', checking: 'set.update.checking' } as const;
+  const update = () => { setState('loading'); applyUpdate().then((ok) => { if (!ok) setState('failed'); }); };
+  const msg = { latest: 'set.update.latest', newer: 'set.update.newer', offline: 'set.update.offline', dev: 'set.update.dev', checking: 'set.update.checking', loading: 'set.update.loading', failed: 'set.update.failed' } as const;
   return (
     <>
       <Row label={t('set.update.version')} hint={state ? t(msg[state]) : undefined}>
         <strong>{process.env.NEXT_PUBLIC_VERSION ?? ''}</strong>
       </Row>
-      <button className="set-btn" disabled={state === 'checking' || busy} onClick={check}>{t('set.update.check')}</button>
-      {state === 'newer' && (
+      <button className="set-btn" disabled={state === 'checking' || state === 'loading'} onClick={check}>{t('set.update.check')}</button>
+      {(state === 'newer' || state === 'loading' || state === 'failed') && (
         <>
-          <button className="set-btn primary" disabled={busy} onClick={() => { setBusy(true); forceUpdate(); }}>{t('set.update.force')}</button>
+          <button className="set-btn primary" disabled={state === 'loading'} onClick={update}>{t('set.update.force')}</button>
           <small className="set-note">{t('set.update.hint')}</small>
         </>
       )}
