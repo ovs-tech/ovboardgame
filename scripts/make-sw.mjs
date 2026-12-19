@@ -1,5 +1,5 @@
-// Sau khi build: liệt kê toàn bộ file tĩnh để chơi được khi mất mạng.
-// Tên cache đổi theo nội dung nên mỗi release là một cache mới; `cache: 'reload'` để không lấy nhầm file cũ từ HTTP cache.
+// Sau khi build: liệt kê toàn bộ file tĩnh kèm mã hash để chơi được khi mất mạng.
+// Tên cache đổi theo nội dung nên mỗi release là một cache mới; cách tải và cập nhật nằm ở `sw-template.js`.
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
@@ -11,26 +11,20 @@ const walk = (dir) =>
     const p = join(dir, n);
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
+const sha1 = (data) => createHash('sha1').update(data).digest('hex');
 
-const hash = createHash('sha1');
-const urls = walk(root)
+const files = walk(root)
   .filter((f) => !f.endsWith('sw.js'))
-  .map((f) => {
-    hash.update(readFileSync(f));
-    return (process.env.BASE_PATH ?? '') + '/' + relative(root, f).split(sep).join('/').replace(/index\.html$/, '');
-  });
+  .map((f) => [
+    (process.env.BASE_PATH ?? '') + '/' + relative(root, f).split(sep).join('/').replace(/index\.html$/, ''),
+    sha1(readFileSync(f)),
+  ]);
 
 writeFileSync(
   join(root, 'sw.js'),
   `const VERSION = '${version}';
-const CACHE ='ovbg-${hash.digest('hex').slice(0, 10)}';
-const URLS = ${JSON.stringify(urls)};
-self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(URLS.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())));
-self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => clients.claim())));
-self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
-  e.respondWith(caches.open(CACHE).then((c) => c.match(e.request, { ignoreSearch: true })).then((hit) => hit || fetch(e.request)));
-});
-`,
+const CACHE = 'ovbg-${sha1(JSON.stringify(files)).slice(0, 10)}';
+const FILES = ${JSON.stringify(files)};
+${readFileSync(new URL('./sw-template.js', import.meta.url), 'utf8')}`,
 );
-console.log(`sw.js: ${urls.length} file`);
+console.log(`sw.js: ${files.length} file`);
