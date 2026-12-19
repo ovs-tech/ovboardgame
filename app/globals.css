@@ -277,7 +277,7 @@ input.pull-tab { width: 200px; user-select: text; }
 .primary-btn.open { align-self: flex-end; font-size: 28px; padding: 14px 56px; }
 
 /* Tờ hướng dẫn */
-.sheet-back { position: fixed; inset: 0; z-index: 10; overflow: auto; padding: 8px 12px 24px; display: flex; flex-direction: column; align-items: center; background: #2a1d16f2; }
+.sheet-back { position: fixed; inset: 0; z-index: 22; overflow: auto; padding: 8px 12px 24px; display: flex; flex-direction: column; align-items: center; background: #2a1d16f2; }
 .sheet-close { align-self: flex-start; color: var(--paper); font-size: 18px; }
 .sheet { width: min(100%, 760px); display: flex; flex-direction: column; gap: 20px; padding: clamp(20px, 5vw, 48px); background: #fffaf0; color: var(--ink); box-shadow: 0 30px 60px rgba(0,0,0,.55); }
 .sheet h2 { font-size: clamp(24px, 5vw, 36px); color: var(--accent); text-align: center; }
