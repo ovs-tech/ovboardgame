@@ -459,6 +459,21 @@ const ART: Record<string, () => ReactNode> = {
       <Title lines={['ĐẢO', 'KHAI HOANG']} x={214} y={42} size={32} anchor="end" />
     </>
   ),
+  'lap-ban': () => (
+    <>
+      <rect width="230" height="290" fill={NIGHT} />
+      <circle cx="170" cy="62" r="26" fill={GOLD} {...line} />
+      <path d="M-4 200L58 104L92 150L136 76L186 160L204 130L236 200V290H-4Z" fill={INDIGO} {...line} />
+      <path d="M136 76L116 108L130 104L138 120L150 104L160 112Z" fill={CREAM} {...line} />
+      {[[40, 232], [92, 246], [146, 236], [190, 250]].map(([x, y], i) => (
+        <path key={i} d={`M${x! - 22} ${y}l11-19h22l11 19l-11 19h-22z`} fill={['#d9b84a', LEAF, '#8a8f99', SKY][i]} {...line} />
+      ))}
+      <path d="M72 196v-30l14-14l14 14v30z" fill={CREAM} {...line} /><path d="M66 168l20-20l20 20z" fill={RED} {...line} />
+      <path d="M136 76V48" {...line} /><path d="M136 48l26 8l-26 10z" fill={RED} {...line} />
+      <Pawn x={176} y={214} fill={RED} s={0.9} />
+      <Title lines={['LẬP BẢN']} y={44} size={40} fill={GOLD} />
+    </>
+  ),
   'ky-quan': () => (
     <>
       <rect width="230" height="290" fill="#e59a57" />

@@ -36,6 +36,7 @@ export const maSoiTeam = (winner: string): string | undefined => ({
 export function pointsOf(slug: string, s: Any, count: number): number[] | null {
   const each = (of: (p: number) => number) => Array.from({ length: count }, (_, p) => of(p));
   switch (slug) {
+    case 'lap-ban': return each((p) => s.players[p].stars.length);
     case 'dao-hoang': return each((p) => islandPoints(s as Parameters<typeof islandPoints>[0], p, true));
     case 'ky-quan': return each((p) => score(s as Parameters<typeof score>[0], p).total);
     case 'song-thanh': return each((p) => duoScore(s as Parameters<typeof duoScore>[0], p).total);

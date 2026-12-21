@@ -14,6 +14,7 @@ export function detailOf(slug: string, s: Any, p: number): string {
   const cards = (n: number) => tr('{0} lá', n);
   switch (slug) {
     case 'ti-phu': return s.out[p] ? tr('phá sản') : tr('tiền {0} · tài sản {1}', s.money[p], assets(s as Parameters<typeof assets>[0], p));
+    case 'lap-ban': return tr('{0} sao · {1} xu', s.players[p].stars.length, s.players[p].xu);
     case 'dao-hoang': return pts(points(s as Parameters<typeof points>[0], p, true));
     case 'ky-quan': return pts(score(s as Parameters<typeof score>[0], p).total);
     case 'song-thanh': return pts(duoScore(s as Parameters<typeof duoScore>[0], p).total);

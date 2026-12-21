@@ -29,6 +29,8 @@ import { bot as kyQuan } from '../ky-quan/bot.ts';
 import { KyQuan } from '../ky-quan/game.ts';
 import { bot as songThanh } from '../song-thanh/bot.ts';
 import { SongThanh } from '../song-thanh/game.ts';
+import { actor as lapActor, bot as lapBan } from '../lap-ban/bot.ts';
+import { LapBan } from '../lap-ban/game.ts';
 import { bot as latGach } from '../lat-gach/bot.ts';
 import { LatGach } from '../lat-gach/game.ts';
 import { bot as mamCom } from '../mam-com/bot.ts';
@@ -117,6 +119,7 @@ const CASES: Case[] = [
     game: DaoHoang, players: 3, next: byActor(daoActor, dao), steps: 1500,
     secret: (v, s) => others(v.players as Any[], s).every((p) => blank(p.devs) && blank(p.fresh) && p.res.slice(1).every((n: number) => n === 0)) && blank(v.devs),
   },
+  { game: LapBan, players: 3, next: byActor(lapActor, lapBan), steps: 1500 },
   { game: ThoNgoc, players: 3, next: byTurn(thoNgoc), secret: (v, s) => (v.decks as number[][]).every(hidden) && others(v.players as Any[], s).every((p) => hidden(p.held)) },
   {
     // Không có bot: lấy lá đầu tiên đi được.

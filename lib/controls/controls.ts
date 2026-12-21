@@ -37,6 +37,7 @@ export const GESTURES: Record<string, Gesture[]> = {
   'tranh-mong': ['tap'],
   'ghep-dat': ['tap'],
   'dao-hoang': ['peek', 'tap'],
+  'lap-ban': ['tap'],
   'ky-quan': ['peek', 'tap'],
   'song-thanh': ['tap'],
   'mam-com': ['peek', 'tap'],

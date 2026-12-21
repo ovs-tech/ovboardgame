@@ -149,6 +149,11 @@ export const GAME_TEXT: Record<string, Record<Exclude<Lang, 'vi'>, Words>> = {
     zh: { name: '双城', about: '两座城竞赛：取牌、建奇观、守边界、集学识。' },
     ja: { name: '双子の街', about: '二つの街が競う。カードを取り、不思議を建て、国境を守り、学問を集める。' },
   },
+  'lap-ban': {
+    en: { name: 'Highland Clans', about: 'Pick a column, found your village in the mountains, win six stars.' },
+    zh: { name: '立寨', about: '选一列行动，在山区立寨，先得六颗星。' },
+    ja: { name: '山の里づくり', about: '行動の列を選び、山に里を築き、星6つを目指す。' },
+  },
   'ky-quan': {
     en: { name: 'Seven Wonders', about: 'Pick a card, pass the rest, build your wonder.' },
     zh: { name: '奇观', about: '选一张牌，把剩下的传给下家，建造奇观。' },
