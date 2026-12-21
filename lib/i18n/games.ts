@@ -144,6 +144,11 @@ export const GAME_TEXT: Record<string, Record<Exclude<Lang, 'vi'>, Words>> = {
     zh: { name: '开拓岛屿', about: '收集资源，修路，建村。' },
     ja: { name: '開拓の島', about: '資源を集め、道を作り、村を建てる。' },
   },
+  'song-thanh': {
+    en: { name: 'Twin Cities', about: 'Two cities race: take cards, raise wonders, hold the border, gather learning.' },
+    zh: { name: '双城', about: '两座城竞赛：取牌、建奇观、守边界、集学识。' },
+    ja: { name: '双子の街', about: '二つの街が競う。カードを取り、不思議を建て、国境を守り、学問を集める。' },
+  },
   'ky-quan': {
     en: { name: 'Seven Wonders', about: 'Pick a card, pass the rest, build your wonder.' },
     zh: { name: '奇观', about: '选一张牌，把剩下的传给下家，建造奇观。' },

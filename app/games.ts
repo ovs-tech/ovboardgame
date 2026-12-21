@@ -42,6 +42,7 @@ export const GAMES: GameInfo[] = [
   { slug: 'tranh-mong', name: 'Tranh mộng', min: 3, max: 6, color: PLUM, icon: '🎨', about: 'Kể một câu cho bức tranh, đoán ý nhau.', time: '20–30 phút' },
   { slug: 'ghep-dat', name: 'Ghép đất', min: 2, max: 5, color: GREEN, icon: '🗺️', about: 'Ghép mảnh thành bản đồ, cắm người giữ đất.', time: '25–45 phút' },
   { slug: 'dao-hoang', name: 'Đảo khai hoang', min: 2, max: 4, color: TEAL, icon: '🏝️', about: 'Gom tài nguyên, mở đường, dựng làng.', time: '40–75 phút', outOfTurn: true },
+  { slug: 'song-thanh', name: 'Song Thành', min: 2, max: 2, color: INDIGO, icon: '🏯', about: 'Hai thành phố đua nhau: lấy lá, dựng kỳ quan, giữ biên, gom học thuật.', time: '20–30 phút', added: '2026-12-21' },
   { slug: 'ky-quan', name: 'Kỳ quan', min: 3, max: 6, color: OCHRE, icon: '🏛️', about: 'Chọn một lá, chuyền phần còn lại, dựng kỳ quan.', time: '30–45 phút' },
   { slug: 'mam-com', name: 'Mâm cơm nhà', min: 2, max: 5, color: GREEN, icon: '🍚', about: 'Gắp món, chuyền mâm, dọn đủ bữa.', time: '10–15 phút' },
   { slug: 'pho-cho', name: 'Phố chợ', min: 2, max: 4, color: OCHRE, icon: '🏮', about: 'Mua rẻ bán đắt, giao đơn cho khách.', time: '15–25 phút' },

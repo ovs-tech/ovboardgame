@@ -476,6 +476,22 @@ const ART: Record<string, () => ReactNode> = {
       <Title lines={['KỲ QUAN']} y={42} size={42} />
     </>
   ),
+  'song-thanh': () => (
+    <>
+      <rect width="230" height="290" fill="#c9d9e0" />
+      <circle cx="115" cy="86" r="46" fill={GOLD} />
+      <path d="M0 200Q60 150 115 190Q170 150 230 200V290H0Z" fill={LEAF} {...line} />
+      {[[24, 160, RED], [128, 160, INDIGO]].map(([x, y, c]) => (
+        <g key={String(x)}>
+          <rect x={x as number} y={y as number} width="78" height="64" fill={c as string} {...line} />
+          <path d={`M${(x as number) - 8} ${y}L${(x as number) + 39} ${(y as number) - 34}L${(x as number) + 86} ${y}Z`} fill={CREAM} {...line} />
+          <rect x={(x as number) + 28} y={(y as number) + 28} width="22" height="36" fill={INK} />
+        </g>
+      ))}
+      <path d="M104 214h22" {...line} /><path d="M110 206l-8 8l8 8M120 206l8 8l-8 8" fill="none" {...line} />
+      <Title lines={['SONG', 'THÀNH']} y={42} size={36} />
+    </>
+  ),
   'mam-com': () => (
     <>
       <rect width="230" height="290" fill={LEAF} />

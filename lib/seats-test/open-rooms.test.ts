@@ -27,6 +27,8 @@ import { bot as giuAi } from '../giu-ai/bot.ts';
 import { GiuAi } from '../giu-ai/game.ts';
 import { bot as kyQuan } from '../ky-quan/bot.ts';
 import { KyQuan } from '../ky-quan/game.ts';
+import { bot as songThanh } from '../song-thanh/bot.ts';
+import { SongThanh } from '../song-thanh/game.ts';
 import { bot as latGach } from '../lat-gach/bot.ts';
 import { LatGach } from '../lat-gach/game.ts';
 import { bot as mamCom } from '../mam-com/bot.ts';
@@ -97,6 +99,7 @@ const CASES: Case[] = [
   { game: TruYeu, players: 3, next: byActor((s) => yeuActor(s)!, yeu), secret: (v) => hidden(v.pool) && (v.decks as number[][]).every(hidden) && (v.beasts as number[][]).every(hidden) },
   { game: ThapDen, players: 3, next: byTurn(thapDen), secret: (v, s) => others(v.hands as number[][], s).every(hidden) },
   { game: Caro, players: 2, next: byTurn(caro) },
+  { game: SongThanh, players: 2, next: byTurn(songThanh), steps: 80 },
   {
     // Hai bên xếp thuyền cùng lúc; máy xếp thay rồi bắn. Ghế kia chỉ thấy ô thuyền đã bị bắn trúng.
     game: BanThuyen, players: 2,
