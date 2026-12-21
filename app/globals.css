@@ -22,7 +22,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 @keyframes shake { 25% { transform: translate(-5px, 3px) rotate(-14deg); } 75% { transform: translate(5px, -3px) rotate(14deg); } }
 @media (prefers-reduced-motion: reduce) { .hop { animation: none; } }
 .horse[role='button'] { cursor: pointer; }
-.halo { fill: none; stroke: var(--ink); stroke-width: .12; stroke-dasharray: .3 .18; animation: spin 3s linear infinite; }
+.halo { fill: none; stroke: var(--ink); stroke-width: .12; stroke-dasharray: .3 .18; transform-box: fill-box; transform-origin: center; animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Cờ vua, cờ tướng */
@@ -749,7 +749,7 @@ button:disabled { cursor: default; }
 .ng-role.ng-back { background: repeating-conic-gradient(#23466b 0 25%, #2c5480 0 50%) 0 0 / 12px 12px; color: #f6e9c9; }
 .ng-role .glyph { width: 64px; height: 64px; }
 .ng-player { position: relative; }
-.ng-player .glyph { position: absolute; top: 2px; left: 3px; width: 22px; height: 22px; }
+.ng-player .glyph { position: absolute; top: -11px; left: -7px; width: 22px; height: 22px; }
 .ng-hand { display: flex; justify-content: center; gap: 14px; }
 .ng-hand .face-card { width: 92px; min-height: 108px; }
 .ng-hand .face-card b { min-height: 72px; }
