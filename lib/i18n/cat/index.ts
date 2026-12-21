@@ -15,6 +15,7 @@ import c_ghep_dat from './ghep-dat';
 import c_giu_ai from './giu-ai';
 import c_ky_quan from './ky-quan';
 import c_lap_ban from './lap-ban';
+import c_lang_nghe from './lang-nghe';
 import c_lat_gach from './lat-gach';
 import c_lieng from './lieng';
 import c_lo_to from './lo-to';
