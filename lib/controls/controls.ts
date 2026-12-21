@@ -41,6 +41,7 @@ export const GESTURES: Record<string, Gesture[]> = {
   'ky-quan': ['peek', 'tap'],
   'song-thanh': ['tap'],
   'cho-noi': ['tap'],
+  'lang-nghe': ['peek', 'tap'],
   'mam-com': ['peek', 'tap'],
   'pho-cho': ['tap'],
   'giu-ai': ['peek', 'tap'],

@@ -33,6 +33,8 @@ import { bot as songThanh } from '../song-thanh/bot.ts';
 import { SongThanh } from '../song-thanh/game.ts';
 import { actor as lapActor, bot as lapBan } from '../lap-ban/bot.ts';
 import { LapBan } from '../lap-ban/game.ts';
+import { bot as langNghe } from '../lang-nghe/bot.ts';
+import { LangNghe } from '../lang-nghe/game.ts';
 import { bot as latGach } from '../lat-gach/bot.ts';
 import { LatGach } from '../lat-gach/game.ts';
 import { bot as mamCom } from '../mam-com/bot.ts';
@@ -100,6 +102,7 @@ const CASES: Case[] = [
     secret: (v, s) => blank(v.deck) && others(v.players as Any[], s).every((p) => blank(p.hand) && ['an', 'canhsat', p.life ? 'canhsat' : p.role].includes(p.role)),
   },
   { game: KyQuan, players: 3, next: byTurn(kyQuan), secret: (v, s) => others(v.hands as number[][], s).every(hidden) && others(v.choices as Any[], s).every((c) => !c || c.card === -1) },
+  { game: LangNghe, players: 3, next: byTurn(langNghe), steps: 600, secret: (v, s) => hidden(v.pile) && others(v.players as Any[], s).every((p) => hidden(p.hand) && hidden(p.deck)) },
   { game: MamCom, players: 3, next: byTurn(mamCom), secret: (v, s) => hidden(v.bag) && others(v.hands as number[][], s).every(hidden) && others(v.picks as Any[], s).every((d) => d === null || d === -1) },
   { game: TruYeu, players: 3, next: byActor((s) => yeuActor(s)!, yeu), secret: (v) => hidden(v.pool) && (v.decks as number[][]).every(hidden) && (v.beasts as number[][]).every(hidden) },
   { game: ThapDen, players: 3, next: byTurn(thapDen), secret: (v, s) => others(v.hands as number[][], s).every(hidden) },

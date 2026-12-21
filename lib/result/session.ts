@@ -4,6 +4,7 @@ import { tr } from '../i18n/index.ts';
 import { score as choNoi } from '../cho-noi/rules.ts';
 import { score } from '../ky-quan/rules.ts';
 import { score as duoScore } from '../song-thanh/rules.ts';
+import { points as langNgheVp } from '../lang-nghe/rules.ts';
 import { named, who } from '../names.ts';
 import { resultOf } from './result.ts';
 
@@ -42,6 +43,7 @@ export function pointsOf(slug: string, s: Any, count: number): number[] | null {
     case 'ky-quan': return each((p) => score(s as Parameters<typeof score>[0], p).total);
     case 'song-thanh': return each((p) => duoScore(s as Parameters<typeof duoScore>[0], p).total);
     case 'cho-noi': return each((p) => choNoi(s as Parameters<typeof choNoi>[0], p).total);
+    case 'lang-nghe': return each((p) => langNgheVp(s as Parameters<typeof langNgheVp>[0], p));
     case 'lat-gach': return each((p) => s.boards[p].score);
     case 'tho-ngoc': return each((p) => s.players[p].points);
     case 'o-an-quan': return each((p) => s.score[p]);

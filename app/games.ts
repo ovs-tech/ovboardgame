@@ -46,6 +46,7 @@ export const GAMES: GameInfo[] = [
   { slug: 'lap-ban', name: 'Lập bản', min: 2, max: 4, color: INDIGO, icon: '⛰️', about: 'Chọn cột việc, lập bản trên núi, giành sáu sao.', time: '30–50 phút', outOfTurn: true, added: '2026-12-21' },
   { slug: 'ky-quan', name: 'Kỳ quan', min: 3, max: 6, color: OCHRE, icon: '🏛️', about: 'Chọn một lá, chuyền phần còn lại, dựng kỳ quan.', time: '30–45 phút' },
   { slug: 'cho-noi', name: 'Chợ nổi', min: 2, max: 4, color: TEAL, icon: '⛵', about: 'Chèo ghe dọc sông, dựng sạp, mua bài, hầu thần.', time: '30–45 phút', added: '2026-12-21' },
+  { slug: 'lang-nghe', name: 'Làng nghề', min: 2, max: 4, color: TEAL, icon: '🏺', about: 'Đặt thợ vào ô, mua bài vào bộ, tranh thanh danh ba làng.', time: '30–45 phút', added: '2026-12-21' },
   { slug: 'mam-com', name: 'Mâm cơm nhà', min: 2, max: 5, color: GREEN, icon: '🍚', about: 'Gắp món, chuyền mâm, dọn đủ bữa.', time: '10–15 phút' },
   { slug: 'pho-cho', name: 'Phố chợ', min: 2, max: 4, color: OCHRE, icon: '🏮', about: 'Mua rẻ bán đắt, giao đơn cho khách.', time: '15–25 phút' },
   { slug: 'giu-ai', name: 'Giữ ải', min: 2, max: 2, color: RED, icon: '🏯', about: 'Điều quân giành bảy cửa ải.', time: '10–20 phút' },

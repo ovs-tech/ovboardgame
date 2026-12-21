@@ -154,6 +154,11 @@ export const GAME_TEXT: Record<string, Record<Exclude<Lang, 'vi'>, Words>> = {
     zh: { name: '立寨', about: '选一列行动，在山区立寨，先得六颗星。' },
     ja: { name: '山の里づくり', about: '行動の列を選び、山に里を築き、星6つを目指す。' },
   },
+  'lang-nghe': {
+    en: { name: 'Village Crafts', about: 'Place workers, build your deck, win renown among three villages.' },
+    zh: { name: '手艺村', about: '派工匠占位，充实牌组，在三个村子里争声望。' },
+    ja: { name: '職人の里', about: '職人を置き、山札を育て、三つの里で名声を競う。' },
+  },
   'ky-quan': {
     en: { name: 'Seven Wonders', about: 'Pick a card, pass the rest, build your wonder.' },
     zh: { name: '奇观', about: '选一张牌，把剩下的传给下家，建造奇观。' },

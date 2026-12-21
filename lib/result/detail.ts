@@ -5,6 +5,7 @@ import { tr } from '../i18n/index.ts';
 import { score as choNoi } from '../cho-noi/rules.ts';
 import { score } from '../ky-quan/rules.ts';
 import { score as duoScore } from '../song-thanh/rules.ts';
+import { points as langNgheVp } from '../lang-nghe/rules.ts';
 import { assets } from '../ti-phu/rules.ts';
 
 type Any = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -20,6 +21,7 @@ export function detailOf(slug: string, s: Any, p: number): string {
     case 'ky-quan': return pts(score(s as Parameters<typeof score>[0], p).total);
     case 'song-thanh': return pts(duoScore(s as Parameters<typeof duoScore>[0], p).total);
     case 'cho-noi': return pts(choNoi(s as Parameters<typeof choNoi>[0], p).total);
+    case 'lang-nghe': return pts(langNgheVp(s as Parameters<typeof langNgheVp>[0], p));
     case 'lat-gach': return pts(s.boards[p].score);
     case 'tho-ngoc': return pts(s.players[p].points);
     case 'o-an-quan': return pts(s.score[p]);

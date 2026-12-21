@@ -521,6 +521,24 @@ const ART: Record<string, () => ReactNode> = {
       <Title lines={['CHỢ NỔI']} y={46} size={46} fill={GOLD} />
     </>
   ),
+  'lang-nghe': () => (
+    <>
+      <rect width="230" height="290" fill="#2d8a8f" />
+      <circle cx="170" cy="86" r="30" fill={GOLD} {...line} />
+      <path d="M0 214Q60 172 120 204T230 190V290H0Z" fill={LEAF} {...line} />
+      <path d="M26 222h30v-26l-15-18l-15 18z" fill={CREAM} {...line} /><path d="M20 198l21-24l21 24z" fill={RED} {...line} />
+      <g transform="translate(112 168)">
+        <path d="M-30-30h60q0 6-6 10q26 22 6 58q-6 14-30 14t-30-14q-20-36 6-58q-6-4-6-10Z" fill="#c96d43" {...line} />
+        <path d="M-24-4Q0 8 24-4M-26 14Q0 28 26 14" fill="none" stroke={CREAM} strokeWidth="4" />
+      </g>
+      <g transform="translate(184 214)">
+        <rect x="-26" y="-34" width="52" height="40" fill={PLUM} {...line} />
+        <path d="M-26-20Q0-10 26-20M-26-6Q0 4 26-6" fill="none" stroke={PINK} strokeWidth="4" />
+      </g>
+      <path d="M0 262H230V290H0Z" fill={INDIGO} {...line} />
+      <Title lines={['LÀNG', 'NGHỀ']} y={42} size={40} />
+    </>
+  ),
   'mam-com': () => (
     <>
       <rect width="230" height="290" fill={LEAF} />

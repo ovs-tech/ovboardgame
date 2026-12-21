@@ -74,7 +74,7 @@ export function subKey(date: Date): Key {
 // Tính chất từng hộp: dễ vào, vui cả bàn, cần động não; dịp lễ nào hợp hộp nào.
 const EASY = ['ca-ngua', 'tien-len', 'bai-cao', 'xi-lat', 'lo-to', 'rut-go', 'sac-mau', 'mam-com', 'o-an-quan', 'cat-te'];
 const PARTY = ['ma-soi', 'noi-gian', 'bom-hen-gio', 'dau-sung', 'mat-danh', 'tranh-mong', 'lo-to', 'bai-cao', 'rut-go', 'sac-mau'];
-const BRAIN = ['co-vua', 'co-tuong', 'giu-ai', 'mat-tham', 'ghep-dat', 'tho-ngoc', 'lat-gach', 'ky-quan', 'song-thanh', 'pho-cho', 'thap-den', 'dao-hoang', 'tru-yeu', 'cho-noi', 'lap-ban'];
+const BRAIN = ['co-vua', 'co-tuong', 'giu-ai', 'mat-tham', 'ghep-dat', 'tho-ngoc', 'lat-gach', 'ky-quan', 'song-thanh', 'pho-cho', 'thap-den', 'dao-hoang', 'tru-yeu', 'lang-nghe', 'cho-noi', 'lap-ban'];
 const HOLIDAY: Record<Special, string[]> = {
   tet: ['bai-cao', 'lo-to', 'o-an-quan', 'ca-ngua', 'xi-to', 'lieng', 'cat-te', 'ti-phu', 'phom', 'tien-len'],
   trungthu: ['o-an-quan', 'rut-go', 'lo-to', 'mam-com', 'ca-ngua', 'tranh-mong'],
