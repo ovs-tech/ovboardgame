@@ -144,10 +144,30 @@ export const GAME_TEXT: Record<string, Record<Exclude<Lang, 'vi'>, Words>> = {
     zh: { name: '开拓岛屿', about: '收集资源，修路，建村。' },
     ja: { name: '開拓の島', about: '資源を集め、道を作り、村を建てる。' },
   },
+  'song-thanh': {
+    en: { name: 'Twin Cities', about: 'Two cities race: take cards, raise wonders, hold the border, gather learning.' },
+    zh: { name: '双城', about: '两座城竞赛：取牌、建奇观、守边界、集学识。' },
+    ja: { name: '双子の街', about: '二つの街が競う。カードを取り、不思議を建て、国境を守り、学問を集める。' },
+  },
+  'lap-ban': {
+    en: { name: 'Highland Clans', about: 'Pick a column, found your village in the mountains, win six stars.' },
+    zh: { name: '立寨', about: '选一列行动，在山区立寨，先得六颗星。' },
+    ja: { name: '山の里づくり', about: '行動の列を選び、山に里を築き、星6つを目指す。' },
+  },
+  'lang-nghe': {
+    en: { name: 'Village Crafts', about: 'Place workers, build your deck, win renown among three villages.' },
+    zh: { name: '手艺村', about: '派工匠占位，充实牌组，在三个村子里争声望。' },
+    ja: { name: '職人の里', about: '職人を置き、山札を育て、三つの里で名声を競う。' },
+  },
   'ky-quan': {
     en: { name: 'Seven Wonders', about: 'Pick a card, pass the rest, build your wonder.' },
     zh: { name: '奇观', about: '选一张牌，把剩下的传给下家，建造奇观。' },
     ja: { name: '七不思議', about: '1枚選び、残りを回して、不思議を建てる。' },
+  },
+  'cho-noi': {
+    en: { name: 'Floating Market', about: 'Row along the river, set up stalls, buy cards, honour the gods.' },
+    zh: { name: '水上集市', about: '沿河划船，搭摊位，买牌，敬神。' },
+    ja: { name: '水上マーケット', about: '川に沿って舟をこぎ、屋台を建て、カードを買い、神に仕える。' },
   },
   'mam-com': {
     en: { name: 'Family Meal', about: 'Pick dishes, pass the tray, set a full meal.' },

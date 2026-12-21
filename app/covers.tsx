@@ -459,6 +459,21 @@ const ART: Record<string, () => ReactNode> = {
       <Title lines={['ĐẢO', 'KHAI HOANG']} x={214} y={42} size={32} anchor="end" />
     </>
   ),
+  'lap-ban': () => (
+    <>
+      <rect width="230" height="290" fill={NIGHT} />
+      <circle cx="170" cy="62" r="26" fill={GOLD} {...line} />
+      <path d="M-4 200L58 104L92 150L136 76L186 160L204 130L236 200V290H-4Z" fill={INDIGO} {...line} />
+      <path d="M136 76L116 108L130 104L138 120L150 104L160 112Z" fill={CREAM} {...line} />
+      {[[40, 232], [92, 246], [146, 236], [190, 250]].map(([x, y], i) => (
+        <path key={i} d={`M${x! - 22} ${y}l11-19h22l11 19l-11 19h-22z`} fill={['#d9b84a', LEAF, '#8a8f99', SKY][i]} {...line} />
+      ))}
+      <path d="M72 196v-30l14-14l14 14v30z" fill={CREAM} {...line} /><path d="M66 168l20-20l20 20z" fill={RED} {...line} />
+      <path d="M136 76V48" {...line} /><path d="M136 48l26 8l-26 10z" fill={RED} {...line} />
+      <Pawn x={176} y={214} fill={RED} s={0.9} />
+      <Title lines={['LẬP BẢN']} y={44} size={40} fill={GOLD} />
+    </>
+  ),
   'ky-quan': () => (
     <>
       <rect width="230" height="290" fill="#e59a57" />
@@ -474,6 +489,54 @@ const ART: Record<string, () => ReactNode> = {
       <path d="M0 260H230V290H0Z" fill={INDIGO} {...line} />
       <path d="M178 72l8 16l18 2l-13 12l4 18l-17-9" fill="none" {...line} />
       <Title lines={['KỲ QUAN']} y={42} size={42} />
+    </>
+  ),
+  'song-thanh': () => (
+    <>
+      <rect width="230" height="290" fill="#c9d9e0" />
+      <circle cx="115" cy="86" r="46" fill={GOLD} />
+      <path d="M0 200Q60 150 115 190Q170 150 230 200V290H0Z" fill={LEAF} {...line} />
+      {[[24, 160, RED], [128, 160, INDIGO]].map(([x, y, c]) => (
+        <g key={String(x)}>
+          <rect x={x as number} y={y as number} width="78" height="64" fill={c as string} {...line} />
+          <path d={`M${(x as number) - 8} ${y}L${(x as number) + 39} ${(y as number) - 34}L${(x as number) + 86} ${y}Z`} fill={CREAM} {...line} />
+          <rect x={(x as number) + 28} y={(y as number) + 28} width="22" height="36" fill={INK} />
+        </g>
+      ))}
+      <path d="M104 214h22" {...line} /><path d="M110 206l-8 8l8 8M120 206l8 8l-8 8" fill="none" {...line} />
+      <Title lines={['SONG', 'THÀNH']} y={42} size={36} />
+    </>
+  ),
+  'cho-noi': () => (
+    <>
+      <rect width="230" height="290" fill={SKY} />
+      <circle cx="170" cy="86" r="44" fill={GOLD} {...line} />
+      {range(5).map((i) => <path key={i} d={`M-10 ${186 + i * 24}q15-10 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0`} fill={i % 2 ? TEAL : INDIGO} {...line} />)}
+      <path d="M115 60V176" {...line} />
+      <path d="M115 62l46 14l-46 14z" fill={RED} {...line} />
+      {[[38, LEAF], [74, GOLD], [154, PINK], [190, CREAM]].map(([x, c]) => <g key={x as number}><path d={`M${x} 176V196`} {...line} /><circle cx={x as number} cy="210" r="14" fill={c as string} {...line} /></g>)}
+      <path d="M26 196H204L182 236H48Z" fill="#8a5a34" {...line} />
+      <path d="M62 196Q115 150 168 196Z" fill={CREAM} {...line} />
+      <path d="M0 262H230V290H0Z" fill={INDIGO} {...line} />
+      <Title lines={['CHỢ NỔI']} y={46} size={46} fill={GOLD} />
+    </>
+  ),
+  'lang-nghe': () => (
+    <>
+      <rect width="230" height="290" fill="#2d8a8f" />
+      <circle cx="170" cy="86" r="30" fill={GOLD} {...line} />
+      <path d="M0 214Q60 172 120 204T230 190V290H0Z" fill={LEAF} {...line} />
+      <path d="M26 222h30v-26l-15-18l-15 18z" fill={CREAM} {...line} /><path d="M20 198l21-24l21 24z" fill={RED} {...line} />
+      <g transform="translate(112 168)">
+        <path d="M-30-30h60q0 6-6 10q26 22 6 58q-6 14-30 14t-30-14q-20-36 6-58q-6-4-6-10Z" fill="#c96d43" {...line} />
+        <path d="M-24-4Q0 8 24-4M-26 14Q0 28 26 14" fill="none" stroke={CREAM} strokeWidth="4" />
+      </g>
+      <g transform="translate(184 214)">
+        <rect x="-26" y="-34" width="52" height="40" fill={PLUM} {...line} />
+        <path d="M-26-20Q0-10 26-20M-26-6Q0 4 26-6" fill="none" stroke={PINK} strokeWidth="4" />
+      </g>
+      <path d="M0 262H230V290H0Z" fill={INDIGO} {...line} />
+      <Title lines={['LÀNG', 'NGHỀ']} y={42} size={40} />
     </>
   ),
   'mam-com': () => (

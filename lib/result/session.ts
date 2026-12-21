@@ -1,7 +1,10 @@
 // Sổ điểm của một lượt chơi: gộp các ván liên tiếp ở cùng một bàn, chỉ lưu trong máy này.
 import { points as islandPoints } from '../dao-hoang/rules.ts';
 import { tr } from '../i18n/index.ts';
+import { score as choNoi } from '../cho-noi/rules.ts';
 import { score } from '../ky-quan/rules.ts';
+import { score as duoScore } from '../song-thanh/rules.ts';
+import { points as langNgheVp } from '../lang-nghe/rules.ts';
 import { named, who } from '../names.ts';
 import { resultOf } from './result.ts';
 
@@ -35,8 +38,12 @@ export const maSoiTeam = (winner: string): string | undefined => ({
 export function pointsOf(slug: string, s: Any, count: number): number[] | null {
   const each = (of: (p: number) => number) => Array.from({ length: count }, (_, p) => of(p));
   switch (slug) {
+    case 'lap-ban': return each((p) => s.players[p].stars.length);
     case 'dao-hoang': return each((p) => islandPoints(s as Parameters<typeof islandPoints>[0], p, true));
     case 'ky-quan': return each((p) => score(s as Parameters<typeof score>[0], p).total);
+    case 'song-thanh': return each((p) => duoScore(s as Parameters<typeof duoScore>[0], p).total);
+    case 'cho-noi': return each((p) => choNoi(s as Parameters<typeof choNoi>[0], p).total);
+    case 'lang-nghe': return each((p) => langNgheVp(s as Parameters<typeof langNgheVp>[0], p));
     case 'lat-gach': return each((p) => s.boards[p].score);
     case 'tho-ngoc': return each((p) => s.players[p].points);
     case 'o-an-quan': return each((p) => s.score[p]);

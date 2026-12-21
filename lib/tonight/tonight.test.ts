@@ -10,6 +10,7 @@ const G: Candidate[] = [
   { slug: 'tien-len', min: 2, max: 4, time: '5–10 phút' },
   { slug: 'ti-phu', min: 2, max: 4, time: '20–40 phút' },
   { slug: 'dao-hoang', min: 2, max: 4, time: '40–75 phút' },
+  { slug: 'lap-ban', min: 2, max: 4, time: '30–50 phút' },
   { slug: 'ky-quan', min: 3, max: 6, time: '30–45 phút' },
   { slug: 'co-vua', min: 2, max: 2, time: '10–40 phút' },
   { slug: 'ma-soi', min: 5, max: 18, time: '20–45 phút', bots: false },

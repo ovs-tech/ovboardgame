@@ -25,8 +25,16 @@ import { bot as ghepDat } from '../ghep-dat/bot.ts';
 import { GhepDat } from '../ghep-dat/game.ts';
 import { bot as giuAi } from '../giu-ai/bot.ts';
 import { GiuAi } from '../giu-ai/game.ts';
+import { bot as choNoi } from '../cho-noi/bot.ts';
+import { ChoNoi } from '../cho-noi/game.ts';
 import { bot as kyQuan } from '../ky-quan/bot.ts';
 import { KyQuan } from '../ky-quan/game.ts';
+import { bot as songThanh } from '../song-thanh/bot.ts';
+import { SongThanh } from '../song-thanh/game.ts';
+import { actor as lapActor, bot as lapBan } from '../lap-ban/bot.ts';
+import { LapBan } from '../lap-ban/game.ts';
+import { bot as langNghe } from '../lang-nghe/bot.ts';
+import { LangNghe } from '../lang-nghe/game.ts';
 import { bot as latGach } from '../lat-gach/bot.ts';
 import { LatGach } from '../lat-gach/game.ts';
 import { bot as mamCom } from '../mam-com/bot.ts';
@@ -83,6 +91,7 @@ const CASES: Case[] = [
   { game: RutGo, players: 3, next: byTurn(rutGo) },
   { game: TiPhu, players: 3, next: byTurn(tiPhu) },
   { game: PhoCho, players: 3, next: byTurn(phoCho) },
+  { game: ChoNoi, players: 3, next: byTurn(choNoi) },
   { game: LatGach, players: 3, next: byTurn(latGach), secret: (v) => hidden(v.bag) },
   { game: GhepDat, players: 3, next: byTurn(ghepDat), secret: (v) => hidden(v.bag) },
   { game: SacMau, players: 3, next: byTurn(sacMau), secret: (v, s) => hidden(v.deck) && others(v.hands as number[][], s).every(hidden) },
@@ -93,10 +102,12 @@ const CASES: Case[] = [
     secret: (v, s) => blank(v.deck) && others(v.players as Any[], s).every((p) => blank(p.hand) && ['an', 'canhsat', p.life ? 'canhsat' : p.role].includes(p.role)),
   },
   { game: KyQuan, players: 3, next: byTurn(kyQuan), secret: (v, s) => others(v.hands as number[][], s).every(hidden) && others(v.choices as Any[], s).every((c) => !c || c.card === -1) },
+  { game: LangNghe, players: 3, next: byTurn(langNghe), steps: 600, secret: (v, s) => hidden(v.pile) && others(v.players as Any[], s).every((p) => hidden(p.hand) && hidden(p.deck)) },
   { game: MamCom, players: 3, next: byTurn(mamCom), secret: (v, s) => hidden(v.bag) && others(v.hands as number[][], s).every(hidden) && others(v.picks as Any[], s).every((d) => d === null || d === -1) },
   { game: TruYeu, players: 3, next: byActor((s) => yeuActor(s)!, yeu), secret: (v) => hidden(v.pool) && (v.decks as number[][]).every(hidden) && (v.beasts as number[][]).every(hidden) },
   { game: ThapDen, players: 3, next: byTurn(thapDen), secret: (v, s) => others(v.hands as number[][], s).every(hidden) },
   { game: Caro, players: 2, next: byTurn(caro) },
+  { game: SongThanh, players: 2, next: byTurn(songThanh), steps: 80 },
   {
     // Hai bên xếp thuyền cùng lúc; máy xếp thay rồi bắn. Ghế kia chỉ thấy ô thuyền đã bị bắn trúng.
     game: BanThuyen, players: 2,
@@ -114,6 +125,7 @@ const CASES: Case[] = [
     game: DaoHoang, players: 3, next: byActor(daoActor, dao), steps: 1500,
     secret: (v, s) => others(v.players as Any[], s).every((p) => blank(p.devs) && blank(p.fresh) && p.res.slice(1).every((n: number) => n === 0)) && blank(v.devs),
   },
+  { game: LapBan, players: 3, next: byActor(lapActor, lapBan), steps: 1500 },
   { game: ThoNgoc, players: 3, next: byTurn(thoNgoc), secret: (v, s) => (v.decks as number[][]).every(hidden) && others(v.players as Any[], s).every((p) => hidden(p.held)) },
   {
     // Không có bot: lấy lá đầu tiên đi được.
