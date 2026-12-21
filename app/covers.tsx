@@ -507,6 +507,20 @@ const ART: Record<string, () => ReactNode> = {
       <Title lines={['SONG', 'THÀNH']} y={42} size={36} />
     </>
   ),
+  'cho-noi': () => (
+    <>
+      <rect width="230" height="290" fill={SKY} />
+      <circle cx="170" cy="86" r="44" fill={GOLD} {...line} />
+      {range(5).map((i) => <path key={i} d={`M-10 ${186 + i * 24}q15-10 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0`} fill={i % 2 ? TEAL : INDIGO} {...line} />)}
+      <path d="M115 60V176" {...line} />
+      <path d="M115 62l46 14l-46 14z" fill={RED} {...line} />
+      {[[38, LEAF], [74, GOLD], [154, PINK], [190, CREAM]].map(([x, c]) => <g key={x as number}><path d={`M${x} 176V196`} {...line} /><circle cx={x as number} cy="210" r="14" fill={c as string} {...line} /></g>)}
+      <path d="M26 196H204L182 236H48Z" fill="#8a5a34" {...line} />
+      <path d="M62 196Q115 150 168 196Z" fill={CREAM} {...line} />
+      <path d="M0 262H230V290H0Z" fill={INDIGO} {...line} />
+      <Title lines={['CHỢ NỔI']} y={46} size={46} fill={GOLD} />
+    </>
+  ),
   'mam-com': () => (
     <>
       <rect width="230" height="290" fill={LEAF} />

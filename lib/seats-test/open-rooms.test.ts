@@ -25,6 +25,8 @@ import { bot as ghepDat } from '../ghep-dat/bot.ts';
 import { GhepDat } from '../ghep-dat/game.ts';
 import { bot as giuAi } from '../giu-ai/bot.ts';
 import { GiuAi } from '../giu-ai/game.ts';
+import { bot as choNoi } from '../cho-noi/bot.ts';
+import { ChoNoi } from '../cho-noi/game.ts';
 import { bot as kyQuan } from '../ky-quan/bot.ts';
 import { KyQuan } from '../ky-quan/game.ts';
 import { bot as songThanh } from '../song-thanh/bot.ts';
@@ -87,6 +89,7 @@ const CASES: Case[] = [
   { game: RutGo, players: 3, next: byTurn(rutGo) },
   { game: TiPhu, players: 3, next: byTurn(tiPhu) },
   { game: PhoCho, players: 3, next: byTurn(phoCho) },
+  { game: ChoNoi, players: 3, next: byTurn(choNoi) },
   { game: LatGach, players: 3, next: byTurn(latGach), secret: (v) => hidden(v.bag) },
   { game: GhepDat, players: 3, next: byTurn(ghepDat), secret: (v) => hidden(v.bag) },
   { game: SacMau, players: 3, next: byTurn(sacMau), secret: (v, s) => hidden(v.deck) && others(v.hands as number[][], s).every(hidden) },

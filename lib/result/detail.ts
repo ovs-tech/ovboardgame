@@ -2,6 +2,7 @@
 import { points } from '../dao-hoang/rules.ts';
 import { ROLE_NAMES } from '../dau-sung/rules.ts';
 import { tr } from '../i18n/index.ts';
+import { score as choNoi } from '../cho-noi/rules.ts';
 import { score } from '../ky-quan/rules.ts';
 import { score as duoScore } from '../song-thanh/rules.ts';
 import { assets } from '../ti-phu/rules.ts';
@@ -18,6 +19,7 @@ export function detailOf(slug: string, s: Any, p: number): string {
     case 'dao-hoang': return pts(points(s as Parameters<typeof points>[0], p, true));
     case 'ky-quan': return pts(score(s as Parameters<typeof score>[0], p).total);
     case 'song-thanh': return pts(duoScore(s as Parameters<typeof duoScore>[0], p).total);
+    case 'cho-noi': return pts(choNoi(s as Parameters<typeof choNoi>[0], p).total);
     case 'lat-gach': return pts(s.boards[p].score);
     case 'tho-ngoc': return pts(s.players[p].points);
     case 'o-an-quan': return pts(s.score[p]);

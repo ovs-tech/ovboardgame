@@ -159,6 +159,11 @@ export const GAME_TEXT: Record<string, Record<Exclude<Lang, 'vi'>, Words>> = {
     zh: { name: '奇观', about: '选一张牌，把剩下的传给下家，建造奇观。' },
     ja: { name: '七不思議', about: '1枚選び、残りを回して、不思議を建てる。' },
   },
+  'cho-noi': {
+    en: { name: 'Floating Market', about: 'Row along the river, set up stalls, buy cards, honour the gods.' },
+    zh: { name: '水上集市', about: '沿河划船，搭摊位，买牌，敬神。' },
+    ja: { name: '水上マーケット', about: '川に沿って舟をこぎ、屋台を建て、カードを買い、神に仕える。' },
+  },
   'mam-com': {
     en: { name: 'Family Meal', about: 'Pick dishes, pass the tray, set a full meal.' },
     zh: { name: '家常饭桌', about: '夹菜、传盘，摆满一桌饭。' },
