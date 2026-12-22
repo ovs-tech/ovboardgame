@@ -1,32 +1,21 @@
 schema: spec-driven
 
-# Project context (optional)
-# This is shown to AI when creating artifacts.
-# Add your tech stack, conventions, style guides, domain knowledge, etc.
-# Example:
-#   context: |
-#     Tech stack: TypeScript, React, Node.js
-#     We use conventional commits
-#     Domain: e-commerce platform
+context: |
+  OV Board Game: PWA tĩnh, chơi offline, gom nhiều board game chơi chung một máy hoặc mỗi người một máy
+  (WebRTC, máy chủ phòng giữ ván). Không backend, không tài khoản, không đặt tiền.
+  Công nghệ: Next.js (output: 'export'), React, TypeScript, boardgame.io, pnpm, test bằng tsx --test.
+  Đọc CLAUDE.md, AGENTS.md và docs/prd.md trước khi đề xuất; Next.js ở đây khác bản quen dùng.
+  Mỗi game có ba lớp: lib/<game>/rules.ts (hàm thuần, nước sai trả về đúng object cũ), game.ts
+  (bọc boardgame.io, thêm ngẫu nhiên và quyền đi), app/<game>/ (React). Máy chơi thay ở bot.ts.
+  Chữ giao diện và comment viết tiếng Việt; chữ mới dùng tr() và thêm vào lib/i18n/cat/<game>.ts (en, zh, ja).
+  Kiểm tra: pnpm test, pnpm exec tsc --noEmit, pnpm run build.
+  Spec hiện hành nằm ở openspec/specs/: game-<slug> cho từng game, còn lại là phần nền tảng.
 
-# Per-artifact rules (optional)
-# Add custom rules for specific artifacts.
-# Example:
-#   rules:
-#     proposal:
-#       - Keep proposals under 500 words
-#       - Always include a "Non-goals" section
-#     tasks:
-#       - Break tasks into chunks of max 2 hours
-
-# Per-operation guidance (optional)
-# Add advisory guidance for how apply and archive work should be conducted.
-# This is separate from artifact rules above.
-# Example:
-#   operations:
-#     apply:
-#       guidance:
-#         - Keep test summaries concise
-#     archive:
-#       guidance:
-#         - Summarize the archive outcome before finishing
+rules:
+  specs:
+    - Viết nội dung bằng tiếng Việt; giữ tiếng Anh cho từ khoá OpenSpec (Requirement, Scenario, SHALL, MUST, WHEN, THEN).
+    - Đổi luật một game thì sửa spec game-<slug> của game đó.
+  tasks:
+    - Đổi hình dạng G thì tăng khoá lưu ván (saveKey trong app/games.ts).
+    - Nước đi ngoài lượt khai trong seats; bài úp phải có view.
+    - Task cuối luôn là pnpm test, tsc và build.
