@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Product
 
-OV Board Game is an offline-capable static PWA holding several pass-and-play board games on one phone or tablet. Requirements, scope and milestones (in Vietnamese): @docs/prd.md
+OV Board Game is an offline-capable static PWA holding several pass-and-play board games on one phone or tablet. Product idea and requirements (in Vietnamese): @docs/prd.md. Screen structure, design tokens and the UI every game must have: `docs/design.md`, read it before changing UI.
 
 - Out of scope: play over the internet (rooms are only for people sitting together), accounts or any backend, betting with money, commercial board game names or art.
 - UI text and code comments are written in Vietnamese. The whole app (frame and the text inside each game: rules, log, cards, guide) is translated to en, zh and ja (`lib/i18n/`); box covers (`app/covers.tsx`) and art stay untranslated on purpose, the shelf shows a tooltip with the box name instead.
@@ -25,6 +25,12 @@ pnpm start                                    # serve out/
 ```
 
 The `test` script globs `lib/*/*.test.ts`.
+
+## Specs
+
+Current behaviour is specified in `openspec/specs/`: `game-<slug>` holds each game's rules, the other folders the platform. Read the matching spec before changing behaviour; `rules.ts` wins when they disagree, so fix the spec then. A change to behaviour updates its spec in the same work, directly or through an OpenSpec change (`/opsx:propose`, `/opsx:apply`, `/opsx:archive`). A new game adds `game-<slug>`. Requirements are written in Vietnamese with the OpenSpec keywords in English; check with `openspec validate --specs --strict`.
+
+Project skills: `/implement` (change until tests, type check and build pass), `/uat` (play it in the browser), `/release`, and `board-game-design` for covers, guides and effects.
 
 ## Architecture
 
