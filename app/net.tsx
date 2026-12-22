@@ -323,7 +323,7 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   }
   return (
     <LuotContext.Provider value={luot}>
-    <Frame title={info.name} how={rules} over={over} room
+    <Frame slug={info.slug} title={info.name} how={rules} over={over} room
       report={over ? reportOf(info.slug, snapshot!.state as object, room.devices + room.bots,
         host ? () => (snapshot!.moves.again ?? snapshot!.moves.redeal)!() : undefined) : null}
       // Đợi bàn lên và phòng đủ người, để không che lời mời, và để cả phòng cùng xem.

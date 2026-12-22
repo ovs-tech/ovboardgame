@@ -36,17 +36,18 @@
 [data-skin='christmas'] .sheet-back { background: #081528f2; }
 [data-skin='christmas'] :is(.pause-back, .set-back) { background: #061020cc; }
 
-/* Mặt bàn: ruộng tuyết thay cho nền trơn, khung đỏ trắng xanh quanh bàn.
+/* Viền quanh bàn cờ; mặt bàn giữ màu riêng của game để chữ trên bàn luôn đọc được.
    Dùng box-shadow vì viền thật sẽ làm lệch toạ độ kéo quân. */
 [data-skin='christmas'] svg.board { border-radius: 2.5%; box-shadow: 0 0 0 3px #c4323a, 0 0 0 5px #fff, 0 0 0 7px #2f7d55, 0 10px 22px #0009; }
-[data-skin='christmas'] svg.board:has(.board-base) { background: url(./christmas/board-snow.svg) center / cover; }
-[data-skin='christmas'] .board-base { fill: transparent; }
 
-/* Ghế người chơi: nền đậm hơn để chữ không lẫn vào tuyết. */
-[data-skin='christmas'] .seat { background: #0a1a30e6; }
-/* Đang trong ván thì làng lùi xuống làm nền, không tranh với ghế và nút. */
-[data-skin='christmas']:has(.screen.game)::after { opacity: .35; }
-[data-skin='christmas'] .seat.active { background: #1c3a55e6; }
+/* Ghế người chơi: nền mờ ánh xanh đêm, vẫn thấy cảnh phía sau. */
+[data-skin='christmas'] .seat { background: #0a1a30a6; }
+/* Đang trong ván: nền là cảnh của từng game (app/motion.css, lib/scene), skin chỉ làm viền quanh màn hình. */
+[data-skin='christmas']:has(.screen.game)::before, [data-skin='christmas']:has(.screen.game)::after,
+[data-skin='christmas'] body:has(.screen.game)::before, [data-skin='christmas'] body:has(.screen.game)::after { display: none; }
+[data-skin='christmas'] .screen.game::after { content: ''; position: fixed; z-index: 6; inset: 0; pointer-events: none; padding: 5px; background: var(--candy); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+[data-skin='christmas'] .screen.game::before { content: ''; position: fixed; z-index: 6; left: 0; right: 0; top: 0; height: 12px; pointer-events: none; background: var(--cap) left top / 54px 12px repeat-x; }
+[data-skin='christmas'] .seat.active { background: #1c3a55cc; }
 
 /* Tiêu đề kệ đội nón. */
 [data-skin='christmas'] .shelf-head h1 { position: relative; }
@@ -64,8 +65,7 @@
 /* Tem số ván thành vòng nguyệt quế. */
 [data-skin='christmas'] .stamp { border: 6px dotted #2f7d55; background: #b3262e; color: #fff; }
 
-/* Thanh trên và ghế người chơi. */
-[data-skin='christmas'] .topbar { background: url(./christmas/garland.svg) center bottom / 120px 33px repeat-x; }
+/* Thanh trên (không treo dây đèn: che mất dòng nhật ký) và ghế người chơi. */
 [data-skin='christmas'] .topbar-title { justify-self: center; padding: 3px 14px; border-radius: 99px; background: #081528; opacity: 1; }
 [data-skin='christmas'] .menu-btn { background: #b3262e; box-shadow: 0 0 0 2px var(--gold); }
 [data-skin='christmas'] .seat { position: relative; }
@@ -96,9 +96,6 @@
 [data-skin='christmas'] .fx-die { background: #b3262e; color: #fff; }
 [data-skin='christmas'] .fx-tray { background: #1c3a55; }
 
-/* Ma sói có nền riêng nên cho tuyết rơi trên nền đó. */
-[data-skin='christmas'] .ms-bg::after { content: ''; position: absolute; inset: -400px 0 0; background: url(./christmas/snow-far.svg); animation: xmas-snow 30s linear infinite; }
-[data-skin='christmas'][data-motion='off'] .ms-bg::after { display: none; }
 /* Lô tô: số vừa xổ nằm trong quả châu. */
 [data-skin='christmas'] .called { width: 110px; height: 110px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: radial-gradient(circle at 34% 28%, #ffffff99 0 7%, #0000 18%), #b3262e; box-shadow: inset -8px -10px 18px #0006, 0 0 0 4px var(--gold); }
 
@@ -122,7 +119,7 @@
 @keyframes xmas-spark { to { translate: var(--x) var(--y); scale: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-skin='christmas'] :is(.seat.active::after, .splash, .seat-pick button, .ms-bg::after) { animation: none; }
+  [data-skin='christmas'] :is(.seat.active::after, .splash, .seat-pick button) { animation: none; }
   [data-skin='christmas'][data-motion='on'] .celebrate { display: none; }
 }
 /* Lớp mờ lúc lấy hộp cũng theo màu đêm. */

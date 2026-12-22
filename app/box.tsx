@@ -20,6 +20,7 @@ import { useLeaveTable } from './session-report';
 import { GameSheet, type Report } from './game-report';
 import { SEATS_KEY, type GameInfo } from './games';
 import { Celebrate } from './skin-fx';
+import { sceneBackground } from '../lib/scene/scenes';
 
 export function Chips<T extends string | number | boolean>({ label, value, options, onChange }: {
   label: string;
@@ -133,7 +134,9 @@ export function BoxBack({ info, players, mode, how, house, onOpen, onRoom, roomB
 }
 
 /** Khung lúc đang chơi: một thanh mỏng với nút menu và dòng nhật ký, còn lại dành cho bàn. */
-export function Frame({ title, how, over, report, onNew, room, controls, gate, items, foot, children }: {
+export function Frame({ slug, title, how, over, report, onNew, room, controls, gate, items, foot, children }: {
+  /** Chọn cảnh nền của bàn. */
+  slug: string;
   title: string;
   /** Có thì lúc vào bàn hiện hoạt hoạ hướng dẫn điều khiển (một lần cho mỗi lần vào). */
   controls?: { slug: string; mode: Mode };
@@ -178,7 +181,8 @@ export function Frame({ title, how, over, report, onNew, room, controls, gate, i
     return () => setPaused(false);
   }, [menu, guide, review, showIntro, room]);
   return (
-    <main className="screen game" onPointerDown={unlockAudio}>
+    <main className="screen game" data-game={slug} onPointerDown={unlockAudio}>
+      <div className="scene" aria-hidden style={{ background: sceneBackground(slug) }} />
       <div className="topbar">
         <button className="menu-btn" aria-label={t('game.menu')} aria-haspopup="dialog" onClick={() => setMenu(true)}>☰</button>
         <div className="log-slot" ref={setSlot} />

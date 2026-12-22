@@ -59,7 +59,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
             <g key={i} transform={`translate(${x} ${y})`} data-cell={i}>
               {line?.includes(i) && <rect width="1" height="1" fill="#f5d90a99" />}
               {i === last && !line?.includes(i) && <rect width="1" height="1" fill="#f5d90a55" />}
-              {c !== -1 && <Mark seat={c} />}
+              {c !== -1 && <g className="drop"><Mark seat={c} /></g>}
               {playable && c === -1 && <rect width="1" height="1" fill="transparent" style={{ cursor: 'pointer' }} onClick={() => moves.place!(i)} />}
             </g>
           );

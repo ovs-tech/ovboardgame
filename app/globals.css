@@ -335,9 +335,7 @@ button:disabled { cursor: default; }
 }
 
 /* Ma sói: bàn tròn, màu nền đổi theo đêm ngày */
-.ms-bg { position: fixed; inset: 0; z-index: -1; background: #2a1d16; }
-.ms-bg.night { background: #10132a; }
-.ms-bg.day { background: #3a2a1c; }
+.ms-bg { position: fixed; inset: 0; z-index: -1; }
 .ms { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; color: #f8efe0; }
 .ms h2 { margin: 0; font-size: clamp(24px, 6vw, 36px); font-weight: 800; }
 .ms p { margin: 0; }

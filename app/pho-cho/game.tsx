@@ -38,7 +38,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
         content: (
           <>
             <p className="name">{who(p)}{isBot(p) && tr(' (máy)')} · {money} {tr('xu')}{winners.includes(p) && tr(' · Thắng!')}</p>
-            <p className="hint">{tr('Kho')} {stock[p]!.reduce((a, b) => a + b, 0)}/{ROOM}: {bundle(stock[p]!) || tr('trống')}</p>
+            <p className="hint">{tr('Kho')} {stock[p]!.reduce((a, b) => a + b, 0)}/{ROOM}: {bundle(stock[p]!).map((art, i) => <span key={i} className="pop">{art}</span>)}{!stock[p]!.some(Boolean) && tr('trống')}</p>
             {human && p === turn && (
               <>
                 <div className="row bets">
@@ -57,7 +57,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
       <p className="status">{tr('Ngày {0}/{1}', day, DAYS)}</p>
       <p className="hint">{news}</p>
       <div className="face-row">
-        {GOODS.map((g, i) => <span key={i} className="noble">{good(i)} {prices[i]} {tr('xu')}<small>{g.name}</small></span>)}
+        {GOODS.map((g, i) => <span key={i} className="noble">{good(i)} <span key={prices[i]} className="pop">{prices[i]} {tr('xu')}</span><small>{g.name}</small></span>)}
       </div>
       <div className="face-row">
         {orders.map((o, i) => (
