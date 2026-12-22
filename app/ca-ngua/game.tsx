@@ -300,7 +300,7 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
   if (net) return body;
   return (
     <LuotContext.Provider value={{ slug: 'ca-ngua', table: '', title: tr('Cờ cá ngựa') }}>
-    <Frame title={tr('Cờ cá ngựa')} how={rulesText(state.options)} over={over} onNew={() => start(null)}
+    <Frame slug="ca-ngua" title={tr('Cờ cá ngựa')} how={rulesText(state.options)} over={over} onNew={() => start(null)}
       controls={{ slug: 'ca-ngua', mode: modeOf('ca-ngua', { humans: match!.numPlayers - botsOf(match!), layout }) }}
       items={(close) => namesItem(t('names.item'), () => { close(); setNaming(true); })}>
       {botsOf(match!) > 0 && !over && <TurnBanner text={tr('Lượt {0}{1}', colorName(state.players, state.players[state.turn]!), isBot(state.turn) ? tr(' (máy)') : '')} />}

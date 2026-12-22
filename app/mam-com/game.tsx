@@ -49,7 +49,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         content: (
           <>
             <p className="name">{tr('{0}{1} · {2} điểm{3}', who(p), isBot(p) && tr(' (máy)'), score, winners.includes(p) && tr(' · Thắng!'))}</p>
-            <p className="hint">{trays[p]!.map((d, i) => <Glyph key={i} n={ART[d]!} />)}{tr(' = {0} · chè để dành {1}{2}', trayScore(trays[p]!), sweets[p], picks[p] !== null && tr(' · đã chọn'))}</p>
+            <p className="hint">{trays[p]!.map((d, i) => <span key={i} className="pop"><Glyph n={ART[d]!} /></span>)}{tr(' = {0} · chè để dành {1}{2}', trayScore(trays[p]!), sweets[p], picks[p] !== null && tr(' · đã chọn'))}</p>
             {!over && own(p) && (seatHere !== null || p === turn) && (
               <Peek turnKey={`${turn}-${hands[p]!.length}`} label={tr('Chạm để gắp món')}>
                 <div className="face-row">

@@ -1,8 +1,8 @@
 'use client';
 // Phần chung của cờ vua và cờ tướng: cầm quân kéo thả, mỗi người một phía.
 import { tr } from '../lib/i18n';
-import type { ReactNode } from 'react';
-import { useEffect, useState } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { feedback } from '../lib/feedback';
 import { sideOf, type Step } from '../lib/grid';
 import type { Brain } from '../lib/bot';
@@ -34,13 +34,19 @@ export function GridGame({ state, moves, rematch, legal, check, names, isBot, me
   const [promo, setPromo] = useState<Step[]>([]);
   const { board, turn, last, over, winner } = state;
   const go = (m: Step) => moves.move!(m.from, m.to, m.promo);
+  // Bàn trước nước vừa rồi, để biết quân nào vừa bị ăn. So bằng chuỗi: trong phòng mảng được dựng lại mỗi lần nhận.
+  const key = board.join();
+  const [seen, setSeen] = useState({ key, board, before: null as string[] | null });
+  if (seen.key !== key) setSeen({ key, board, before: seen.board });
+  const taken = last ? seen.before?.[last.to] : '';
+  const dragged = useRef(''); // nước tự kéo tay thì không trượt lại từ đầu
   const drag = useDrag((from, px, py) => {
     const [x, y] = me === 1 ? [cols - px, rows - py] : [px, py];
     if (x < 0 || y < 0 || x >= cols || y >= rows) return;
     const to = Math.floor(y) * cols + Math.floor(x);
     const hits = legal.filter((m) => m.from === from && m.to === to);
     if (hits.length > 1) setPromo(hits);
-    else if (hits[0]) go(hits[0]);
+    else if (hits[0]) { dragged.current = `${from}-${to}`; go(hits[0]); }
   }, `${last?.from}-${last?.to}-${turn}`);
 
   useEffect(() => {
@@ -108,7 +114,15 @@ export function GridGame({ state, moves, rematch, legal, check, names, isBot, me
           return (
             <g key={i} transform={`translate(${x} ${y})`} data-piece={mine ? i : undefined} data-cell={i}>
               <rect width={1} height={1} fill={i === drag.active ? '#f5d90a99' : i === last?.from || i === last?.to ? '#f5d90a44' : 'transparent'} />
-              {p && drag.held?.id !== i && <g transform="translate(.5 .5)">{facing(p)}</g>}
+              {i === last?.to && taken && <g transform="translate(.5 .5)"><g key={key} className="taken">{facing(taken)}</g></g>}
+              {p && drag.held?.id !== i && (
+                <g transform="translate(.5 .5)">
+                  {i === last?.to ? (
+                    <g key={`${last.from}-${last.to}-${turn}`} className={dragged.current === `${last.from}-${last.to}` ? 'drop' : 'slide'}
+                      style={{ '--dx': `${(last.from % cols) - x}px`, '--dy': `${Math.floor(last.from / cols) - y}px` } as CSSProperties}>{facing(p)}</g>
+                  ) : facing(p)}
+                </g>
+              )}
               {targets.some((m) => m.to === i) && <circle cx={0.5} cy={0.5} r={p ? 0.46 : 0.16} className={p ? 'capture' : 'dot'} />}
             </g>
           );

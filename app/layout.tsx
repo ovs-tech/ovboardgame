@@ -8,6 +8,7 @@ import { SkinSync } from './skin';
 import { TapSpark } from './skin-fx';
 import { Welcome } from './welcome';
 import './globals.css';
+import './motion.css';
 import './skins/christmas.css';
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH;

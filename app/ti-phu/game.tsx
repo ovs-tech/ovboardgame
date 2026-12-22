@@ -106,7 +106,7 @@ function Property({ state, moves, rematch, isBot, me }: {
               {q.kind === 'city' && <rect x={0.02} y={0.02} width={0.96} height={0.18} fill={GROUPS[q.group]} />}
               <text x={0.5} y={0.38} className="tile">{q.name}</text>
               {'price' in q && <text x={0.5} y={0.54} className="tile small">{held === null ? q.price : tr('thuê {0}', rent(state, i))}</text>}
-              <text x={0.5} y={0.18} className="tile small">{'▲'.repeat(houses[i]!)}</text>
+              <g key={houses[i]} className="drop"><text x={0.5} y={0.18} className="tile small">{'▲'.repeat(houses[i]!)}</text></g>
               {drag.active !== null && i === goal && <rect x={0.06} y={0.06} width={0.88} height={0.88} className="capture" />}
             </g>
           );
@@ -119,10 +119,10 @@ function Property({ state, moves, rematch, isBot, me }: {
           const lifted = drag.held?.id === seat;
           const [x, y] = lifted ? [drag.held!.x, drag.held!.y] : token(seat, p);
           return (
-            <g key={seat} className={mine ? 'token mine' : 'token'} data-piece={mine ? seat : undefined} aria-label={who(seat)}
+            <g key={seat} className={mine ? 'token glide mine' : 'token glide'} data-piece={mine ? seat : undefined} aria-label={who(seat)}
               style={{
                 transform: `translate(${x}px, ${y}px) scale(${lifted ? 1.8 : 1})`,
-                transition: isBot(seat) || (me !== null && me !== seat) ? 'transform .5s' : undefined, // quân người khác trượt cho dễ theo dõi
+                transition: lifted ? 'none' : undefined, // đang cầm thì bám theo tay
               }}>
               <circle r={0.19} fill={COLORS[seat]} stroke="#1d2433" strokeWidth={0.04} />
               <PieceHat r={0.19} />

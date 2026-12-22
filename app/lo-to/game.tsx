@@ -64,7 +64,7 @@ function Round({ state, moves, rematch, isBot = () => false, seat = null }: {
           </>
         ),
       })).filter((_, p) => seat === null || p === seat)}>
-      <p className="called" aria-live="polite">{last ?? '—'}</p>
+      <p className="called" aria-live="polite"><span key={last} className="pop">{last ?? '—'}</span></p>
       <p className="hint">{called.slice(-6, -1).reverse().join(' · ')}</p>
       {seat !== null && over && <p className="status">{who(winner!)} {tr('KINH!')}</p>}
       {!host ? null : over ? <button className="big small" onClick={rematch}>{tr('Ván nữa')}</button> : (

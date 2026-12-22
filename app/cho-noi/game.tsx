@@ -43,19 +43,32 @@ function MapView({ state }: { state: State }) {
   const edges = CITIES.flatMap((c, i) => c.adj.filter((j) => j > i).map((j) => [i, j] as const));
   return (
     <svg viewBox="0 0 300 230" className="cn-map" role="img" aria-label={tr('Chợ nổi')} style={{ width: '100%', maxHeight: '38vh' }}>
-      <rect className="board-base" width="300" height="230" rx="10" fill="#cfe6df" />
-      {edges.map(([i, j]) => <line key={`${i}-${j}`} x1={CITIES[i]!.x} y1={CITIES[i]!.y} x2={CITIES[j]!.x} y2={CITIES[j]!.y} stroke="#6fb2c9" strokeWidth="7" strokeLinecap="round" />)}
+      <rect className="board-base" width="300" height="230" rx="10" fill="#cfe0a8" />
+      {[[18, 24], [112, 20], [200, 130], [276, 196], [40, 210], [178, 214], [286, 110]].map(([x, y]) => (
+        <path key={`${x}`} d={`M${x} ${y}q-9-6-12 1q8-2 12 1q-3-12 7-12q-4 5-3 11q7-6 13 0q-9-2-13 2v8h-3z`} fill="#7fa65a" />
+      ))}
+      {edges.map(([i, j]) => <line key={`${i}-${j}`} x1={CITIES[i]!.x} y1={CITIES[i]!.y} x2={CITIES[j]!.x} y2={CITIES[j]!.y} stroke="#4f93ad" strokeWidth="13" strokeLinecap="round" />)}
+      {edges.map(([i, j]) => <line key={`w${i}-${j}`} x1={CITIES[i]!.x} y1={CITIES[i]!.y} x2={CITIES[j]!.x} y2={CITIES[j]!.y} stroke="#cdeef2" strokeWidth="1.2" strokeDasharray="6 9" strokeLinecap="round" />)}
       {CITIES.map((c, i) => (
         <g key={i}>
           <circle cx={c.x} cy={c.y} r="15" fill={GOODS[c.good]!.color} stroke="#22160f" strokeWidth="2" />
           <text x={c.x} y={c.y + 4} fontSize="11" fontWeight="700" textAnchor="middle" fill="#22160f">{GOODS[c.good]!.name.slice(0, 1).toUpperCase()}</text>
-          <text x={c.x} y={c.y - 19} fontSize="9" textAnchor="middle" fill="#22160f">{c.name}</text>
-          {state.stalls[i]!.map((p, k) => <rect key={k} x={c.x - 15 + k * 9} y={c.y + 18} width="8" height="8" fill={SEAT[p]} stroke="#22160f" strokeWidth="1.2" />)}
-          {state.players.flatMap((pl, p) => pl.boats.map((at, b) => (at === i && !(b === 1 && pl.boats[0] === at) ? { p, b } : null)).filter(Boolean)).map((x, k) => (
-            <path key={k} d={`M${c.x + 17 + k * 7} ${c.y - 2} l5 -9 l5 9 z`} fill={SEAT[x!.p]} stroke="#22160f" strokeWidth="1.2" />
-          ))}
+          <text x={c.x} y={c.y - 19} fontSize="9" fontWeight="700" textAnchor="middle" fill="#22160f" stroke="#fffaf0" strokeWidth="2.5" paintOrder="stroke">{c.name}</text>
+          {state.stalls[i]!.map((p, k) => <rect key={k} className="drop" x={c.x - 15 + k * 9} y={c.y + 18} width="8" height="8" fill={SEAT[p]} stroke="#22160f" strokeWidth="1.2" />)}
         </g>
       ))}
+      {/* Ghe vẽ theo thứ tự cố định để khi đổi bến thì trượt tới, không bị dựng lại. */}
+      {state.players.flatMap((pl, p) => pl.boats.map((at, b) => {
+        // Chỗ đậu: xếp cạnh các ghe khác cùng bến.
+        const k = state.players.flatMap((o, q) => o.boats.map((bến, n) => ({ q, n, bến }))).filter((x) => x.bến === at && (x.q < p || (x.q === p && x.n < b))).length;
+        const city = CITIES[at]!;
+        return (
+          <g key={`${p}-${b}`} className="glide" style={{ transform: `translate(${city.x + 13 + (k % 4) * 11}px, ${city.y + 2 + Math.floor(k / 4) * 11}px)` }}>
+            <path d="M0 0h14l-3 5h-8z" fill="#5a3418" stroke="#22160f" strokeWidth="1" />
+            <path d="M7 -1v-10l7 8z" fill={SEAT[p]} stroke="#22160f" strokeWidth="1" />
+          </g>
+        );
+      }))}
     </svg>
   );
 }

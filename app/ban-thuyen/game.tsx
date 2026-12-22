@@ -40,9 +40,10 @@ function Sea({ fleet, hits, last, onTap, flip, small }: {
         return (
           <g key={i} transform={`translate(${x} ${y})`} data-cell={i}>
             <rect width="1" height="1" fill="none" stroke="#3d7480" strokeWidth=".04" />
-            {id > 0 && <rect x=".06" y=".06" width=".88" height=".88" rx=".16" fill={wreck ? '#5b2b2b' : '#2f4858'} stroke="#161f26" strokeWidth=".06" />}
-            {h === 1 && <circle cx=".5" cy=".5" r=".14" fill="#fffaf0" stroke="#22160f" strokeWidth=".04" />}
-            {h === 2 && <path d="M.25 .25L.75 .75M.75 .25L.25 .75" stroke="#e5484d" strokeWidth=".14" strokeLinecap="round" />}
+            {id > 0 && <rect className="drop" x=".06" y=".06" width=".88" height=".88" rx=".16" fill={wreck ? '#5b2b2b' : '#2f4858'} stroke="#161f26" strokeWidth=".06" />}
+            {i === last && <circle cx=".5" cy=".5" r=".3" className="ripple" />}
+            {h === 1 && <circle className="drop" cx=".5" cy=".5" r=".14" fill="#fffaf0" stroke="#22160f" strokeWidth=".04" />}
+            {h === 2 && <path className="drop" d="M.25 .25L.75 .75M.75 .25L.25 .75" stroke="#e5484d" strokeWidth=".14" strokeLinecap="round" />}
             {i === last && <rect width="1" height="1" fill="none" stroke="#f5d90a" strokeWidth=".08" />}
             {onTap && <rect width="1" height="1" fill="transparent" style={{ cursor: 'pointer' }} onClick={() => onTap(i)} />}
           </g>

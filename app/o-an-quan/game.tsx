@@ -66,9 +66,9 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
                 fill={i === picked ? '#f5d90a' : path.includes(i) ? '#f3e3bd' : '#ecdcbc'} stroke="#2a1d16" strokeWidth={0.03} />
               {isQuan(i) && quan[i / 6] && <ellipse cx={0.5} cy={0.65} rx={0.3} ry={0.2} fill="#b83b3f" />}
               {Array.from({ length: Math.min(n, 15) }, (_, k) => (
-                <circle key={k} cx={0.2 + (k % 4) * 0.2} cy={(isQuan(i) ? 1 : 0.15) + Math.floor(k / 4) * 0.17} r={0.075} fill="#5b4636" />
+                <circle key={k} className="drop" style={{ animationDelay: `${Math.max(0, path.lastIndexOf(i)) * 0.12}s` }} cx={0.2 + (k % 4) * 0.2} cy={(isQuan(i) ? 1 : 0.15) + Math.floor(k / 4) * 0.17} r={0.075} fill="#5b4636" />
               ))}
-              <text x={0.5} y={isQuan(i) ? 1.85 : 0.9} className="count">{n}</text>
+              <g key={n} className="drop"><text x={0.5} y={isQuan(i) ? 1.85 : 0.9} className="count">{n}</text></g>
             </g>
           );
         })}

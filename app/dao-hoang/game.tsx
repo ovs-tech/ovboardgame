@@ -174,9 +174,11 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
                 <text x={h.x} y={h.y + 0.12} className="hex-num" fill={state.numbers[i] === 6 || state.numbers[i] === 8 ? '#c62828' : '#2a1d16'}>{state.numbers[i]}</text>
               </>
             )}
-            {robber === i && <text x={h.x} y={h.y + 0.6} className="hex-icon">🦹</text>}
           </g>
         ))}
+        <g className="glide" style={{ transform: `translate(${HEXES[robber]?.x ?? 0}px, ${(HEXES[robber]?.y ?? 0) + 0.6}px)` }} pointerEvents="none">
+          {robber >= 0 && <text className="hex-icon">🦹</text>}
+        </g>
         {state.ports.map((port) => {
           const [a, b] = EDGES[port.edge]!;
           const x = ((VERTICES[a]!.x + VERTICES[b]!.x) / 2) * 1.12;
@@ -190,7 +192,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
           const line = { x1: VERTICES[a]!.x, y1: VERTICES[a]!.y, x2: VERTICES[b]!.x, y2: VERTICES[b]!.y };
           return (
             <g key={e} onClick={open ? () => { moves.road!(e); setTool(null); } : undefined}>
-              <line {...line} stroke={owner === null || owner === undefined ? '#f5d90a' : PAINT[owner]} strokeWidth={0.13} strokeLinecap="round" opacity={owner === null ? 0.65 : 1} />
+              <line {...line} className={owner === null ? undefined : 'draw'} pathLength={1} stroke={owner === null || owner === undefined ? '#f5d90a' : PAINT[owner]} strokeWidth={0.13} strokeLinecap="round" opacity={owner === null ? 0.65 : 1} />
               {open && <line {...line} stroke="transparent" strokeWidth={0.34} />}
             </g>
           );
@@ -201,7 +203,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
             const up = human && phase === 'main' && tool === 'city' && owner === turn && !state.cities[i];
             return (
               <g key={i} transform={`translate(${v.x} ${v.y})`} onClick={up ? () => { moves.city!(i); setTool(null); } : undefined}>
-                <path d={state.cities[i] ? 'M-.3 .22V-.1L-.15 -.28L0 -.1H.3V.22Z' : 'M-.18 .18V-.06L0 -.24L.18 -.06V.18Z'}
+                <path key={String(!!state.cities[i])} className="drop" d={state.cities[i] ? 'M-.3 .22V-.1L-.15 -.28L0 -.1H.3V.22Z' : 'M-.18 .18V-.06L0 -.24L.18 -.06V.18Z'}
                   fill={PAINT[owner]} stroke={up ? '#f5d90a' : '#2a1d16'} strokeWidth={up ? 0.09 : 0.04} />
               </g>
             );

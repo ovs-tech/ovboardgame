@@ -94,7 +94,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
             <>
               <p className="name">{who(p)}{isBot(p) && tr(' (máy)')} · {wonderArt(pl.wonder)} {wonder.name} {pl.stages}/3{winners.includes(p) && tr(' · Thắng!')}</p>
               <p className="hint">{tr('{0}💰 · {1} · quân {2}{3}', pl.coins, RES[wonder.res], pl.military, choices[p] && tr(' · đã chọn'))}</p>
-              <p className="hint built">{pl.built.map((id) => effect(CARDS[id]!)).join(' · ')}</p>
+              <p className="hint built">{pl.built.map((id, i) => <span key={i}>{i > 0 && ' · '}<span className="pop">{effect(CARDS[id]!)}</span></span>)}</p>
               {points && <p className="status">{points.total}⭐</p>}
               {points && <p className="hint">{tr('quân {0} · xu {1} · kỳ quan {2} · công trình {3} · học {4}', points.military, points.coins, points.wonder, points.cards, points.learning)}</p>}
               {!over && own(p) && (seatHere !== null || p === turn) && <Peek turnKey={`${turn}-${hands[p]!.length}`}>{panel(p)}</Peek>}

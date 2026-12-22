@@ -70,7 +70,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
       <meter min={0} max={100} low={40} high={65} value={wobble} aria-label={tr('Độ lung lay')} />
       <svg viewBox={`-2.5 -0.5 8 ${n * 0.5 + 1}`} className={`tower${wobble > 50 ? ' shaky' : ''}${over ? ' fallen' : ''}`} role="img" aria-label={tr('Tháp gỗ')}>
         {layers.map((layer, y) => layer.map((there, x) => there && (
-          <rect key={`${y}-${x}`} x={x + (held?.y === y && held.x === x ? held.dx : 0)} y={(n - 1 - y) * 0.5} width={0.96} height={0.46} rx={0.06}
+          <rect key={`${y}-${x}`} className="block-in" x={x + (held?.y === y && held.x === x ? held.dx : 0)} y={(n - 1 - y) * 0.5} width={0.96} height={0.46} rx={0.06}
             fill={canPull(state, y, x) ? (y % 2 ? '#d9a862' : '#c48f4a') : '#8f6b4a'}
             {...(human && canPull(state, y, x)
               ? { onPointerDown: down(y, x), onPointerMove: move, onPointerUp: release, onPointerCancel: release, style: { cursor: 'grab' } }

@@ -87,7 +87,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         {GEMS.map((_, c) => (
           <button key={c} className="big small" disabled={!human || returning || c === GOLD || !bank[c]}
             onClick={() => setGems((l) => (l.length === 2 && l[0] === l[1] ? [c] : l.filter((x) => x === c).length === 2 ? [] : l.length >= 3 ? [c] : [...l, c]))}>
-            {gem(c)} {bank[c]}
+            {gem(c)} <span key={bank[c]} className="pop">{bank[c]}</span>
           </button>
         ))}
       </div>

@@ -104,14 +104,14 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
       <p className="hint">{tr('Còn {0} mảnh', bag.length + (tile === null ? 0 : 1))}<button className="link" onClick={() => setZoom(zoom === 1 ? 1.8 : 1)}> {zoom === 1 ? '🔍+' : '🔍−'}</button></p>
       <div className="map">
         <svg viewBox={`${minX * 100} ${minY * 100} ${(maxX - minX + 1) * 100} ${(maxY - minY + 1) * 100}`} style={{ width: `${zoom * 100}%`, height: `${zoom * 100}%` }} role="img" aria-label={tr('Bản đồ')}>
-          {board.map((p) => <g key={`${p.x},${p.y}`}>{art(p.x, p.y, p.tile, p.rot)}</g>)}
+          {board.map((p) => <g key={`${p.x},${p.y}`} className="drop">{art(p.x, p.y, p.tile, p.rot)}</g>)}
           {[...new Set(legal.map((l) => `${l.x},${l.y}`))].map((key) => {
             const [x, y] = key.split(',').map(Number) as [number, number];
             return <rect key={key} x={x * 100 + 4} y={y * 100 + 4} width={92} height={92} rx={8} fill="#f5d90a33" stroke="#f5d90a" strokeWidth={3} onClick={() => choose(x, y)} />;
           })}
           {meeples.map((m, i) => {
             const p = board.find((b) => b.x === m.x && b.y === m.y)!;
-            return meeple(m.x, m.y, p.tile, p.rot, m.kind, m.i, PAINT[m.owner]!, i);
+            return <g key={`${m.x},${m.y},${m.kind}${m.i}`} className="drop">{meeple(m.x, m.y, p.tile, p.rot, m.kind, m.i, PAINT[m.owner]!, i)}</g>;
           })}
           {spot && tile !== null && (
             <g onClick={turnTile}>

@@ -68,7 +68,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
         <>
           <p className="name">{who(p)}{isBot(p) && tr(' (máy)')}{winners.includes(p) && tr(' · Thắng!')}</p>
           <p className="hint">{tr('{0}💰 · biên {1} · {2}', pl.coins, p === 0 ? front : -front, syms || '—')}</p>
-          <p className="hint built">{pl.built.map((id) => effect(CARDS[id]!)).join(' · ')}</p>
+          <p className="hint built">{pl.built.map((id, i) => <span key={id}>{i > 0 && ' · '}<span className="pop">{effect(CARDS[id]!)}</span></span>)}</p>
           <p className="hint">{pl.wonders.map((w) => `${WONDERS[w.id]!.name}${w.done ? ' ✔' : ''}`).join(' · ')}</p>
           {points && <p className="status">{points.total}⭐</p>}
           {points && <p className="hint">{tr('lá {0} · kỳ quan {1} · biên {2} · học {3} · xu {4}', points.cards, points.wonders, points.military, points.learning, points.coins)}</p>}
@@ -88,7 +88,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
             {Array.from({ length: n }, (_, c) => {
               const slot = START[r]! + c;
               const id = pyramid[slot]!;
-              if (id < 0) return <span key={c} style={{ width: 64, height: 54 }} />;
+              if (id < 0) return <span key={c} className="gone-card" style={{ width: 64, height: 54 }} />;
               const card = CARDS[id]!;
               const ready = open(state, slot);
               return (

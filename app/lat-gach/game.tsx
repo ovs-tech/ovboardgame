@@ -31,12 +31,12 @@ function Wall({ board, color, onRow }: { board: Board; color: number | null; onR
         <div key={row} className="azu-row">
           <button className="azu-line" disabled={!onRow || color === null || !fits(board, row, color)} onClick={() => onRow!(row)}>
             {Array.from({ length: row + 1 }, (_, i) => (
-              <i key={i} style={{ background: i < line.n ? COLORS[line.color] : undefined }} />
+              <i key={i} className={i < line.n ? 'drop' : undefined} style={{ background: i < line.n ? COLORS[line.color] : undefined }} />
             ))}
           </button>
           {[0, 1, 2, 3, 4].map((col) => {
             const c = [0, 1, 2, 3, 4].find((x) => colOf(row, x) === col)!;
-            return <i key={col} style={{ background: COLORS[c], opacity: board.wall[row]![col] ? 1 : 0.22 }} />;
+            return <i key={col} className={board.wall[row]![col] ? 'drop' : undefined} style={{ background: COLORS[c], opacity: board.wall[row]![col] ? 1 : 0.22 }} />;
           })}
         </div>
       ))}

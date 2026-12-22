@@ -139,21 +139,23 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
             </g>
           );
         })}
-        {crowd.flatMap((list, i) => list.map(({ p, unit }, k) => {
+        {/* Thứ tự vẽ cố định theo người và quân, để quân đổi ô thì trượt tới. */}
+        {crowd.flatMap((list, i) => list.map((u, k) => ({ ...u, i, k }))).sort((a, b) => a.p - b.p || a.unit - b.unit).map(({ p, unit, i, k }) => {
           const [dx, dy] = slot(k);
           const x = HEXES[i]!.x + dx;
           const y = HEXES[i]!.y + dy;
           const mine = human && p === turn && phase === 'act' && col === 0 && left > 0;
           const chosen = mine && sel === unit;
           return (
-            <g key={`${p}-${unit}`} onClick={mine ? () => setSel(chosen ? null : unit) : undefined} style={mine ? { cursor: 'pointer' } : undefined}>
+            <g key={`${p}-${unit}`} className="glide" onClick={mine ? () => setSel(chosen ? null : unit) : undefined}
+              style={{ transform: `translate(${x}px, ${y}px)`, cursor: mine ? 'pointer' : undefined }}>
               {unit === 0
-                ? <circle cx={x} cy={y} r={0.2} fill={PAINT[p]} stroke={chosen ? '#f5d90a' : '#2a1d16'} strokeWidth={chosen ? 0.09 : 0.05} />
-                : <rect x={x - 0.11} y={y - 0.11} width={0.22} height={0.22} fill={PAINT[p]} stroke={chosen ? '#f5d90a' : '#2a1d16'} strokeWidth={chosen ? 0.09 : 0.04} />}
-              {unit === 0 && <path d={`M${x} ${y - 0.12}l0.04 0.09h0.09l-0.07 0.06l0.03 0.09l-0.09-0.05l-0.09 0.05l0.03-0.09l-0.07-0.06h0.09z`} fill="#fff" />}
+                ? <circle r={0.2} fill={PAINT[p]} stroke={chosen ? '#f5d90a' : '#2a1d16'} strokeWidth={chosen ? 0.09 : 0.05} />
+                : <rect x={-0.11} y={-0.11} width={0.22} height={0.22} fill={PAINT[p]} stroke={chosen ? '#f5d90a' : '#2a1d16'} strokeWidth={chosen ? 0.09 : 0.04} />}
+              {unit === 0 && <path d={`M0 ${-0.12}l0.04 0.09h0.09l-0.07 0.06l0.03 0.09l-0.09-0.05l-0.09 0.05l0.03-0.09l-0.07-0.06h0.09z`} fill="#fff" />}
             </g>
           );
-        }))}
+        })}
         {state.terrain[CENTER] === PEAK && <circle cx={HEXES[CENTER]!.x} cy={HEXES[CENTER]!.y} r={0.9} fill="none" stroke="#f5d90a" strokeWidth={0.04} strokeDasharray="0.12 0.1" />}
       </svg>
       <p className="hint">{tr('Thợ tối đa {0}, sức tối đa {1}', MAX_WORKERS, MAX_POWER)}</p>
