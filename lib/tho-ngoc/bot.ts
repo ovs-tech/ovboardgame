@@ -20,7 +20,10 @@ export function bot(s: State): BotMove {
   const colors = [0, 1, 2, 3, 4].filter((c) => s.bank[c]!).sort((a, b) => need[b]! - need[a]!);
   if (colors.length && me.gems.reduce((a, b) => a + b, 0) <= 8) return ['take', colors.slice(0, 3)];
   if (goal !== undefined && reserve(s, goal) !== s) return ['reserve', goal];
-  return colors.length ? ['take', colors.slice(0, 3)] : ['pass'];
+  if (colors.length) return ['take', colors.slice(0, 3)];
+  // Thẻ đang nhắm có thể đã ở trên tay: còn giữ được thẻ nào thì giữ, vì luật chỉ cho bỏ lượt khi hết cách.
+  const other = [...s.shown.flat(), -1, -2, -3].find((id) => reserve(s, id) !== s);
+  return other !== undefined ? ['reserve', other] : ['pass'];
 }
 
 export const brain = turnBrain(bot);
