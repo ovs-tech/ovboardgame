@@ -26,3 +26,15 @@ test('máy chơi tới 15 điểm', () => {
     }
   }
 });
+
+test('máy không bỏ lượt khi còn giữ được thẻ: hết đá màu, thẻ gần mua nhất đang ở trên tay', () => {
+  const s = deal(3, (l) => l);
+  // Thẻ 7 (cần 2 đá) nằm trên tay, gần mua được hơn mọi thẻ trên bàn; ngân hàng chỉ còn đá vàng.
+  const stuck = {
+    ...s, bank: [0, 0, 0, 0, 0, 5], shown: [[], [], [89]], decks: [[], [], []],
+    players: s.players.map((p, i) => (i ? p : { ...p, held: [7] })),
+  };
+  const [name, id] = bot(stuck);
+  assert.equal(name, 'reserve');
+  assert.notEqual(reserve(stuck, id as number), stuck);
+});
