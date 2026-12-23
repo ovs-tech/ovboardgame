@@ -3,6 +3,7 @@
 import { tr } from '../lib/i18n';
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { GAP, paginate, type Sheet } from '../lib/share/paginate';
+import { still } from './box-fx';
 
 const TILE = 134; // bề rộng tối thiểu của một lá trong lưới
 
@@ -54,7 +55,7 @@ export function Book({ label, color, chapters, blocks, version, start = 0, class
   const page = Math.min(at ?? first(start), Math.max(0, pages.length - 1));
   const go = (to: number) => {
     if (to < 0 || to >= pages.length || to === page) return;
-    setTurn(matchMedia('(prefers-reduced-motion: reduce)').matches ? null : { from: page, back: to < page });
+    setTurn(still() ? null : { from: page, back: to < page });
     setAt(to);
   };
   const open = (chapter: number) => go(first(chapter));

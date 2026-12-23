@@ -86,7 +86,7 @@ Font tải lúc build bằng `next/font`, không lấy từ ngoài lúc chạy. 
 
 Thứ tự lớp (`z-index`): cảnh nền -1 · xúc xắc đang bay 20 · tờ hướng dẫn 22 · nhật ký 25 · dải báo lượt 29 · "máy đang tính", xem lá 30 · menu và cài đặt 35 · hiệu ứng hộp 40 · hộp báo lỗi dùng top layer của `<dialog>`.
 
-Đi và đặt quân dùng lớp có sẵn trong `app/motion.css`: `drop`, `glide`, `slide`, `taken`, `draw`, `ripple`, `pop`, `block-in`. Hộp thoại dùng `fade` 0.15s và `rise` 0.2s. Thao tác trong ván dưới 0.5 giây (xúc xắc 1 giây). Mọi hoạt cảnh mới phải tắt được bằng `prefers-reduced-motion`.
+Đi và đặt quân dùng lớp có sẵn trong `app/motion.css`: `drop`, `glide`, `slide`, `taken`, `draw`, `ripple`, `pop`, `block-in`. Hộp thoại dùng `fade` 0.15s và `rise` 0.2s. Thao tác trong ván dưới 0.5 giây (xúc xắc 1 giây). Mọi hoạt cảnh mới phải tắt được bằng `prefers-reduced-motion`, trừ khi người chơi bật "luôn diễn hiệu ứng" (`ovbg.fx`): CSS đặt trong `:root:not([data-fx])`, JavaScript hỏi `still()` (`app/box-fx.tsx`). Được, mất, bị loại của từng ghế do `app/seat-fx.tsx` diễn chung (đọc `scores`, `players[i]`, `alive` qua `lib/fx/changes.ts`): game mới giữ đúng tên trường thì có sẵn. Ký hiệu hàng hoá (xu, thóc, khiên…) vẽ bằng `icons()` (`app/goods.tsx`), không để emoji của máy.
 
 ### 2.5 Nút
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { icons } from '../goods';
 import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
 import { useEffect, useState } from 'react';
@@ -7,7 +8,7 @@ import { feedback } from '../../lib/feedback';
 import { brain } from '../../lib/lang-nghe/bot';
 import { CARDS, CONTESTS, FACS, FAC_COLOR, SIGNS, SPACES } from '../../lib/lang-nghe/cards';
 import { LangNghe } from '../../lib/lang-nghe/game';
-import { canPlace, GOAL, ROUNDS, TOP, type State } from '../../lib/lang-nghe/rules';
+import { BONUS_AT, canPlace, GOAL, ROUNDS, TOP, type State } from '../../lib/lang-nghe/rules';
 import { useBrain } from '../bot';
 import { CardDocs } from '../card-info';
 import { cardDoc, cardLine, DOCS, gainText, signArt } from './docs';
@@ -26,6 +27,7 @@ const RULES = [
 
 function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; moves: Moves; rematch: () => void; isBot: (seat: number) => boolean; me: number | null }) {
   const own = (p: number) => (seatHere === null ? !isBot(p) : p === seatHere);
+  const lone = seatHere === null && state.players.filter((_, p) => !isBot(p)).length === 1;
   const { players, market, board, turn, phase, round, log, over, winners } = state;
   const [picked, setPicked] = useState<number | null>(null);
   const places = spots(players.length);
@@ -84,29 +86,50 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         active: !over && p === turn,
         content: (
           <>
-            <p className="name">{who(p)}{isBot(p) && tr(' (máy)')} · {pl.vp}⭐{winners.includes(p) && tr(' · Thắng!')}</p>
-            <p className="hint">{pl.xu}💰 {pl.gao}🌾 {pl.troops}👥 · {tr('thợ {0}', pl.workers)}{pl.done && tr(' · đã lộ bài')}</p>
-            <p className="hint">{FACS.map((f, k) => <span key={k} style={{ color: FAC_COLOR[k] }}>{f} {pl.fac[k]}/{TOP}{k < 2 ? ' · ' : ''}</span>)}</p>
-            <p className="hint built">{[...pl.played, ...pl.shown].map((id) => CARDS[id]!.name).join(', ')}</p>
+            <p className="name">{who(p)}{isBot(p) && tr(' (máy)')} · {icons(`${pl.vp}⭐`)}{winners.includes(p) && tr(' · Thắng!')}</p>
+            <p className="hint ln-goods"><span>{icons(`${pl.xu}💰`)}</span><span>{icons(`${pl.gao}🌾`)}</span><span>{icons(`${pl.troops}👥`)}</span><span>{tr('thợ {0}', pl.workers)}</span>{pl.done && <span>{tr(' · đã lộ bài')}</span>}</p>
+            {/* Thanh danh ba làng: mỗi làng một hàng ô, ô thứ BONUS_AT viền vàng là mốc được điểm. */}
+            <div className="ln-tracks">
+              {FACS.map((f, k) => (
+                <div key={k} style={{ '--fac': FAC_COLOR[k] } as React.CSSProperties} role="img" aria-label={`${f} ${pl.fac[k]}/${TOP}`}>
+                  <span>{f}</span>
+                  {Array.from({ length: TOP }, (_, i) => <i key={i} className={`${i < pl.fac[k]! ? 'on pop' : ''}${i + 1 === BONUS_AT ? ' mark' : ''}`} />)}
+                </div>
+              ))}
+            </div>
+            {pl.played.length + pl.shown.length > 0 && (
+              <p className="ln-played">
+                {[...pl.played, ...pl.shown].map((id, i) => <span key={`${id}-${i}`} className="drop-chip" style={{ '--tint': SIGNS[CARDS[id]!.sign]!.color } as React.CSSProperties}>{signArt(CARDS[id]!.sign)}{CARDS[id]!.name}</span>)}
+              </p>
+            )}
             <p className="hint">{tr('bộ bài {0}', pl.deck.length + pl.discard.length + pl.hand.length + pl.played.length + pl.shown.length)}</p>
-            {!over && own(p) && (seatHere !== null || p === turn) && <Peek turnKey={`${turn}-${phase}-${pl.hand.length}`}>{panel(p)}</Peek>}
+            {!over && own(p) && (lone ? panel(p) : (seatHere !== null || p === turn) && <Peek turnKey={`${turn}-${phase}-${pl.hand.length}`}>{panel(p)}</Peek>)}
             {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
           </>
         ),
       }))}>
-      <p className="status">{tr('Vòng {0}/{1}', round, ROUNDS)} · {tr('đích {0}⭐', GOAL)}</p>
-      <p className="hint">{tr('Hội thi: {0} — nhất {1}, nhì {2}', contest.name, gainText(contest.first), gainText(contest.second))}</p>
-      <div className="face-row">
-        {SPACES.map((sp, i) => (
-          <Face key={i} color={SIGNS[sp.sign]!.color} icon={signArt(sp.sign)}
-            title={<>{sp.name}<br />{sp.pay ? `${tr('trả')} ${gainText(sp.pay)} → ` : ''}{gainText(sp.gain)}<br />{board[i] === null ? '·' : who(board[i]!)}</>} />
-        ))}
-      </div>
-      {phase !== 'buy' && (
-        <div className="face-row">
-          {market.map((id, i) => <Face key={`${id}-${i}`} color={SIGNS[CARDS[id]!.sign]!.color} icon={signArt(CARDS[id]!.sign)} info={cardDoc(CARDS[id]!)}
-            title={<>{CARDS[id]!.name}<br />{cardLine(CARDS[id]!)}<br />{tr('giá {0}', CARDS[id]!.cost)}</>} />)}
+      <p className="status">{tr('Vòng {0}/{1}', round, ROUNDS)} · {icons(tr('đích {0}⭐', GOAL))}</p>
+      <p className="hint ln-contest">{icons(tr('Hội thi: {0} — nhất {1}, nhì {2}', contest.name, gainText(contest.first), gainText(contest.second)))}</p>
+      <section className="ln-mat">
+        <h3>{tr('Ô hành động')}</h3>
+        <div className="face-row ln-spaces">
+          {SPACES.map((sp, i) => (
+            <div key={i} className={`ln-space${board[i] === null ? '' : ' taken-space'}`}>
+              <Face color={SIGNS[sp.sign]!.color} icon={signArt(sp.sign)}
+                title={<>{sp.name}<br />{sp.pay ? `${tr('trả')} ${gainText(sp.pay)} → ` : ''}{gainText(sp.gain)}</>} />
+              {board[i] !== null && <span className="ln-worker drop-chip">{who(board[i]!)}</span>}
+            </div>
+          ))}
         </div>
+      </section>
+      {phase !== 'buy' && (
+        <section className="ln-mat market">
+          <h3>{tr('Chợ')}</h3>
+          <div className="face-row">
+            {market.map((id, i) => <Face key={`${id}-${i}`} color={SIGNS[CARDS[id]!.sign]!.color} icon={signArt(CARDS[id]!.sign)} info={cardDoc(CARDS[id]!)}
+              title={<>{CARDS[id]!.name}<br />{cardLine(CARDS[id]!)}<br />{tr('giá {0}', CARDS[id]!.cost)}</>} />)}
+          </div>
+        </section>
       )}
       <GameLog lines={log} />
     </Table>

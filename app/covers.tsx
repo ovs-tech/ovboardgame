@@ -461,17 +461,20 @@ const ART: Record<string, () => ReactNode> = {
   ),
   'lap-ban': () => (
     <>
-      <rect width="230" height="290" fill={NIGHT} />
-      <circle cx="170" cy="62" r="26" fill={GOLD} {...line} />
-      <path d="M-4 200L58 104L92 150L136 76L186 160L204 130L236 200V290H-4Z" fill={INDIGO} {...line} />
-      <path d="M136 76L116 108L130 104L138 120L150 104L160 112Z" fill={CREAM} {...line} />
-      {[[40, 232], [92, 246], [146, 236], [190, 250]].map(([x, y], i) => (
-        <path key={i} d={`M${x! - 22} ${y}l11-19h22l11 19l-11 19h-22z`} fill={['#d9b84a', LEAF, '#8a8f99', SKY][i]} {...line} />
+      <rect width="230" height="290" fill={CREAM} />
+      {[1, 0.74, 0.5, 0.28].map((k, i) => (
+        <path key={k} d="M0-112C62-118 96-62 88-10S122 84 40 96S-76 108-94 40S-70-106 0-112Z"
+          fill={['#cbd8a8', '#a9c088', '#b08a5a', '#8a6440'][i]} {...line} strokeWidth={3.5 / k} transform={at(126, 126, k * 40, k)} />
       ))}
-      <path d="M72 196v-30l14-14l14 14v30z" fill={CREAM} {...line} /><path d="M66 168l20-20l20 20z" fill={RED} {...line} />
-      <path d="M136 76V48" {...line} /><path d="M136 48l26 8l-26 10z" fill={RED} {...line} />
-      <Pawn x={176} y={214} fill={RED} s={0.9} />
-      <Title lines={['LẬP BẢN']} y={44} size={40} fill={GOLD} />
+      <path d="M108 112l18-26l18 26l-10-4l-8 8l-8-8Z" fill="#fff" {...line} />
+      <path d="M22 196Q70 214 66 168T104 150T126 122" fill="none" stroke={RED} strokeWidth="6" strokeDasharray="3 13" strokeLinecap="round" />
+      <path d="M126 108V66" {...line} /><path d="M126 66l34 10l-34 12z" fill={RED} {...line} />
+      <g transform={at(40, 48)}>
+        <circle r="26" fill="#fffaf0" {...line} /><path d="M0-22L7 0H-7Z" fill={RED} {...line} strokeWidth="2" /><path d="M0 22L-7 0H7Z" fill={INDIGO} {...line} strokeWidth="2" />
+      </g>
+      <Pawn x={32} y={180} fill={INDIGO} s={0.8} />
+      <path d="M-4 222L234 208V294H-4Z" fill={INDIGO} {...line} />
+      <Title lines={['LẬP BẢN']} y={258} size={40} fill={GOLD} r={-3} />
     </>
   ),
   'ky-quan': () => (
@@ -493,50 +496,56 @@ const ART: Record<string, () => ReactNode> = {
   ),
   'song-thanh': () => (
     <>
-      <rect width="230" height="290" fill="#c9d9e0" />
-      <circle cx="115" cy="86" r="46" fill={GOLD} />
-      <path d="M0 200Q60 150 115 190Q170 150 230 200V290H0Z" fill={LEAF} {...line} />
-      {[[24, 160, RED], [128, 160, INDIGO]].map(([x, y, c]) => (
-        <g key={String(x)}>
-          <rect x={x as number} y={y as number} width="78" height="64" fill={c as string} {...line} />
-          <path d={`M${(x as number) - 8} ${y}L${(x as number) + 39} ${(y as number) - 34}L${(x as number) + 86} ${y}Z`} fill={CREAM} {...line} />
-          <rect x={(x as number) + 28} y={(y as number) + 28} width="22" height="36" fill={INK} />
+      <rect width="230" height="290" fill={RED} />
+      <path d="M230 62V290H0V236Z" fill={INDIGO} />
+      <path d="M-6 232Q60 176 112 170T236 56L236 84Q180 148 122 190T-6 262Z" fill={SKY} {...line} />
+      {/* Thành đỏ ở trên trái, thành chàm lộn ngược phía dưới phải: hai bên đối đầu. */}
+      {[[14, 92, 0, CREAM, GOLD], [216, 196, 180, CREAM, PINK]].map(([x, y, r, wall, roof]) => (
+        <g key={String(r)} transform={at(x as number, y as number, r as number)}>
+          <path d="M0 0H104V62H0ZM0 0V-12H14V0M30 0V-12H44V0M60 0V-12H74V0M90 0V-12H104V0" fill={wall as string} {...line} />
+          <path d="M22-12V-44H82V-12" fill={wall as string} {...line} />
+          <path d="M8-42Q30-48 52-76Q74-48 96-42Z" fill={roof as string} {...line} />
+          <path d="M38 62V36Q52 18 66 36V62Z" fill={INK} />
         </g>
       ))}
-      <path d="M104 214h22" {...line} /><path d="M110 206l-8 8l8 8M120 206l8 8l-8 8" fill="none" {...line} />
-      <Title lines={['SONG', 'THÀNH']} y={42} size={36} />
+      <Title lines={['SONG', 'THÀNH']} x={160} y={58} size={34} fill={GOLD} r={6} />
     </>
   ),
   'cho-noi': () => (
     <>
-      <rect width="230" height="290" fill={SKY} />
-      <circle cx="170" cy="86" r="44" fill={GOLD} {...line} />
-      {range(5).map((i) => <path key={i} d={`M-10 ${186 + i * 24}q15-10 30 0t30 0t30 0t30 0t30 0t30 0t30 0t30 0`} fill={i % 2 ? TEAL : INDIGO} {...line} />)}
-      <path d="M115 60V176" {...line} />
-      <path d="M115 62l46 14l-46 14z" fill={RED} {...line} />
-      {[[38, LEAF], [74, GOLD], [154, PINK], [190, CREAM]].map(([x, c]) => <g key={x as number}><path d={`M${x} 176V196`} {...line} /><circle cx={x as number} cy="210" r="14" fill={c as string} {...line} /></g>)}
-      <path d="M26 196H204L182 236H48Z" fill="#8a5a34" {...line} />
-      <path d="M62 196Q115 150 168 196Z" fill={CREAM} {...line} />
-      <path d="M0 262H230V290H0Z" fill={INDIGO} {...line} />
-      <Title lines={['CHỢ NỔI']} y={46} size={46} fill={GOLD} />
+      <rect width="230" height="290" fill={TEAL} />
+      {range(9).map((i) => <path key={i} d={`M${(i % 2) * 24 - 20} ${24 + i * 32}q12-9 24 0t24 0M${150 - (i % 3) * 22} ${40 + i * 32}q12-9 24 0t24 0`} fill="none" stroke={SKY} strokeWidth="3" strokeLinecap="round" />)}
+      {([[58, 168, -22, GOLD, 'round'], [158, 128, 14, RED, 'long'], [132, 242, 72, LEAF, 'round']] as const).map(([x, y, r, goods, kind]) => (
+        <g key={x} transform={at(x, y, r)}>
+          <path d="M0-84Q40-40 34 20Q30 60 0 78Q-30 60-34 20Q-40-40 0-84Z" fill="#8a5a34" {...line} />
+          <path d="M0-66Q27-34 23 18Q20 46 0 60Q-20 46-23 18Q-27-34 0-66Z" fill="#c08a52" {...line} strokeWidth="2" />
+          {[-34, -14, 6].flatMap((dy, row) => [-10, 10].map((dx) => kind === 'round'
+            ? <circle key={`${dy}${dx}`} cx={dx + (row % 2) * 3} cy={dy} r="11" fill={goods} {...line} strokeWidth="2.5" />
+            : <ellipse key={`${dy}${dx}`} cx={dx} cy={dy} rx="8" ry="13" fill={goods} {...line} strokeWidth="2.5" />))}
+          {/* Nón lá của người chèo nhìn từ trên. */}
+          <circle cx="0" cy="38" r="19" fill={CREAM} {...line} /><path d="M0 19V57M-19 38H19M-13 25L13 51M13 25L-13 51" stroke={INK} strokeWidth="1.2" />
+        </g>
+      ))}
+      <path d="M12 12H218V70H12Z" fill={CREAM} {...line} />
+      <Title lines={['CHỢ NỔI']} y={56} size={42} fill={RED} />
     </>
   ),
   'lang-nghe': () => (
     <>
-      <rect width="230" height="290" fill="#2d8a8f" />
-      <circle cx="170" cy="86" r="30" fill={GOLD} {...line} />
-      <path d="M0 214Q60 172 120 204T230 190V290H0Z" fill={LEAF} {...line} />
-      <path d="M26 222h30v-26l-15-18l-15 18z" fill={CREAM} {...line} /><path d="M20 198l21-24l21 24z" fill={RED} {...line} />
-      <g transform="translate(112 168)">
-        <path d="M-30-30h60q0 6-6 10q26 22 6 58q-6 14-30 14t-30-14q-20-36 6-58q-6-4-6-10Z" fill="#c96d43" {...line} />
-        <path d="M-24-4Q0 8 24-4M-26 14Q0 28 26 14" fill="none" stroke={CREAM} strokeWidth="4" />
+      <rect width="230" height="290" fill="#e9b949" />
+      <path d="M78 -4H234V294H78Z" fill="#2d8a8f" {...line} />
+      <g transform="translate(152 140)">
+        <path d="M-40-112h80q4 12-10 22q-6 16 12 32q42 34 36 82q-4 44-46 78h-64q-42-34-46-78q-6-48 36-82q18-16 12-32q-14-10-10-22Z" fill="#c96d43" {...line} />
+        <path d="M-70-14Q0 10 70-14M-72 58Q0 82 72 58" fill="none" stroke={CREAM} strokeWidth="6" />
+        {/* Cá chép vẽ men trên thân bình. */}
+        <path d="M-36 30Q-6-4 34 26L54 10V52L34 36Q-6 66-36 30Z" fill={CREAM} {...line} />
+        <circle cx="-22" cy="26" r="4" fill={INK} /><path d="M-6 16q10 14 0 28M12 16q10 14 0 28" fill="none" stroke="#c96d43" strokeWidth="3" />
+        <ellipse cx="0" cy="112" rx="66" ry="14" fill="#8a5a34" {...line} />
       </g>
-      <g transform="translate(184 214)">
-        <rect x="-26" y="-34" width="52" height="40" fill={PLUM} {...line} />
-        <path d="M-26-20Q0-10 26-20M-26-6Q0 4 26-6" fill="none" stroke={PINK} strokeWidth="4" />
-      </g>
-      <path d="M0 262H230V290H0Z" fill={INDIGO} {...line} />
-      <Title lines={['LÀNG', 'NGHỀ']} y={42} size={40} />
+      <path d="M60 232Q110 196 150 236T236 222V250Q190 282 148 262T64 260Z" fill={PLUM} {...line} />
+      <path d="M66 244Q112 214 150 250T236 236" fill="none" stroke={PINK} strokeWidth="4" />
+      <Title lines={['L', 'À', 'N', 'G']} x={22} y={46} size={34} fill={RED} shadow={CREAM} gap={1.06} />
+      <Title lines={['N', 'G', 'H', 'Ề']} x={54} y={136} size={34} fill={INDIGO} shadow={CREAM} gap={1.06} />
     </>
   ),
   'mam-com': () => (

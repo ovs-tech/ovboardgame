@@ -60,7 +60,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
         {sides.map((pair, at) => (
           <button key={at} className="ai" disabled={picked === null || !open(state, at)} onClick={() => moves.play!(picked, at)}>
             {stack(pair[1 - low]!)}
-            <b>{owner[at] === null ? '🏯' : owner[at] === low ? '⬇️' : '⬆️'}</b>
+            <b key={String(owner[at])} className={owner[at] === null ? undefined : 'pop'}>{owner[at] === null ? '🏯' : owner[at] === low ? '⬇️' : '⬆️'}</b>
             {stack(pair[low]!)}
           </button>
         ))}

@@ -31,7 +31,7 @@ Game có tuỳ chọn luật SHALL cho chỉnh trong tờ hướng dẫn trướ
 - **THEN** không đổi được luật
 
 ### Requirement: Hiệu ứng ngắn
-Hoạt cảnh lấy hộp và mở hộp SHALL bỏ qua được và được tắt khi máy bật giảm chuyển động.
+Hoạt cảnh lấy hộp và mở hộp SHALL bỏ qua được và được tắt khi máy bật giảm chuyển động, trừ khi cài đặt bật luôn diễn hiệu ứng.
 
 #### Scenario: Giảm chuyển động
 - **WHEN** bấm mở hộp

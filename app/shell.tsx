@@ -19,6 +19,8 @@ import { useFinish } from './report';
 import { reportOf } from './game-report';
 import { LuotContext } from './session-report';
 import { addRound, clearRounds, roundOf } from '../lib/result/session';
+import { SeatFx } from './seat-fx';
+import { Lone } from './table';
 
 export type Moves = Record<string, (...args: unknown[]) => void>;
 
@@ -57,7 +59,7 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
   if (rooms && room) {
     return (
       <RoomScreen game={game} rules={rules} room={room} leave={leave} guests={Array.from({ length: room.devices - 1 }, (_, i) => t('person', { n: i + 2 }))}>
-        {(state, sent, _meta, isBot) => children(state, sent, () => sent.redeal!(), isBot, room.seat, room.bots)}
+        {(state, sent, _meta, isBot) => <><SeatFx state={state} />{children(state, sent, () => sent.redeal!(), isBot, room.seat, room.bots)}</>}
       </RoomScreen>
     );
   }
@@ -81,7 +83,10 @@ export function Shell<S extends Base & Record<string, unknown>>({ game, players 
       controls={{ slug: info.slug, mode: modeOf(info.slug, { humans: match.numPlayers - botsOf(match) }) }}
       items={teams ? undefined : (close) => namesItem(t('names.item'), () => { close(); setNaming(true); })}>
       {botsOf(match) > 0 && !state.over && <TurnBanner text={`${t('game.turn', { who: who(state.turn) })}${isBot(state.turn) ? t('game.bot') : ''}`} />}
-      {children(state, moves, () => start(match.numPlayers, match.setupData), isBot, null, botsOf(match))}
+      <SeatFx state={state} />
+      <Lone.Provider value={match.numPlayers - botsOf(match) === 1 ? isBot : null}>
+        {children(state, moves, () => start(match.numPlayers, match.setupData), isBot, null, botsOf(match))}
+      </Lone.Provider>
     </Frame>
     </LuotContext.Provider>
   );

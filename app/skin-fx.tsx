@@ -2,19 +2,21 @@
 // Hiệu ứng theo skin. Ở đây chỉ dựng khung; hình và chuyển động nằm trong app/skins/*.css,
 // skin không khai báo thì các phần này ẩn (xem globals.css).
 import { useEffect, useState } from 'react';
+import { still } from './box-fx';
 
 const decorated = () => {
   const { skin, motion } = document.documentElement.dataset;
   return skin !== 'wood' && motion !== 'off';
 };
 
-/** Mưa đồ trang trí lúc hết ván. */
+/** Pháo giấy lúc hết ván; skin đổi thành đồ trang trí của nó. */
 export function Celebrate() {
   const [pieces] = useState(() => Array.from({ length: 36 }, () => ({
     left: `${Math.random() * 100}%`,
     animationDelay: `${Math.random() * 1.2}s`,
     animationDuration: `${2 + Math.random() * 1.6}s`,
   })));
+  if (still()) return null;
   return <div className="celebrate" aria-hidden>{pieces.map((style, i) => <i key={i} style={style} />)}</div>;
 }
 
@@ -22,7 +24,7 @@ export function Celebrate() {
 export function TapSpark() {
   useEffect(() => {
     const spark = (e: PointerEvent) => {
-      if (!decorated() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!decorated() || still()) return;
       const el = document.createElement('div');
       el.className = 'tap-spark';
       el.setAttribute('aria-hidden', 'true');

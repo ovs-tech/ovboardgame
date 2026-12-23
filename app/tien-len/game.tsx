@@ -9,7 +9,7 @@ import { play, type State } from '../../lib/tien-len/rules';
 import { feedback } from '../../lib/feedback';
 import { useBrain } from '../bot';
 import { Card } from '../cards';
-import { Hand, widen } from '../hand';
+import { focusSeat, Hand, widen } from '../hand';
 import { Heap, useLaid } from '../pile';
 import { Shell, type Moves } from '../shell';
 import { seating, Table } from '../table';
@@ -66,7 +66,7 @@ function Round({ state, moves, rematch, isBot, seat }: {
         const place = ranking.indexOf(p);
         const own = p === seat && !over; // trong phòng: tay của máy này lúc nào cũng cầm trên tay
         return {
-          at: over ? places[p]! : widen(places, p, turn),
+          at: over ? places[p]! : widen(places, p, focusSeat(places.length, turn, isBot)),
           active: mine,
           content: (
             <>

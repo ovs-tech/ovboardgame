@@ -2,7 +2,7 @@
 
 import { tr } from '../../lib/i18n';
 import { who } from '../../lib/names';
-import { useEffect, useState } from 'react';
+import { Fragment, useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { brain } from '../../lib/tranh-mong/bot';
 import { TranhMong } from '../../lib/tranh-mong/game';
@@ -40,7 +40,7 @@ function Round({ state, moves, rematch, me, isBot }: { state: State; moves: Move
     </div>
   );
   const scoreboard = (
-    <p className="hint">{scores.map((s, p) => `${name(p)}: ${s}${gained[p] ? ` (+${gained[p]})` : ''}`).join(' · ')} / {GOAL}</p>
+    <p className="hint">{scores.map((s, p) => <Fragment key={p}>{p > 0 && ' · '}<span data-seat={p}>{`${name(p)}: ${s}${gained[p] ? ` (+${gained[p]})` : ''}`}</span></Fragment>)} / {GOAL}</p>
   );
 
   if (phase === 'mo') {

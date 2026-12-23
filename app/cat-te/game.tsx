@@ -9,7 +9,7 @@ import { best, canBeat, type State } from '../../lib/cat-te/rules';
 import { feedback } from '../../lib/feedback';
 import { useBrain } from '../bot';
 import { Card } from '../cards';
-import { Hand, widen } from '../hand';
+import { focusSeat, Hand, widen } from '../hand';
 import { flyFrom, Heap, useLaid } from '../pile';
 import { Shell, type Moves } from '../shell';
 import { seating, Table } from '../table';
@@ -56,7 +56,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
         const mine = !over && p === turn;
         const own = p === seat && !over;
         return {
-          at: over ? places[p]! : widen(places, p, turn),
+          at: over ? places[p]! : widen(places, p, focusSeat(places.length, turn, isBot)),
           active: mine,
           content: (
             <>

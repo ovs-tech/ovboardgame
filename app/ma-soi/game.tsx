@@ -10,6 +10,7 @@ import { PLAYERS } from '../../lib/ma-soi/rules';
 import { ROLE_IDS, ROLES, type Role, type Side } from '../../lib/ma-soi/roles';
 import { CardDocs, type CardDoc } from '../card-info';
 import { useBrain } from '../bot';
+import { SeatFx } from '../seat-fx';
 import { RoomScreen, useRoom } from '../net';
 import { Shell, type Moves } from '../shell';
 import { Bots } from './ring';
@@ -45,7 +46,7 @@ function Play() {
     return (
       <RoomScreen game={MaSoiRoom} rules={RULES} room={room} leave={leave}
         guests={Array.from({ length: room.devices - 1 }, (_, i) => tr('Người {0}', i + 2))}>
-        {(state, moves, _meta, isBot) => <RoomTable state={state} moves={moves} seat={room.seat} isBot={isBot} />}
+        {(state, moves, _meta, isBot) => <><SeatFx state={state} /><RoomTable state={state} moves={moves} seat={room.seat} isBot={isBot} /></>}
       </RoomScreen>
     );
   }

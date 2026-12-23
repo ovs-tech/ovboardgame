@@ -9,7 +9,7 @@ import { canDiscard, edible, split, type State } from '../../lib/phom/rules';
 import { feedback } from '../../lib/feedback';
 import { useBrain } from '../bot';
 import { Card } from '../cards';
-import { Hand, widen } from '../hand';
+import { focusSeat, Hand, widen } from '../hand';
 import { Shell, type Moves } from '../shell';
 import { seating, Table } from '../table';
 
@@ -54,7 +54,7 @@ function Round({ state, moves, isBot, seat }: { state: State; moves: Moves; isBo
         const own = p === seat && !over;
         const final = over ? split(hand, eaten[p])! : null;
         return {
-          at: over ? places[p]! : widen(places, p, turn),
+          at: over ? places[p]! : widen(places, p, focusSeat(places.length, turn, isBot)),
           active: mine,
           content: (
             <>

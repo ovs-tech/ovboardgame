@@ -9,7 +9,18 @@ export type State = {
   winner: number | null;
   path: number[]; // các ô vừa được rải, để vẽ lại nước đi
   moves: number;
+  last?: { from: number; dir: number }; // nước vừa đi, để diễn lại từng viên
 };
+
+/** Một nhịp của nước rải: bốc ở ô `at`, thả một viên xuống `at`, hay ăn ô `at`. `hand`: số quân còn trên tay. */
+export interface Step {
+  kind: 'pick' | 'drop' | 'take';
+  at: number;
+  hand: number;
+  dan: number[];
+  quan: boolean[];
+  score: number[];
+}
 
 export const QUAN_VALUE = 10;
 const MAX_MOVES = 200;
@@ -33,13 +44,15 @@ export function newGame(): State {
 }
 
 /** Rải từ ô `from` theo chiều `dir` (1 hoặc -1). */
-export function sow(state: State, from: number, dir: number): State {
+export function sow(state: State, from: number, dir: number, seen?: (step: Step) => void): State {
   if (state.over || !squaresOf(state.turn).includes(from) || !state.dan[from] || (dir !== 1 && dir !== -1)) return state;
-  const s: State = { ...state, dan: [...state.dan], quan: [...state.quan], score: [...state.score], path: [], moves: state.moves + 1 };
+  const s: State = { ...state, dan: [...state.dan], quan: [...state.quan], score: [...state.score], path: [], moves: state.moves + 1, last: { from, dir } };
+  const note = (kind: Step['kind'], at: number, hand: number) => seen?.({ kind, at, hand, dan: [...s.dan], quan: [...s.quan], score: [...s.score] });
   const next = (i: number) => (i + dir + 12) % 12;
   let at = from;
   let hand = s.dan[from]!;
   s.dan[from] = 0;
+  note('pick', from, hand);
   // ponytail: chặn 1000 vòng cho chắc, ván thật không bao giờ tới.
   for (let guard = 0; guard < 1000; guard++) {
     while (hand) {
@@ -47,6 +60,7 @@ export function sow(state: State, from: number, dir: number): State {
       s.dan[at]!++;
       s.path.push(at);
       hand--;
+      note('drop', at, hand);
     }
     const after = next(at);
     if (stones(s, after)) {
@@ -54,6 +68,7 @@ export function sow(state: State, from: number, dir: number): State {
       hand = s.dan[after]!;
       s.dan[after] = 0;
       at = after;
+      note('pick', at, hand);
       continue;
     }
     // Một ô trống rồi tới ô có quân thì ăn; ăn liên tiếp được.
@@ -64,6 +79,7 @@ export function sow(state: State, from: number, dir: number): State {
       s.score[s.turn]! += s.dan[target]! + (hasQuan(s, target) ? QUAN_VALUE : 0);
       s.dan[target] = 0;
       if (isQuan(target)) s.quan[target / 6] = false;
+      note('take', target, 0);
       empty = next(target);
     }
     break;

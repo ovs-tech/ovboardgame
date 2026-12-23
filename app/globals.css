@@ -20,7 +20,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .hop { animation: hop .16s ease-out; }
 @keyframes hop { 50% { transform: translateY(-.25px) scale(1.25); } }
 @keyframes shake { 25% { transform: translate(-5px, 3px) rotate(-14deg); } 75% { transform: translate(5px, -3px) rotate(14deg); } }
-@media (prefers-reduced-motion: reduce) { .hop { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .hop { animation: none; } }
 .horse[role='button'] { cursor: pointer; }
 .halo { fill: none; stroke: var(--ink); stroke-width: .12; stroke-dasharray: .3 .18; transform-box: fill-box; transform-origin: center; animation: spin 3s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
@@ -77,6 +77,13 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .big.small { min-height: 44px; min-width: 64px; padding: 0 12px; font-size: 16px; }
 .game .board { width: min(100%, calc(100dvh - 360px)); min-width: 260px; touch-action: none; }
 .game .grid-board { width: min(100%, calc((100dvh - 290px) * .9)); }
+/* Ô ăn quan dẹt 7×2: rộng hết chỗ, chiều cao mới là thứ giới hạn. */
+.game .grid-board.oaq-board { width: min(98%, calc((100dvh - 290px) * 3.2)); }
+/* Cầm ngang điện thoại: ghế dàn thành một hàng cho thấp, nhường chiều cao cho bàn. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .game .grid-board.oaq-board { width: min(98%, calc((100dvh - 200px) * 3.2)); }
+  .game[data-game='o-an-quan'] .seat-box { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; padding: 2px; }
+}
 .lifted { pointer-events: none; filter: drop-shadow(0 .15px .15px #0008); }
 .captured { width: 100%; height: 22px; }
 
@@ -99,7 +106,7 @@ button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulat
 .cup.shaking { opacity: 1; animation: shake .16s linear infinite; }
 .cup.shaking .cube { transition: transform .16s linear; animation: tumble .3s linear infinite; }
 @keyframes tumble { to { rotate: 1 1 1 360deg; } }
-@media (prefers-reduced-motion: reduce) { .cup.shaking, .cup.shaking .cube { animation: none; } .cube { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .cup.shaking, :root:not([data-fx]) .cup.shaking .cube { animation: none; } :root:not([data-fx]) .cube { transition: none; } }
 
 /* Nặn bài */
 .playing-card { position: relative; flex: none; animation: deal .3s ease-out; }
@@ -210,7 +217,7 @@ button .hint { display: block; }
   .set-panel nav { flex-direction: row; padding: 8px; }
   .set-panel nav button { flex: 1; flex-direction: column; justify-content: center; gap: 2px; padding: 4px; font-size: 12px; text-align: center; }
 }
-@media (prefers-reduced-motion: reduce) { .set-back, .set-panel { animation: none; } .set-switch i { transition: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .set-back, :root:not([data-fx]) .set-panel { animation: none; } :root:not([data-fx]) .set-switch i { transition: none; } }
 .skin-pick { display: flex; align-items: center; gap: 12px; padding: 8px; border: 3px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); text-align: left; }
 .skin-pick[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); }
 .skin-pick small { display: block; font-size: 12px; color: var(--muted); }
@@ -218,7 +225,17 @@ button .hint { display: block; }
 .thumb-wood { background: linear-gradient(#8a5a34, #8a5a34) bottom / 100% 12px no-repeat, #2a1d16; }
 
 /* Hiệu ứng của skin: mặc định ẩn, skin nào dùng thì tự bật. */
-.skin-hat, .celebrate, .tap-spark { display: none; }
+.skin-hat, .tap-spark { display: none; }
+/* Pháo giấy lúc hết ván, nổi trên cả biên bản. Skin có thể thay bằng đồ trang trí của nó. */
+.celebrate { position: fixed; z-index: 23; inset: 0; overflow: hidden; pointer-events: none; }
+.celebrate i { position: absolute; top: -30px; width: 9px; height: 16px; border-radius: 2px; background: #d63a40; animation: confetti linear both; }
+.celebrate i:nth-child(4n+1) { background: #ffd76a; }
+.celebrate i:nth-child(4n+2) { background: #2f9d6c; border-radius: 50%; height: 9px; }
+.celebrate i:nth-child(4n+3) { background: #4c86d6; }
+@keyframes confetti { to { translate: 40px 108vh; rotate: 720deg; } }
+.sheet-back > .report { animation: report-in .4s cubic-bezier(.3, 1.3, .5, 1) both; }
+@keyframes report-in { from { opacity: 0; scale: .85; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .sheet-back > .report { animation: none; } }
 
 /* Kệ game */
 .shelf-screen { max-width: 1180px; align-items: stretch; gap: 24px; padding: 24px clamp(12px, 5vw, 64px); }
@@ -473,7 +490,7 @@ button:disabled { cursor: default; }
 .splash-shot span { font: 800 clamp(24px, 6vw, 44px) var(--display); padding: 8px 36px; border-radius: 16px; background: var(--accent); color: #fff; }
 .splash-actions, .report-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
 @keyframes pop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 70% { transform: scale(1.12) rotate(-6deg); opacity: 1; } 100% { transform: scale(1) rotate(-6deg); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .splash-shot { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .splash-shot { animation: none; } }
 .gold-btn { font: 800 22px var(--display); padding: 12px 30px; border: 0; border-radius: 14px; background: var(--gold); color: var(--ink); }
 
 /* Biên bản và thư mời */
@@ -534,7 +551,7 @@ button:disabled { cursor: default; }
 .heap.small { height: 64px; scale: .7; margin: -8px 0; }
 .trick figure { animation: throw .5s cubic-bezier(.2, .8, .3, 1); }
 .trick figure .playing-card, .trick figure .face-card { animation: none; }
-@media (prefers-reduced-motion: reduce) { .heap .laid, .trick figure, .turn-banner, .seat.active .name::before, .thinking .dots i { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .heap .laid, :root:not([data-fx]) .trick figure, :root:not([data-fx]) .turn-banner, :root:not([data-fx]) .seat.active .name::before, :root:not([data-fx]) .thinking .dots i { animation: none; } }
 .heap-row { display: flex; gap: 2px; }
 /* Lá ném từ chỗ ngồi: đường bay do pile.tsx diễn, lá cũ sáng hơn để còn đọc được. */
 .heap .laid.thrown { animation: none; }
@@ -599,7 +616,7 @@ button:disabled { cursor: default; }
 .primary-item { border-color: var(--accent); background: var(--accent); color: #fff; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; translate: 0 16px; } }
-@media (prefers-reduced-motion: reduce) { .pause-back, .pause-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .pause-back, :root:not([data-fx]) .pause-card { animation: none; } }
 
 /* Phòng nhiều máy */
 .name-field { min-height: 40px; min-width: 0; width: 12em; padding: 0 12px; border-radius: 10px; border: 0; font: inherit; user-select: text; }
@@ -846,7 +863,7 @@ button:disabled { cursor: default; }
 }
 @keyframes ty-shake { 25% { transform: translate(-3px, 2px) rotate(-12deg); } 75% { transform: translate(3px, -2px) rotate(12deg); } }
 @keyframes ty-tumble { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .ty-throw.shaking .ty-die, .ty-rolled.tumbling .ty-die { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .ty-throw.shaking .ty-die, :root:not([data-fx]) .ty-rolled.tumbling .ty-die { animation: none; } }
 
 /* Cờ caro, bắn thuyền */
 .caro, .sea { touch-action: manipulation; }
@@ -876,7 +893,7 @@ button:disabled { cursor: default; }
 .flash { width: min(100%, 340px, 46dvh); padding: 0; border: 0; background: none; cursor: pointer; animation: flip .35s ease-out both; }
 .flash svg { display: block; width: 100%; height: auto; border-radius: 22px; box-shadow: 0 10px 24px rgba(0,0,0,.3); }
 @keyframes flip { from { transform: perspective(900px) rotateY(80deg); } }
-@media (prefers-reduced-motion: reduce) { .flash { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .flash { animation: none; } }
 .result-open { position: fixed; right: 12px; bottom: 12px; z-index: 8; }
 .pop-layer[open] { display: flex; padding: 12px; overflow: auto; background: #2a1d16f2; }
 .pop-sheet { margin: auto; width: min(100%, 520px); border-radius: 18px; padding: clamp(16px, 4vw, 32px); }
@@ -911,3 +928,53 @@ button:disabled { cursor: default; }
 .seat-pick .filter-btn[aria-expanded='true'] { background: var(--gold); color: var(--ink); }
 .shelf-filter .chip { border-color: var(--gold); color: inherit; }
 .shelf-filter .chip[aria-pressed='true'] { background: var(--gold); color: var(--ink); }
+
+/* Tay đang rải: đuổi kịp từng viên. */
+.oaq-hand.glide { transition-duration: .17s; }
+
+/* Ký hiệu hàng hoá vẽ tay (app/goods.tsx), cỡ theo chữ. */
+.goods { width: 1.25em; height: 1.25em; margin: 0 .5px; vertical-align: -.25em; }
+
+/* Làng nghề: hai khay trên bàn, thanh danh ba làng, lá đã đặt. */
+.ln-mat { width: fit-content; max-width: 100%; padding: 4px 8px 6px; border: 2px solid #e8c98a55; border-radius: 14px; background: #120c0866; display: flex; flex-direction: column; align-items: center; }
+.ln-mat h3 { margin: 0; font-family: var(--display); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: #e8c98a; }
+.game[data-game='lang-nghe'] .face-row { max-height: none; overflow: visible; }
+.game[data-game='lang-nghe'] .face-card { width: 74px; }
+.ln-space { position: relative; display: flex; }
+.ln-space.taken-space .face-card { filter: brightness(.55) saturate(.6); }
+.ln-worker { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; max-width: 72px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding: 2px 8px; border-radius: 99px; background: #f5d90a; color: #22160f; font-size: 11px; font-weight: 800; box-shadow: 0 2px 4px #0008; }
+.ln-goods { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; }
+.ln-tracks { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 10px; font-size: 11px; font-weight: 700; }
+.ln-tracks > div { display: flex; align-items: center; gap: 2px; }
+.ln-tracks span { margin-right: 2px; }
+.ln-tracks i { width: 9px; height: 9px; border: 1.5px solid #fbf4e299; border-radius: 3px; }
+.ln-tracks i.mark { border-color: #f5d90a; }
+.ln-tracks i.on { background: var(--fac); border-color: #fbf4e2; }
+.ln-played { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; margin: 2px 0; }
+.ln-played span { display: inline-flex; align-items: center; gap: 3px; padding: 1px 6px 1px 2px; border-radius: 6px; background: var(--tint); color: #22160f; font-size: 11px; font-weight: 800; text-shadow: none; }
+.drop-chip { animation: lay .3s ease-out backwards; }
+@media (max-width: 500px) {
+  .game[data-game='lang-nghe'] .face-card { width: 62px; }
+  .ln-spaces { display: grid; grid-template-columns: repeat(4, auto); }
+  .ln-tracks span { font-size: 10px; }
+}
+/* Cầm ngang điện thoại: chợ và ô hành động bên trái, các ghế dồn sang phải, không thì ghế dưới rơi khỏi màn. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .game[data-game='lang-nghe'] .table { display: grid; grid-template-columns: auto minmax(260px, 1fr); grid-template-rows: auto 1fr; align-items: start; gap: 4px 8px; }
+  .game[data-game='lang-nghe'] .table-mid { grid-area: 1 / 1 / 3 / 2; width: auto; }
+  .game[data-game='lang-nghe'] .table > :is(.seat-row, .peers) { grid-column: 2; flex-wrap: wrap; gap: 4px; }
+  .game[data-game='lang-nghe'] .table > .seat-row:last-child .seat { width: 100%; }
+  .game[data-game='lang-nghe'] .seat-box { gap: 2px; padding: 3px 2px; }
+  .game[data-game='lang-nghe'] .face-card { width: 56px; }
+  .game[data-game='lang-nghe'] .ln-spaces { display: grid; grid-template-columns: repeat(4, auto); }
+}
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .drop-chip { animation: none; } }
+
+/* Song Thành: lá trong kim tự tháp. */
+/* Hàng đáy có 6 lá, máy hẹp thì lá thu lại cho vừa. */
+.st-card, .st-gap { width: min(clamp(64px, 10vw, 86px), calc((100vw - 52px) / 6)); min-height: 70px; }
+.st-card { display: flex; flex-direction: column; justify-content: space-between; gap: 2px; padding: 0 0 2px; overflow: hidden; border: 1.5px solid #22160f; border-radius: 8px; background: #fbf4e2; color: #22160f; line-height: 1.1; box-shadow: 0 2px 4px #0006; text-shadow: none; }
+.st-card b { padding: 2px; background: var(--tint); font-size: 10px; }
+.st-card strong { font-size: 15px; }
+.st-card small { font-size: 11px; font-weight: 700; }
+.st-card[aria-pressed='true'] { outline: 3px solid #f5d90a; translate: 0 -3px; }

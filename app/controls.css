@@ -63,4 +63,4 @@
 @keyframes c-flip-front { 0%, 40% { transform: scaleX(0); } 50%, 75% { transform: scaleX(1); } 85%, 100% { transform: scaleX(0); } }
 @keyframes c-pull { 0%, 15% { translate: 0 0; } 70%, 88% { translate: 26px 0; } 100% { translate: 0 0; } }
 
-@media (prefers-reduced-motion: reduce) { .intro-back, .intro-card, .intro-card svg * { animation: none; } }
+@media (prefers-reduced-motion: reduce) { :root:not([data-fx]) .intro-back, :root:not([data-fx]) .intro-card, :root:not([data-fx]) .intro-card svg * { animation: none; } }

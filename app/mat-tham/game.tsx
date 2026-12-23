@@ -29,7 +29,7 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
   useEffect(() => { setAim(null); if (log) feedback(over ? 'win' : 'step'); }, [turn, log, over]);
   useBrain(brain, state, moves, isBot);
   const human = !over && !isBot(turn) && own(turn);
-  const face = (card: number, text: string) => <i className={isWhite(card) ? 'spy white' : 'spy'}>{text}</i>;
+  const face = (card: number, text: string) => <i key={text} className={isWhite(card) ? 'spy white' : 'spy'}>{text}</i>;
 
   return (
     <Table me={seatHere}

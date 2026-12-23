@@ -25,3 +25,10 @@ Hết hai quan hoặc quá 200 lượt thì SHALL thu quân mỗi bên; bên mì
 #### Scenario: Hai quan bị ăn
 - **WHEN** sau nước đó
 - **THEN** tính điểm người thắng
+
+### Requirement: Diễn rải quân
+Bàn SHALL diễn nước đi theo từng nhịp bốc, rải, ăn; chưa diễn xong thì không nhận nước mới và máy chưa đi.
+
+#### Scenario: Đang rải
+- **WHEN** chạm một ô khác
+- **THEN** không có gì xảy ra

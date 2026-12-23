@@ -1,5 +1,6 @@
 'use client';
 // Công dụng lá bài: dấu ? trên lá mở bản phóng to, tờ hướng dẫn liệt kê đủ từng lá.
+import { icons } from './goods';
 import { tr } from '../lib/i18n';
 import { createContext, useContext, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -32,9 +33,9 @@ export function CardAsk({ doc, className = 'card-ask', children = '?' }: { doc: 
             <div className="card-pop-face" style={{ '--tint': doc.color } as React.CSSProperties}>
               {doc.icon !== undefined && <b>{doc.icon}</b>}
               <h3>{doc.name}</h3>
-              {doc.tag && <small>{doc.tag}</small>}
+              {doc.tag && <small>{icons(doc.tag)}</small>}
             </div>
-            <p>{doc.note}</p>
+            <p>{icons(doc.note)}</p>
             <button type="button" className="chip-btn" autoFocus>{tr('Đóng')}</button>
           </div>
         </div>,
@@ -52,8 +53,8 @@ export function CardTile({ doc }: { doc: CardDoc }) {
         <i aria-hidden>{doc.icon}</i>
         <b>{doc.name}</b>
       </header>
-      {doc.tag && <small>{doc.tag}</small>}
-      <p>{doc.note}</p>
+      {doc.tag && <small>{icons(doc.tag)}</small>}
+      <p>{icons(doc.note)}</p>
     </article>
   );
 }
