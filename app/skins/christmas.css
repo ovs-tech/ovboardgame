@@ -14,8 +14,8 @@
 @keyframes xmas-fly { 0% { transform: translate(0, 30px) rotate(-4deg); } 20% { transform: translate(calc(50vw + 120px), -10px); } 40%, 100% { transform: translate(calc(100vw + 260px), -40px) rotate(-8deg); } }
 [data-skin='christmas'][data-motion='off']::before, [data-skin='christmas'][data-motion='off'] body::before, [data-skin='christmas'][data-motion='off'] body::after { display: none; }
 @media (prefers-reduced-motion: reduce) {
-  [data-skin='christmas']::before { display: none; }
-  [data-skin='christmas'] body::before, [data-skin='christmas'] body::after { animation: none; }
+  [data-skin='christmas']:not([data-fx])::before { display: none; }
+  [data-skin='christmas']:not([data-fx]) body::before, [data-skin='christmas']:not([data-fx]) body::after { animation: none; }
 }
 
 /* Dây đèn treo trên đầu kệ và mặt sau hộp. */
@@ -100,11 +100,11 @@
 [data-skin='christmas'] .called { width: 110px; height: 110px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: radial-gradient(circle at 34% 28%, #ffffff99 0 7%, #0000 18%), #b3262e; box-shadow: inset -8px -10px 18px #0006, 0 0 0 4px var(--gold); }
 
 /* Hết ván: mưa quả châu, sao và bông tuyết. */
-[data-skin='christmas'][data-motion='on'] .celebrate { display: block; position: fixed; z-index: 8; inset: 0; overflow: hidden; pointer-events: none; }
-.celebrate i { position: absolute; top: -30px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff9 0 12%, #0000 28%), #d63a40; animation: xmas-rain linear both; }
-.celebrate i:nth-child(3n) { border-radius: 0; background: #ffd76a; clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 61%, 80% 98%, 50% 76%, 20% 98%, 30% 61%, 0 38%, 38% 36%); }
-.celebrate i:nth-child(3n+1) { width: 10px; height: 10px; background: #fff; box-shadow: 0 0 8px #fff; }
-.celebrate i:nth-child(5n) { background-color: #2f7d55; }
+[data-skin='christmas'][data-motion='on'] .celebrate { display: block; position: fixed; z-index: 23; inset: 0; overflow: hidden; pointer-events: none; }
+[data-skin='christmas'][data-motion='on'] .celebrate i { position: absolute; top: -30px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 34% 30%, #fff9 0 12%, #0000 28%), #d63a40; animation: xmas-rain linear both; }
+[data-skin='christmas'][data-motion='on'] .celebrate i:nth-child(3n) { border-radius: 0; background: #ffd76a; clip-path: polygon(50% 0, 62% 36%, 100% 38%, 70% 61%, 80% 98%, 50% 76%, 20% 98%, 30% 61%, 0 38%, 38% 36%); }
+[data-skin='christmas'][data-motion='on'] .celebrate i:nth-child(3n+1) { width: 10px; height: 10px; background: #fff; box-shadow: 0 0 8px #fff; }
+[data-skin='christmas'][data-motion='on'] .celebrate i:nth-child(5n) { background-color: #2f7d55; }
 @keyframes xmas-rain { to { translate: 40px calc(100dvh + 60px); rotate: 540deg; } }
 
 /* Chạm: bông tuyết toé ra. */
@@ -119,8 +119,8 @@
 @keyframes xmas-spark { to { translate: var(--x) var(--y); scale: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
-  [data-skin='christmas'] :is(.seat.active::after, .splash, .seat-pick button) { animation: none; }
-  [data-skin='christmas'][data-motion='on'] .celebrate { display: none; }
+  [data-skin='christmas']:not([data-fx]) :is(.seat.active::after, .splash, .seat-pick button) { animation: none; }
+  [data-skin='christmas'][data-motion='on'] .celebrate:not(:root[data-fx] *) { display: none; }
 }
 /* Lớp mờ lúc lấy hộp cũng theo màu đêm. */
 [data-skin='christmas'] .fx-back { animation-name: xmas-dim; }

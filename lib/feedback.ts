@@ -1,6 +1,8 @@
 'use client';
 // Âm thanh tổng hợp bằng Web Audio (không cần file) và rung. Dùng chung cho mọi game.
 
+import { stepSound } from './sound/sound';
+
 const KEY = 'ovbg.muted';
 let ctx: AudioContext | undefined;
 
@@ -21,14 +23,38 @@ function tone(freq: number, length: number, delay = 0, type: OscillatorType = 't
   osc.stop(at + length);
 }
 
+/** Tiếng sột soạt (giấy, sỏi): nhiễu trắng qua bộ lọc. */
+function noise(freq: number, length: number, delay = 0, volume = 0.3) {
+  const at = ctx!.currentTime + delay;
+  const buffer = ctx!.createBuffer(1, Math.ceil(ctx!.sampleRate * length), ctx!.sampleRate);
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
+  const src = ctx!.createBufferSource();
+  const filter = ctx!.createBiquadFilter();
+  const gain = ctx!.createGain();
+  src.buffer = buffer;
+  filter.type = 'bandpass';
+  filter.frequency.value = freq;
+  gain.gain.setValueAtTime(volume, at);
+  gain.gain.exponentialRampToValueAtTime(0.001, at + length);
+  src.connect(filter).connect(gain).connect(ctx!.destination);
+  src.start(at);
+}
+
 const SOUNDS = {
   rattle: () => tone(500 + Math.random() * 900, 0.04, 0, 'square'),
   step: () => tone(320, 0.08),
+  place: () => { noise(900, 0.05, 0, 0.5); tone(180, 0.09, 0, 'sine'); }, // quân gỗ chạm bàn
+  card: () => { noise(2600, 0.13); noise(1400, 0.06, 0.09, 0.2); }, // lá bài quẹt rồi nằm xuống
+  coin: () => { tone(1568, 0.09, 0, 'sine'); tone(2093, 0.22, 0.07, 'sine'); }, // xu, đá quý
+  stone: () => { noise(3200, 0.03, 0, 0.4); tone(740 + Math.random() * 180, 0.06, 0, 'sine'); }, // thả một viên sỏi
+  capture: () => [392, 523, 784].forEach((f, i) => tone(f, 0.16, i * 0.06)), // ăn quân
+  boom: () => { noise(160, 0.6, 0, 0.9); tone(60, 0.5, 0, 'sawtooth'); },
   kick: () => { tone(120, 0.3, 0, 'sawtooth'); tone(70, 0.4, 0.08, 'sawtooth'); },
   win: () => [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.3, i * 0.15)),
 };
 // iOS không hỗ trợ navigator.vibrate, chỉ Android rung.
-const BUZZ = { rattle: 10, step: 15, kick: [80, 40, 160], win: [100, 60, 100, 60, 200] };
+const BUZZ = { rattle: 10, step: 15, place: 15, card: 12, coin: 20, stone: 8, capture: [30, 30, 60], boom: [120, 40, 200], kick: [80, 40, 160], win: [100, 60, 100, 60, 200] };
 
 /** Bộ tiếng riêng của skin; tiếng nào không khai thì dùng tiếng gốc. */
 const PACKS: Record<string, Partial<typeof SOUNDS>> = {
@@ -47,8 +73,10 @@ export function unlockAudio() {
   void ctx.resume();
 }
 
-export function feedback(kind: keyof typeof SOUNDS) {
+export function feedback(wanted: keyof typeof SOUNDS) {
   if (isMuted()) return;
+  // 'step' nghĩa là "vừa đi một nước": mỗi game một chất liệu riêng.
+  const kind = wanted === 'step' ? stepSound(document.querySelector('.screen.game')?.getAttribute('data-game')) : wanted;
   navigator.vibrate?.(BUZZ[kind]);
   if (ctx?.state === 'running') (PACKS[document.documentElement.dataset.skin ?? '']?.[kind] ?? SOUNDS[kind])();
 }

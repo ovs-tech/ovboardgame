@@ -31,8 +31,37 @@ Người chơi SHALL tự làm động tác (lắc đổ xúc xắc, kéo quân,
 - **THEN** bài vẫn úp
 
 ### Requirement: Âm thanh và rung
-App SHALL phát tiếng tổng hợp và rung (nơi hỗ trợ) khi lắc, đi, đá, thắng; tắt tiếng thì tắt cả hai; skin được thay bộ tiếng riêng.
+App SHALL phát tiếng tổng hợp và rung (nơi hỗ trợ) khi lắc, đi, đá, thắng, tiếng đi hợp với đồ chơi của game (lá bài, quân cờ, xu, sỏi); tắt tiếng thì tắt cả hai; skin được thay bộ tiếng riêng.
 
 #### Scenario: Tắt tiếng
 - **WHEN** đã tắt trong menu hoặc cài đặt
 - **THEN** không phát tiếng và không rung
+
+### Requirement: Mừng người thắng
+Khi ván kết thúc, app SHALL tung pháo giấy và đưa biên bản ra bằng hoạt cảnh, trừ khi hoạt cảnh đang tắt.
+
+#### Scenario: Có người thắng
+- **WHEN** ván kết thúc
+- **THEN** pháo giấy rơi và không chặn chạm vào nút
+
+### Requirement: Ghế đứng yên
+Chơi một mình, ghế và bài của người thật MUST NOT đổi chỗ theo lượt, và không ghế nào bị lật ngược chữ.
+
+#### Scenario: Tới lượt máy
+- **WHEN** máy đang đi
+- **THEN** ghế người thật vẫn ở dưới
+
+### Requirement: Được mất thấy ngay tại chỗ
+Khi điểm, xu, mạng của một ghế đổi hoặc một ghế bị loại, app SHALL báo ngay tại ghế đó (số bay lên, ghế rung, màn loé đỏ), trừ khi hoạt cảnh đang tắt.
+
+#### Scenario: Ghi điểm
+- **WHEN** một ghế được cộng điểm
+- **THEN** số điểm vừa được bay lên ở ghế đó và không chặn chạm
+
+#### Scenario: Lộ thẻ kín
+- **WHEN** một thẻ kín của một ghế bị lật ở Mật thám
+- **THEN** ghế đó rung và hiện hình con mắt, còn thẻ úp thêm vào hàng thì không báo gì
+
+#### Scenario: Chia ván mới
+- **WHEN** ván mới đưa điểm về đầu
+- **THEN** không có số nào bay lên

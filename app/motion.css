@@ -52,7 +52,62 @@
 @keyframes stamp { from { scale: 1.6; rotate: -12deg; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .drop, .slide, .draw, .pop, .block-in, .face-card, .noble, .gallery figure, .ty-card, .dish, .spy, .gone-card, .ai-side i, .ng-track .glyph, .ty-tokens i, .words button.open, .loto button[aria-pressed='true'] { animation: none; }
-  .glide { transition: none; }
-  .taken, .ripple { display: none; }
+  :root:not([data-fx]) .drop, :root:not([data-fx]) .slide, :root:not([data-fx]) .draw, :root:not([data-fx]) .pop, :root:not([data-fx]) .block-in, :root:not([data-fx]) .face-card, :root:not([data-fx]) .noble, :root:not([data-fx]) .gallery figure, :root:not([data-fx]) .ty-card, :root:not([data-fx]) .dish, :root:not([data-fx]) .spy, :root:not([data-fx]) .gone-card, :root:not([data-fx]) .ai-side i, :root:not([data-fx]) .ng-track .glyph, :root:not([data-fx]) .ty-tokens i, :root:not([data-fx]) .words button.open, :root:not([data-fx]) .loto button[aria-pressed='true'] { animation: none; }
+  :root:not([data-fx]) .glide { transition: none; }
+  :root:not([data-fx]) .taken, :root:not([data-fx]) .ripple { display: none; }
+}
+
+/* Được, mất ngay tại chỗ ngồi (app/seat-fx.tsx). */
+.fx-float { position: fixed; z-index: 24; translate: -50% -50%; pointer-events: none; animation: fx-float 1.3s ease-out both; }
+.fx-float b { display: flex; align-items: center; gap: 2px; font: 800 30px var(--display); color: var(--gold); text-shadow: 0 2px 0 #22160f, 0 0 10px #000; animation: num-pop .4s ease-out; }
+.fx-float.lost b { color: #ff7b72; }
+@keyframes fx-float { 0% { opacity: 0; transform: translateY(14px); } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-34px); } }
+.fx-flash { position: fixed; z-index: 22; inset: 0; pointer-events: none; box-shadow: inset 0 0 90px 30px #e5484d; animation: fx-flash .6s ease-out both; }
+@keyframes fx-flash { to { opacity: 0; } }
+
+/* Tới lượt: ghế loé viền một cái. */
+.screen.game .seat.active { animation: turn-in .7s ease-out; }
+@keyframes turn-in { 35% { box-shadow: 0 0 18px 5px var(--seat); } }
+/* Bấm là thấy lún. */
+.screen.game :is(.big, .chip-btn, .outline-btn, .face-card, button.playing-card):not(:disabled):active { scale: .94; }
+
+/* Bài: chia lần lượt, từ lưng sang mặt thì lật. Chỗ nào đã có đường bay riêng (heap, trick) thì luật ở đó thắng. */
+.screen.game .fan > .playing-card:not(.back-side) { animation: reveal .35s ease-out backwards; }
+.screen.game .fan > .playing-card { animation-fill-mode: backwards; }
+@keyframes reveal { from { scale: 0 1.12; } }
+.screen.game .heap .fan > .playing-card { animation: none; }
+.screen.game .fan > :nth-child(2) { animation-delay: 45ms; }
+.screen.game .fan > :nth-child(3) { animation-delay: 90ms; }
+.screen.game .fan > :nth-child(4) { animation-delay: 135ms; }
+.screen.game .fan > :nth-child(5) { animation-delay: 180ms; }
+.screen.game .fan > :nth-child(6) { animation-delay: 225ms; }
+.screen.game .fan > :nth-child(n + 7) { animation-delay: 270ms; }
+
+/* Nội gián: lật vai, phiếu và kết quả phi vụ nảy ra. */
+.ng-role:not(.ng-back) { animation: flip-in .4s ease-out; }
+.ng-yes, .ng-no { animation: drop .38s cubic-bezier(.3, 1.5, .5, 1) both; display: inline-block; }
+.ng-track li:is(.ok, .fail) { animation: num-pop .5s ease-out; }
+.ng-player { transition: translate .18s, box-shadow .18s; }
+.ng-player[aria-pressed='true'] { translate: 0 -4px; }
+/* Mật danh: gợi ý mới nảy ra. */
+.codewords .row > .status { animation: num-pop .5s ease-out; }
+/* Tranh mộng: tranh lật lần lượt. */
+.gallery figure { animation: flip-in .45s ease-out backwards; }
+.gallery figure:nth-child(2) { animation-delay: .1s; }
+.gallery figure:nth-child(3) { animation-delay: .2s; }
+.gallery figure:nth-child(4) { animation-delay: .3s; }
+.gallery figure:nth-child(5) { animation-delay: .4s; }
+.gallery figure:nth-child(n + 6) { animation-delay: .5s; }
+/* Ma sói: đêm ngày chuyển màu dần, lời quản trò hiện ra. */
+.ms-bg { transition: background-color 1.2s; }
+.ms h2 { animation: rise .5s ease-out; }
+/* Rút gỗ: tháp đổ thì thanh văng mỗi cái một phía. */
+.tower.fallen rect { animation: scatter .8s cubic-bezier(.4, 0, 1, 1) both; transform-box: fill-box; transform-origin: center; }
+.tower.fallen rect:nth-of-type(3n) { --x: -1.6px; --r: -70deg; }
+.tower.fallen rect:nth-of-type(3n + 1) { --x: 1.4px; --r: 55deg; }
+@keyframes scatter { to { translate: var(--x, .5px) 1.2px; rotate: var(--r, 25deg); opacity: .5; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-fx]) .screen.game .seat.active, :root:not([data-fx]) .screen.game .fan > .playing-card, :root:not([data-fx]) .screen.game .fan > .playing-card:not(.back-side), :root:not([data-fx]) .ng-role:not(.ng-back), :root:not([data-fx]) .ng-yes, :root:not([data-fx]) .ng-no, :root:not([data-fx]) .ng-track li:is(.ok, .fail), :root:not([data-fx]) .codewords .row > .status, :root:not([data-fx]) .gallery figure, :root:not([data-fx]) .ms h2, :root:not([data-fx]) .tower.fallen rect { animation: none; }
+  :root:not([data-fx]) .ms-bg, :root:not([data-fx]) .ng-player { transition: none; }
 }

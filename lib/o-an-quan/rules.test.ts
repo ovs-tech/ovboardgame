@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { bot } from './bot.ts';
-import { newGame, sow, type State } from './rules.ts';
+import { newGame, sow, type State, type Step } from './rules.ts';
 
 const total = (s: State) => s.dan.reduce((a, b) => a + b, 0) + s.score.reduce((a, b) => a + b, 0)
   - s.quan.filter((q) => !q).length * 10;
@@ -30,4 +30,14 @@ test('hai máy chơi tới hết ván, không mất quân', () => {
     s = next;
     if (!s.over) assert.equal(total(s), 50);
   }
+});
+
+test('từng nhịp rải khớp với bàn sau nước đi', () => {
+  const steps: Step[] = [];
+  const after = sow(newGame(), 3, 1, (s) => steps.push(s));
+  assert.equal(steps[0]!.kind, 'pick');
+  assert.equal(steps.filter((s) => s.kind === 'drop').length, after.path.length);
+  assert.deepEqual(steps.at(-1)!.dan, after.dan);
+  assert.deepEqual(steps.at(-1)!.score, after.score);
+  assert.deepEqual(after.last, { from: 3, dir: 1 });
 });

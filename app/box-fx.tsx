@@ -1,12 +1,14 @@
 'use client';
-// Lấy hộp khỏi kệ và mở nắp hộp. Máy bật "giảm chuyển động" thì bỏ qua hiệu ứng.
+// Lấy hộp khỏi kệ và mở nắp hộp. Máy bật "giảm chuyển động" thì bỏ qua hiệu ứng (trừ khi bật lại trong Cài đặt).
 import { useEffect, useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { feedback } from '../lib/feedback';
 import { Cover } from './covers';
 import { gameInfo } from './games';
 
-export const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** Bỏ hiệu ứng: máy bật "giảm chuyển động" và người chơi không bảo vẫn diễn (Cài đặt). */
+export const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
+  && document.documentElement.dataset.fx !== 'on';
 
 /** Hộp rời kệ từ chỗ `from`, bay ra giữa màn và lật sang mặt sau. */
 export function PullBox({ slug, from, onDone }: { slug: string; from: DOMRect; onDone: () => void }) {

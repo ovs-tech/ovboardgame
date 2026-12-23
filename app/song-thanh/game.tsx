@@ -1,5 +1,6 @@
 'use client';
 
+import { icons } from '../goods';
 import { tr } from '../../lib/i18n';
 import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
@@ -46,7 +47,7 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
     };
     const btn = (label: string, type: 'build' | 'sell' | 'wonder', wonder?: number) => {
       const { q, run } = go(type, wonder);
-      return <button key={`${type}${wonder}`} className="chip-btn" disabled={!q} onClick={run}>{label}{q && q.cost !== 0 && ` (${q.cost > 0 ? '-' : '+'}${Math.abs(q.cost)}💰)`}</button>;
+      return <button key={`${type}${wonder}`} className="chip-btn" disabled={!q} onClick={run}>{icons(label)}{q && q.cost !== 0 && icons(` (${q.cost > 0 ? '-' : '+'}${Math.abs(q.cost)}💰)`)}</button>;
     };
     return picked === null ? <p className="hint">{tr('Chọn một lá còn hở ở giữa bàn')}</p> : (
       <div className="row">
@@ -67,10 +68,10 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
       content: (
         <>
           <p className="name">{who(p)}{isBot(p) && tr(' (máy)')}{winners.includes(p) && tr(' · Thắng!')}</p>
-          <p className="hint">{tr('{0}💰 · biên {1} · {2}', pl.coins, p === 0 ? front : -front, syms || '—')}</p>
-          <p className="hint built">{pl.built.map((id, i) => <span key={id}>{i > 0 && ' · '}<span className="pop">{effect(CARDS[id]!)}</span></span>)}</p>
+          <p className="hint">{icons(tr('{0}💰 · biên {1} · {2}', pl.coins, p === 0 ? front : -front, syms || '—'))}</p>
+          <p className="hint built">{pl.built.map((id, i) => <span key={id}>{i > 0 && ' · '}<span className="pop">{icons(effect(CARDS[id]!))}</span></span>)}</p>
           <p className="hint">{pl.wonders.map((w) => `${WONDERS[w.id]!.name}${w.done ? ' ✔' : ''}`).join(' · ')}</p>
-          {points && <p className="status">{points.total}⭐</p>}
+          {points && <p className="status">{icons(`${points.total}⭐`)}</p>}
           {points && <p className="hint">{tr('lá {0} · kỳ quan {1} · biên {2} · học {3} · xu {4}', points.cards, points.wonders, points.military, points.learning, points.coins)}</p>}
           {mine(p) && panel(p)}
           {over && p === 0 && me === null && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
@@ -88,14 +89,13 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
             {Array.from({ length: n }, (_, c) => {
               const slot = START[r]! + c;
               const id = pyramid[slot]!;
-              if (id < 0) return <span key={c} className="gone-card" style={{ width: 64, height: 54 }} />;
+              if (id < 0) return <span key={c} className="gone-card st-gap" />;
               const card = CARDS[id]!;
               const ready = open(state, slot);
               return (
-                <button key={c} disabled={!ready || over} onClick={() => setPicked(slot)} title={`${card.name} · ${costText(card)}`}
-                  style={{ width: 64, height: 54, fontSize: 10, lineHeight: 1.1, padding: 2, borderRadius: 6, background: TYPES[card.type].color, color: '#22160f',
-                    border: picked === slot ? '3px solid #22160f' : '1px solid #22160f', opacity: ready ? 1 : 0.45 }}>
-                  <b>{card.name}</b><br />{effect(card)}<br />{costText(card)}
+                <button key={c} className="st-card" disabled={!ready || over} aria-pressed={picked === slot} onClick={() => setPicked(slot)} title={`${card.name} · ${costText(card)}`}
+                  style={{ '--tint': TYPES[card.type].color, opacity: ready ? 1 : 0.45 } as React.CSSProperties}>
+                  <b>{card.name}</b><strong>{icons(effect(card))}</strong><small>{icons(costText(card))}</small>
                 </button>
               );
             })}

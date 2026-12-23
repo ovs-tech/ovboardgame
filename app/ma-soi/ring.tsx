@@ -26,7 +26,7 @@ export function Ring({ state, picked = [], allowed = [], onPick, children }: {
         const angle = (i * 2 * Math.PI) / n;
         const shown = state.over || (!alive && state.config.reveal) || (state.idiotShown && state.roles[i] === 'idiot');
         return (
-          <button key={i} className={`ms-seat${picked.includes(i) ? ' picked' : !alive ? ' out' : ''}`}
+          <button key={i} data-seat={i} className={`ms-seat${picked.includes(i) ? ' picked' : !alive ? ' out' : ''}`}
             style={{ left: `${50 - 41 * Math.sin(angle)}%`, top: `${50 + 43 * Math.cos(angle)}%` }}
             disabled={!onPick || !allowed.includes(i)} aria-pressed={picked.includes(i)}
             onClick={() => { unlockAudio(); feedback('step'); onPick?.(i); }}>

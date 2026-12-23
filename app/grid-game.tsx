@@ -70,7 +70,7 @@ export function GridGame({ state, moves, rematch, legal, check, names, isBot, me
     });
   };
   // Chung một máy: quân đi sau quay mặt về người ngồi đối diện. Trong phòng: xoay bàn cho bên đi sau.
-  const facing = (p: string) => ((me === null ? sideOf(p) === 1 : me === 1) ? <g transform="rotate(180)">{piece(p)}</g> : piece(p));
+  const facing = (p: string) => ((me === null ? sideOf(p) === 1 && !(isBot(1) && !isBot(0)) : me === 1) ? <g transform="rotate(180)">{piece(p)}</g> : piece(p));
   const flip = me === 1;
 
   const seat = (side: number) => ({

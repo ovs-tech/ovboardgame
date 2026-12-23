@@ -9,7 +9,7 @@ import { NameField } from './room-menu';
 import { LANGS } from '../lib/i18n';
 import { chooseLang, useLang, useT } from '../lib/i18n/react';
 import { MOTION_KEY, pickSkin, saveSkin, SKIN_KEY, SKINS } from '../lib/skin/skin';
-import { applyLook, motionOn } from './skin';
+import { applyLook, fxOn, motionOn, setFx } from './skin';
 import { applyUpdate, checkUpdate, type Result } from '../lib/update/update';
 
 /** Một mục cài đặt: tên và giải thích bên trái, nút chỉnh bên phải. */
@@ -35,6 +35,7 @@ function Look() {
   const t = useT();
   const [skin, setSkin] = useState(() => pickSkin(localStorage.getItem(SKIN_KEY)));
   const [motion, setMotion] = useState(motionOn);
+  const [fx, setFxState] = useState(fxOn);
   return (
     <>
       <h4>{t('set.theme')}</h4>
@@ -48,6 +49,9 @@ function Look() {
         ))}
       </div>
       <h4>{t('set.effects')}</h4>
+      <Row label={t('set.fx')} hint={t('set.fx.hint')}>
+        <Switch label={t('set.fx')} on={fx} onChange={(on) => { setFx(on); setFxState(on); }} />
+      </Row>
       <Row label={t('set.motion')} hint={t('set.motion.hint')}>
         <Switch label={t('set.motion')} on={motion}
           onChange={(on) => { localStorage.setItem(MOTION_KEY, on ? '1' : '0'); setMotion(on); applyLook(skin, on); }} />

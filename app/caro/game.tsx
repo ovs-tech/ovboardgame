@@ -64,6 +64,12 @@ function Round({ state, moves, rematch, isBot, me }: { state: State; moves: Move
             </g>
           );
         })}
+        {line && (() => {
+          // Ô đầu và ô cuối theo thứ tự chỉ số là hai đầu đường, ở cả bốn hướng.
+          const ends = [...line].sort((a, b) => a - b);
+          const at = (i: number) => `${(i % SIZE) + 0.5} ${Math.floor(i / SIZE) + 0.5}`;
+          return <path className="draw" pathLength={1} d={`M${at(ends[0]!)}L${at(ends[ends.length - 1]!)}`} stroke={COLORS[winner ?? 0]} strokeWidth=".22" strokeLinecap="round" fill="none" pointerEvents="none" />;
+        })()}
       </svg>
     </Table>
   );

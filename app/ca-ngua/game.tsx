@@ -254,7 +254,8 @@ function Play({ net, onRoom }: { net?: Net; onRoom?: (players: number, bots: num
           </ul>
           <div className="mine" style={{ '--seat': COLORS[state.players[0]!] } as React.CSSProperties}>
             <h2>{over ? (winnerSeat === 0 ? tr('Bạn thắng!') : tr('Máy thắng')) : botTurn ? tr('Máy đang đi') : tr('Lượt của bạn')}</h2>
-            {!over && cup(state.players[0]!, !botTurn)}
+            {/* Cốc theo người đang đi: lượt máy cũng thấy xúc xắc của máy bay và ra mấy. */}
+            {!over && <div style={{ display: 'contents', '--seat': COLORS[color] } as React.CSSProperties}>{cup(color, true)}</div>}
             {!over && !botTurn && <p className="hint" aria-live="polite">{status}</p>}
             {winButton}
             {/* Trong phòng bàn không lưu nước đi để đi lại. */}

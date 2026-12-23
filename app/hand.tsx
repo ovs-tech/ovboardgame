@@ -27,11 +27,21 @@ export function Hand({ cards, picked, onPick, onThrow }: {
 }
 
 /**
+ * Ghế được nở ra để xoè bài. Chơi một mình thì luôn là ghế người thật, để không ghế nào nhảy chỗ theo lượt;
+ * đông người thì theo người đang đánh, còn lượt của máy thì giữ nguyên chỗ (null).
+ */
+export function focusSeat(count: number, turn: number, isBot: (seat: number) => boolean): number | null {
+  const humans = Array.from({ length: count }, (_, p) => p).filter((p) => !isBot(p));
+  return humans.length === 1 ? humans[0]! : isBot(turn) ? null : turn;
+}
+
+/**
  * Ghế đang đánh nở hết cạnh để đủ chỗ xoè bài, người cùng cạnh dạt sang bên.
  * Đông người mà cạnh bên đã có ghế, hoặc người đánh ngồi ở cạnh bên, thì giữ nguyên chỗ.
  */
-export function widen(places: Spot[], seat: number, turn: number): Spot {
+export function widen(places: Spot[], seat: number, turn: number | null): Spot {
   const at = places[seat]!;
+  if (turn === null) return at;
   const active = places[turn]!;
   if (active.length === 1 || active[0] === 'm') return at;
   const mate = places.find((x) => x !== active && x[0] === active[0]);

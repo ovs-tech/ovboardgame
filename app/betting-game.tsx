@@ -68,7 +68,7 @@ function Round({ state, moves, isBot, seat, brain, faceUp, label }: Props & {
           ),
         };
       })}>
-      <p className="status">{tr('Gà: {0}', pot)}</p>
+      <p className="status"><span key={pot} className="pop">{tr('Gà: {0}', pot)}</span></p>
       {!over && <p className="hint">{tr('Tới {0}', who(turn))}</p>}
     </Table>
   );

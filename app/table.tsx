@@ -1,6 +1,6 @@
 'use client';
 // Bàn chơi: mỗi người một chỗ ở góc/cạnh máy, chỗ ngồi xoay về phía người đó.
-import { createContext, type ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 
 export type Spot = 'tl' | 't' | 'tr' | 'ml' | 'mr' | 'bl' | 'b' | 'br';
 
@@ -10,6 +10,9 @@ export const toLocal = (rotation: number, dx: number, dy: number): [number, numb
   rotation === 180 ? [-dx, -dy] : rotation === 90 ? [dy, -dx] : rotation === -90 ? [-dy, dx] : [dx, dy];
 
 const ANGLE: Record<Spot, number> = { tl: 180, t: 180, tr: 180, ml: 90, mr: -90, bl: 0, b: 0, br: 0 };
+
+/** Một người chơi với máy trên một máy: ghế nào là máy. Ghế đó không ai ngồi nên không cần quay đi. */
+export const Lone = createContext<((seat: number) => boolean) | null>(null);
 
 /** Chỗ ngồi theo số người, xếp theo chiều kim đồng hồ. */
 export const spots = (count: number): Spot[] =>
@@ -36,6 +39,7 @@ export const seating = (count: number, me: number | null): Spot[] =>
 export function Table({ seats, children, className = '', me = null }: {
   seats: SeatSpec[]; children?: ReactNode; className?: string; me?: number | null;
 }) {
+  const lone = useContext(Lone);
   if (me !== null) {
     const box = (s: SeatSpec, p: number, kind: string) => (
       <section key={p} data-seat={p} className={`seat ${kind}${s.active ? ' active' : ''}`} style={{ '--seat': s.color ?? '#f5d90a' } as React.CSSProperties}>
@@ -55,7 +59,7 @@ export function Table({ seats, children, className = '', me = null }: {
     const s = seats.find((x) => x.at === at);
     if (!s) return null;
     const side = at === 'ml' || at === 'mr';
-    const angle = s.angle ?? ANGLE[at];
+    const angle = s.angle ?? (!side && lone?.(seats.indexOf(s)) ? 0 : ANGLE[at]);
     return (
       <section key={at} data-seat={seats.indexOf(s)} className={`seat ${side ? 'side' : at.length === 1 ? 'wide' : 'corner'}${s.active ? ' active' : ''}${s.angle === undefined ? '' : ' turned'} at-${at}`}
         style={{ '--seat': s.color ?? '#f5d90a' } as React.CSSProperties}>
