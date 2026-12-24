@@ -10,7 +10,7 @@ import { createSide, type Lobby, type Side } from '../lib/room-side';
 import type { TurnGame } from '../lib/turn-game';
 import { DebugPanel, log, report, useDebug, watchLink } from './debug';
 import { Frame } from './box';
-import { queryLocalNet } from '../lib/net-perm/net-perm';
+import { askLocalNet, queryLocalNet, type PermState } from '../lib/net-perm/net-perm';
 import { ErrorPopup, HelpLayer } from './error-popup';
 import type { Topic } from './help';
 import { reportOf } from './game-report';
@@ -287,12 +287,14 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
   // Mỗi loại lỗi tự bật hộp báo một lần; đóng rồi thì còn nút mở lại, nối được thì quên.
   const failure = stuck && down ? stuck : error ? 'error' : null;
   const [dismissed, setDismissed] = useState<typeof failure>(null);
-  const [allowed, setAllowed] = useState(false); // biết chắc đã có quyền tìm máy ở gần
+  const [perm, setPerm] = useState<PermState>('unknown'); // quyền tìm máy ở gần
+  // Vào phòng là xin quyền luôn, trình duyệt đã trả lời rồi thì không hỏi lại.
+  useEffect(() => { void askLocalNet().then(setPerm); }, []);
   useEffect(() => { if (!down && !error) setDismissed(null); }, [down, error]);
   useEffect(() => {
-    if (failure && failure !== 'host') void queryLocalNet().then((state) => setAllowed(state === 'granted'));
+    if (failure && failure !== 'host') void queryLocalNet().then(setPerm);
   }, [failure]);
-  const fix: Topic = failure === 'host' ? 'host' : allowed ? 'wifi' : 'net';
+  const fix: Topic = failure === 'host' ? 'host' : perm === 'granted' ? 'wifi' : 'net';
   const rename = (seat: number, name: string) => {
     if (seat === room.seat) localStorage.setItem(NAME_KEY, name.trim().slice(0, 12));
     roster!.side.rename(seat, name);
@@ -352,7 +354,8 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
       {failure && failure === dismissed && <button className="outline-btn" onClick={() => setDismissed(null)}>⚠️ {t('err.show')}</button>}
       {failure && failure !== dismissed && (
         <ErrorPopup title={t(failure === 'error' ? 'err.conn' : `err.${failure}`)} topic={fix}
-          text={failure === 'error' ? tr('Không nối được: {0}', error) : STUCK[failure]} onClose={() => setDismissed(failure)} />
+          text={failure === 'error' ? tr('Không nối được: {0}', error) : STUCK[failure]} onClose={() => setDismissed(failure)}
+          action={perm === 'prompt' && failure !== 'host' ? { label: t('net.ask'), run: () => void askLocalNet().then(setPerm) } : undefined} />
       )}
       {help && <HelpLayer onClose={() => setHelp(false)} />}
       {table.sheet}

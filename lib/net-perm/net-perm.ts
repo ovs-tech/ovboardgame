@@ -61,3 +61,21 @@ export async function queryLocalNet(): Promise<PermState> {
   }
   return 'unknown';
 }
+
+/** Địa chỉ hay gặp của bộ phát Wi-Fi và điểm phát sóng. */
+const ROUTERS = ['192.168.1.1', '192.168.0.1', '192.168.31.1', '192.168.1.254', '192.168.2.1', '192.168.100.1', '192.168.88.1', '10.0.0.1', '10.0.0.138', '172.20.10.1', '192.168.43.1'];
+
+/**
+ * Xin quyền tìm máy ở gần. Web không có hàm xin thẳng: Chrome chỉ hỏi khi trang gọi tới một máy trong mạng
+ * cục bộ, và chỉ hỏi sau khi máy đó trả lời, nên gọi thử các bộ phát Wi-Fi quen thuộc.
+ * Vẫn là `prompt` sau khi gọi nghĩa là không địa chỉ nào trả lời, hoặc người dùng gạt hộp hỏi đi.
+ */
+export async function askLocalNet(): Promise<PermState> {
+  if (await queryLocalNet() !== 'prompt') return queryLocalNet();
+  await Promise.allSettled(ROUTERS.map((ip) => fetch(`http://${ip}/`, {
+    mode: 'no-cors', // chỉ cần gọi tới, không đọc câu trả lời
+    targetAddressSpace: 'local', // cho phép gọi http từ trang https
+    signal: AbortSignal.timeout(30000),
+  } as RequestInit)));
+  return queryLocalNet();
+}

@@ -1,8 +1,8 @@
 'use client';
 // Sổ sửa lỗi: bố cục như tờ hướng dẫn, mỗi lỗi một chương, từng bước có hình.
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useT } from '../lib/i18n/react';
-import { deviceOf, shortcutOf, stepsOf, type Step } from '../lib/net-perm/net-perm';
+import { askLocalNet, deviceOf, queryLocalNet, shortcutOf, stepsOf, type PermState, type Step } from '../lib/net-perm/net-perm';
 import { Book, type Block } from './book';
 import './help.css';
 
@@ -37,6 +37,9 @@ function Art({ art, label = '' }: { art: ArtKind; label?: string }) {
 export function Help({ topic, onClose }: { topic?: Topic; onClose: () => void }) {
   const t = useT();
   const [copied, setCopied] = useState(false);
+  const [perm, setPerm] = useState<PermState>('unknown');
+  const [asked, setAsked] = useState(false); // đã bấm xin mà hộp hỏi chưa hiện
+  useEffect(() => { void queryLocalNet().then(setPerm); }, []);
   const device = deviceOf(navigator.userAgent, navigator.maxTouchPoints);
   const shortcut = shortcutOf(device, location.origin);
 
@@ -66,6 +69,18 @@ export function Help({ topic, onClose }: { topic?: Topic; onClose: () => void })
   }];
   TOPICS.forEach((id, i) => {
     blocks.push({ chapter: i + 1, title: true, node: <h3 className="help-q">{t(`help.q.${id}`)}</h3> });
+    // Trình duyệt còn chưa hỏi thì xin ngay tại đây, khỏi phải vào cài đặt.
+    if (id === 'net' && perm === 'prompt') {
+      blocks.push({
+        chapter: i + 1,
+        node: (
+          <div className="help-shortcut">
+            <span>{t(asked ? 'net.askNone' : 'net.askHint')}</span>
+            <button onClick={() => { setAsked(false); void askLocalNet().then((state) => { setPerm(state); setAsked(state === 'prompt'); }); }}>{t('net.ask')}</button>
+          </div>
+        ),
+      });
+    }
     steps[id].forEach(([art, text, label], n) => blocks.push(step(i + 1, n + 1, art, text, label)));
     if (id === 'net' && shortcut) {
       blocks.push({
