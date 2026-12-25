@@ -1,11 +1,14 @@
 'use client';
 // Cho máy đi. Dùng cho mọi game.
 import { tr } from '../lib/i18n';
-import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import type { Brain, BotMove } from '../lib/bot';
 import { usePaused } from './pause';
 
 export const botsOf = (match: { setupData?: unknown }) => (match.setupData as { bots?: number } | undefined)?.bots ?? 0;
+
+/** Trong phòng chưa bắt đầu (còn thiếu người, còn máy đang xem hướng dẫn) thì máy đợi. */
+export const BotHold = createContext(false);
 
 // Máy đang nghĩ bao lâu (ms), 0 là không. Để khung bàn chơi hiện cho người xem, game không phải truyền gì.
 let thinking = { ms: 0, id: 0 };
@@ -26,7 +29,8 @@ const settled = () => Promise.race([
 /** `active`: đang tới lúc máy đi. Máy "nghĩ" một lúc sau mỗi thay đổi của `state` cho người xem kịp. */
 export function useBot(active: boolean, act: () => void, state: unknown, secret = false) {
   const paused = usePaused();
-  const key = active && !paused ? JSON.stringify(state) : '';
+  const hold = useContext(BotHold);
+  const key = active && !paused && !hold ? JSON.stringify(state) : '';
   // Gọi bản act của lần render mới nhất: client.moves đổi sau khi máy chuyển sang người đang có lượt,
   // bản cũ sẽ đi nhân danh người trước và bị từ chối.
   const latest = useRef(act);

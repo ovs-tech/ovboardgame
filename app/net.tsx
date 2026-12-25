@@ -9,6 +9,7 @@ import { mergeViews, netGame, roomMoves, wire } from '../lib/net-match';
 import { createSide, type Lobby, type Side } from '../lib/room-side';
 import type { TurnGame } from '../lib/turn-game';
 import { DebugPanel, log, report, useDebug, watchLink } from './debug';
+import { BotHold } from './bot';
 import { Frame } from './box';
 import { askLocalNet, queryLocalNet, type PermState } from '../lib/net-perm/net-perm';
 import { ErrorPopup, HelpLayer } from './error-popup';
@@ -369,7 +370,9 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
       )}
       {!host && note && <p className="hint">{note}</p>}
       {!host && roster && !roster.names[room.seat] && myName}
-      {!down && children(snapshot!.state, snapshot!.moves, snapshot!.meta, host ? (seat) => seat >= room.devices : () => false)}
+      <BotHold.Provider value={!roster?.lobby.go}>
+        {!down && children(snapshot!.state, snapshot!.moves, snapshot!.meta, host ? (seat) => seat >= room.devices : () => false)}
+      </BotHold.Provider>
     </Frame>
     </LuotContext.Provider>
   );
