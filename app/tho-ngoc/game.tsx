@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react';
 import { feedback } from '../../lib/feedback';
 import { brain } from '../../lib/tho-ngoc/bot';
 import { ThoNgoc } from '../../lib/tho-ngoc/game';
-import { bonus, CARDS, GEMS, GOLD, NOBLES, pass, price, type State } from '../../lib/tho-ngoc/rules';
+import { bonus, CARDS, GEMS, GOLD, NOBLES, pass, price, take, type State } from '../../lib/tho-ngoc/rules';
 import { useBrain } from '../bot';
 import { Face } from '../peek';
 import { Shell, type Moves } from '../shell';
@@ -63,11 +63,14 @@ function Round({ state, moves, rematch, isBot, me: seatHere }: { state: State; m
             )}
             {human && p === turn && !returning && (
               <div className="row">
-                {gems.length > 0 && <button className="big small primary" onClick={() => { moves.take!(gems); setGems([]); }}>{tr('Lấy ')}{gems.map((c, i) => <span key={i}>{gem(c)}</span>)}</button>}
+                {gems.length > 0 && <button className="big small primary" disabled={take(state, gems) === state} onClick={() => { moves.take!(gems); setGems([]); }}>{tr('Lấy ')}{gems.map((c, i) => <span key={i}>{gem(c)}</span>)}</button>}
                 {card !== null && price(mover, card) && <button className="big small primary" onClick={() => moves.buy!(card)}>{tr('Mua')}</button>}
                 {card !== null && !mover.held.includes(card) && mover.held.length < 3 && <button className="big small" onClick={() => moves.reserve!(card)}>{tr('Giữ')}</button>}
                 {pass(state) !== state && <button className="link" onClick={() => moves.pass!()}>{tr('Hết cách, bỏ lượt')}</button>}
               </div>
+            )}
+            {human && p === turn && !returning && gems.length > 0 && take(state, gems) === state && (
+              <p className="hint">{tr('Lấy 3 đá khác màu, hoặc 2 đá cùng màu (khi còn từ 4).')}</p>
             )}
             {over && p === 0 && !seatHere && <button className="big small" onClick={rematch}>{tr('Ván mới')}</button>}
           </>
