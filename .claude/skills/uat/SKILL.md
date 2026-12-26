@@ -45,7 +45,7 @@ Thử ít nhất điện thoại dọc 375×812, điện thoại ngang 812×375 
 
 Máy bật "giảm chuyển động" thì hiệu ứng bị bỏ qua: nói là chưa xem được hiệu ứng.
 
-Phòng nhiều máy cần internet (PeerJS công cộng) và hai tab: chỉ thử khi thay đổi đụng tới phòng; không kết nối được thì ghi **chưa thử**, không phải đạt.
+Phòng nhiều máy cần internet (máy chủ PeerJS của dự án) và hai tab: chỉ thử khi thay đổi đụng tới phòng; không kết nối được thì ghi **chưa thử**, không phải đạt.
 
 ## 5. Báo cáo
 
