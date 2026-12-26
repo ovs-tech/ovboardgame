@@ -1,7 +1,7 @@
 # multi-device-rooms
 
 ## Purpose
-Phòng nhiều máy cho nhóm ngồi cạnh nhau, máy chủ phòng giữ ván, nối WebRTC qua broker PeerJS công cộng.
+Phòng nhiều máy cho nhóm ngồi cạnh nhau, máy chủ phòng giữ ván, nối WebRTC qua máy chủ bắt tay PeerJS của dự án.
 
 ## Requirements
 
@@ -15,6 +15,17 @@ Mọi game SHALL chơi được trong phòng; mỗi máy giữ một ghế, gh�
 #### Scenario: Chủ phòng tải lại trang
 - **WHEN** ván nằm trong bộ nhớ máy chủ
 - **THEN** ván mới được bắt đầu
+
+### Requirement: Máy chủ bắt tay
+Phòng SHALL dùng máy chủ PeerJS `https://ov-peerjs-server.onrender.com`, đổi được bằng tham số Remote Config `peer_server` (chỉ nhận https); trống hoặc sai thì dùng mặc định. Trước khi nối, máy SHALL đợi Remote Config tối đa 3 giây.
+
+#### Scenario: Đổi máy chủ từ xa
+- **WHEN** `peer_server` là một địa chỉ https
+- **THEN** máy chủ phòng và máy khách nối qua địa chỉ đó
+
+#### Scenario: Chưa tải được cấu hình
+- **WHEN** quá 3 giây Remote Config chưa trả lời
+- **THEN** dùng địa chỉ đã nhớ, chưa có thì dùng mặc định
 
 ### Requirement: Bí mật khi chia bài
 Trạng thái lúc `setup` của phòng MUST không chứa bí mật; chủ phòng chia ván thật bằng nước `redeal` với ngẫu nhiên riêng.
