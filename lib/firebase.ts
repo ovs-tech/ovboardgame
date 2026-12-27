@@ -4,7 +4,7 @@ import { initializeApp, type FirebaseApp } from 'firebase/app';
 import { initializeAnalytics, isSupported, logEvent, type Analytics } from 'firebase/analytics';
 import { cleanUrl } from './share/clean-url';
 import { applyLinks, DEFAULT_LINKS, linkParam, loadRememberedLinks, type LinkName } from './links/links';
-import { applyPeerServer, loadRememberedPeerServer, PEER_PARAM, waitForPeerServer } from './peer-server/peer-server';
+import { applyIceServers, applyPeerServer, ICE_PARAM, loadRememberedPeerServer, PEER_PARAM, waitForPeerServer } from './peer-server/peer-server';
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -45,7 +45,7 @@ const firebaseApp = () => (app ??= initializeApp(config));
 
 /**
  * Remote Config: chỉnh từ xa các liên kết cộng đồng và ủng hộ (`link_discord`, `link_itch`, `link_kofi`)
- * và máy chủ bắt tay của phòng nhiều máy (`peer_server`).
+ * và máy chủ của phòng nhiều máy: bắt tay (`peer_server`), STUN/TURN (`ice_servers`).
  * Chạy cả khi dev; thiếu cấu hình hoặc mất mạng thì giữ bản đã nhớ, rồi tới mặc định trong app.
  */
 function startRemoteConfig() {
@@ -58,10 +58,12 @@ function startRemoteConfig() {
       rc.settings.minimumFetchIntervalMillis = process.env.NODE_ENV === 'production' ? 3_600_000 : 0;
       rc.defaultConfig = Object.fromEntries((Object.keys(DEFAULT_LINKS) as LinkName[]).map((n) => [linkParam(n), '']));
       rc.defaultConfig[PEER_PARAM] = '';
+      rc.defaultConfig[ICE_PARAM] = '';
       await fetchAndActivate(rc);
       const names = Object.keys(DEFAULT_LINKS) as LinkName[];
       applyLinks(Object.fromEntries(names.map((n) => [n, getString(rc, linkParam(n))])), true);
       applyPeerServer(getString(rc, PEER_PARAM), true);
+      applyIceServers(getString(rc, ICE_PARAM), true);
     })
     .catch(() => {});
   waitForPeerServer(load);
