@@ -11,6 +11,7 @@ export default {
   "Quá 10 đá, chạm để trả": ["Over 10 gems, tap to give back","超过 10 颗宝石，点一下归还","宝石が10個を超えています。タップして戻す"],
   "Lấy ": ["Take ","拿 ","取る "],
   "Giữ": ["Reserve","预留","確保"],
+  "Lấy 3 đá khác màu, hoặc 2 đá cùng màu (khi còn từ 4).": ["Take 3 different gems, or 2 of one colour (when 4 or more are left).","拿 3 颗不同颜色的宝石，或 2 颗同色（该色至少剩 4 颗时）","違う色の宝石を3個、または同じ色を2個（4個以上残っているとき）"],
   "Hết cách, bỏ lượt": ["No move possible, skip turn","无法行动，跳过回合","動けないのでパス"],
   "Hạng {0}: {1}": ["Rank {0}: {1}","第 {0} 名：{1}","{0}位：{1}"],
   "Thợ ngọc": ["Gem Merchant","宝石商人","宝石商人"],

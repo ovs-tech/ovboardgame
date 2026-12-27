@@ -379,7 +379,9 @@ button:disabled { cursor: default; }
 .ms-ring.many .ms-seat small { font-size: 10px; line-height: 1.1; }
 .ms-ring.many { min-height: 700px; }
 .ms-mid small { opacity: .8; }
-.ms-setup { width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+/* Danh sách vai dài hơn màn hình: nó tự cuộn trong khung, không để Fit thu nhỏ rồi cắt. */
+.fit-inner > .ms:has(> .ms-setup) { flex: 1 1 0; min-height: 0; overflow-y: auto; justify-content: flex-start; }
+.ms-setup { flex-shrink: 0; width: 100%; max-width: 480px; display: flex; flex-direction: column; gap: 8px; text-align: left; }
 .ms-setup h2 { text-align: center; }
 .ms-setup h3 { margin: 12px 0 4px; font-size: 16px; color: #e8c98a; }
 .ms-role { display: flex; align-items: center; gap: 8px; margin-top: 6px; padding: 8px 10px; border: 2px solid transparent; border-radius: 12px; background: #3d2c22; }
@@ -564,9 +566,9 @@ button:disabled { cursor: default; }
 .deck-back { position: relative; flex: none; }
 .flying-back { position: absolute; top: -3px; left: -3px; z-index: 20; pointer-events: none; }
 .pip-card { position: relative; display: flex; }
-.pip { position: absolute; top: 3px; left: 4px; z-index: 1; display: flex; font-size: 13px; font-weight: 800; color: #fbf4e2; -webkit-text-stroke: 3px #22160f; paint-order: stroke fill; pointer-events: none; }
-.pip .glyph { width: 15px; height: 15px; }
-.pip .num { font-size: 14px; }
+.pip-card .pip { position: absolute; top: 3px; left: 4px; z-index: 1; display: flex; font-size: 13px; font-weight: 800; color: #fbf4e2; -webkit-text-stroke: 3px #22160f; paint-order: stroke fill; pointer-events: none; }
+.pip-card .pip .glyph { width: 15px; height: 15px; }
+.pip-card .pip .num { font-size: 14px; }
 .said { display: inline-flex; align-items: center; gap: 4px; margin: 0; padding: 2px 10px; border-radius: 99px; background: var(--paper); color: var(--ink); font-size: 12px; font-weight: 800; animation: throw .3s ease-out; }
 .said i { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; padding: 0 2px; border-radius: 4px; border: 1px solid #22160f; font-style: normal; }
 .said .glyph { width: 13px; height: 13px; }

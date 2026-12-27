@@ -7,8 +7,10 @@ import { modeOf } from '../lib/controls/controls';
 import { botName, NAME_KEY, onName, setNames, who } from '../lib/names';
 import { mergeViews, netGame, roomMoves, wire } from '../lib/net-match';
 import { createSide, type Lobby, type Side } from '../lib/room-side';
+import { peerServer } from '../lib/peer-server/peer-server';
 import type { TurnGame } from '../lib/turn-game';
 import { DebugPanel, log, report, useDebug, watchLink } from './debug';
+import { BotHold } from './bot';
 import { Frame } from './box';
 import { askLocalNet, queryLocalNet, type PermState } from '../lib/net-perm/net-perm';
 import { ErrorPopup, HelpLayer } from './error-popup';
@@ -198,8 +200,9 @@ function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devic
     side.start();
     const unwatch = onName((name) => { if (name) side.rename(room.seat, name); });
     // Nạp lúc chạy: thư viện P2P chỉ dùng được trong trình duyệt.
-    import('@boardgame.io/p2p').then(({ P2P }) => {
+    Promise.all([import('@boardgame.io/p2p'), peerServer()]).then(([{ P2P }, peerOptions]) => {
       if (stopped) return;
+      log(`PeerJS server: ${peerOptions.host}`);
       // Máy chủ phòng có máy chơi thay thì giữ bàn thật để ghép phần các ghế máy được thấy.
       let truth: S | null = null;
       const botSeats = Array.from({ length: bots }, (_, i) => devices + i);
@@ -209,7 +212,7 @@ function useNetMatch<S extends Record<string, unknown>>({ game, setupData, devic
         numPlayers: devices + bots,
         matchID: room.id,
         playerID: String(room.seat),
-        multiplayer: rejoining(P2P({ isHost: room.seat === 0, onError: (e) => setError(e.message) }), setStuck, () => setError(''), side),
+        multiplayer: rejoining(P2P({ isHost: room.seat === 0, peerOptions, onError: (e) => setError(e.message) }), setStuck, () => setError(''), side),
         debug: false,
       });
       const moves = roomMoves(client, game.seats, bots > 0 ? {
@@ -369,7 +372,9 @@ export function RoomScreen<S extends Record<string, unknown>>({ game, setupData,
       )}
       {!host && note && <p className="hint">{note}</p>}
       {!host && roster && !roster.names[room.seat] && myName}
-      {!down && children(snapshot!.state, snapshot!.moves, snapshot!.meta, host ? (seat) => seat >= room.devices : () => false)}
+      <BotHold.Provider value={!roster?.lobby.go}>
+        {!down && children(snapshot!.state, snapshot!.moves, snapshot!.meta, host ? (seat) => seat >= room.devices : () => false)}
+      </BotHold.Provider>
     </Frame>
     </LuotContext.Provider>
   );
