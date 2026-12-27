@@ -58,6 +58,15 @@ const BUZZ = { rattle: 10, step: 15, place: 15, card: 12, coin: 20, stone: 8, ca
 
 /** Bộ tiếng riêng của skin; tiếng nào không khai thì dùng tiếng gốc. */
 const PACKS: Record<string, Partial<typeof SOUNDS>> = {
+  newyear: {
+    rattle: () => tone(1100 + Math.random() * 900, 0.05),
+    step: () => { tone(880, 0.14, 0, 'sine'); tone(1320, 0.2, 0.04, 'sine'); }, // tiếng khánh
+    // Pháo nổ lách tách rồi một câu ngũ cung đi lên.
+    win: () => {
+      for (let i = 0; i < 10; i++) noise(700 + Math.random() * 2000, 0.07, i * 0.08 + Math.random() * 0.04, 0.5);
+      [523, 587, 659, 784, 880, 1047].forEach((f, i) => tone(f, 0.3, 0.9 + i * 0.14, 'sine'));
+    },
+  },
   christmas: {
     rattle: () => tone(2200 + Math.random() * 1400, 0.06, 0, 'sine'), // chuông xe tuần lộc
     step: () => { tone(1319, 0.18, 0, 'sine'); tone(1976, 0.12, 0, 'sine'); },

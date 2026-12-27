@@ -3,13 +3,14 @@
 export const SKINS = [
   { id: 'wood', name: 'Gỗ mộc', about: 'Bàn gỗ quen thuộc', color: '#2a1d16' },
   { id: 'christmas', name: 'Giáng sinh', about: 'Tuyết rơi, dây đèn, làng đêm Noel', color: '#0d1f36' },
+  { id: 'newyear', name: 'Năm mới', about: 'Pháo hoa, đèn lồng, đào mai đón giao thừa', color: '#150a2b' },
 ] as const;
 
 export type SkinId = (typeof SKINS)[number]['id'];
 
 export const LATEST: SkinId = SKINS[SKINS.length - 1]!.id;
 export const SKIN_KEY = 'ovbg.skin';
-/** '0' là tắt hoạt cảnh (tuyết rơi, xe tuần lộc). */
+/** '0' là tắt hoạt cảnh (pháo hoa, tuyết rơi...). */
 export const MOTION_KEY = 'ovbg.motion';
 /** '1' là diễn hiệu ứng khi chơi cả lúc máy bật "giảm chuyển động" (mặc định theo máy). */
 export const FX_KEY = 'ovbg.fx';

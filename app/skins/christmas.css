@@ -109,13 +109,13 @@
 
 /* Chạm: bông tuyết toé ra. */
 [data-skin='christmas'][data-motion='on'] .tap-spark { display: block; position: fixed; z-index: 50; pointer-events: none; }
-.tap-spark i { position: absolute; width: 7px; height: 7px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #bfe3ff; animation: xmas-spark .55s ease-out forwards; }
-.tap-spark i:nth-child(1) { --x: 26px; --y: 0px; }
-.tap-spark i:nth-child(2) { --x: 13px; --y: 23px; }
-.tap-spark i:nth-child(3) { --x: -13px; --y: 23px; }
-.tap-spark i:nth-child(4) { --x: -26px; --y: 0px; }
-.tap-spark i:nth-child(5) { --x: -13px; --y: -23px; }
-.tap-spark i:nth-child(6) { --x: 13px; --y: -23px; }
+[data-skin='christmas'] .tap-spark i { position: absolute; width: 7px; height: 7px; margin: -3px; border-radius: 50%; background: #fff; box-shadow: 0 0 6px #bfe3ff; animation: xmas-spark .55s ease-out forwards; }
+[data-skin='christmas'] .tap-spark i:nth-child(1) { --x: 26px; --y: 0px; }
+[data-skin='christmas'] .tap-spark i:nth-child(2) { --x: 13px; --y: 23px; }
+[data-skin='christmas'] .tap-spark i:nth-child(3) { --x: -13px; --y: 23px; }
+[data-skin='christmas'] .tap-spark i:nth-child(4) { --x: -26px; --y: 0px; }
+[data-skin='christmas'] .tap-spark i:nth-child(5) { --x: -13px; --y: -23px; }
+[data-skin='christmas'] .tap-spark i:nth-child(6) { --x: 13px; --y: -23px; }
 @keyframes xmas-spark { to { translate: var(--x) var(--y); scale: 0; } }
 
 @media (prefers-reduced-motion: reduce) {

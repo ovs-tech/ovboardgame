@@ -1,0 +1,125 @@
+/* Skin Năm mới (đêm giao thừa). Chỉ đổi phần phụ (nền, viền khung, kệ, mặt bàn), không đụng mặt bài và lưng bài.
+   Hình vẽ ở ./newyear, được đóng gói cùng web nên chơi offline vẫn có. */
+.thumb-newyear { background: url(./newyear/street.svg) center bottom / 120px auto no-repeat, url(./newyear/fireworks-still.svg) center top / 90px, #2a0b24; }
+
+:root[data-skin='newyear'] { --wood: #2a0b18; --wood-2: #4f1626; --gold: #ffd76a; --accent: #c8242c; --trim: url(./newyear/trim.svg); --fringe: url(./newyear/fringe.svg); }
+
+/* Trời đêm có pháo hoa, xóm nhà dưới chân màn hình, đèn trời lâu lâu bay lên. */
+[data-skin='newyear'] body { min-height: 100dvh; background: linear-gradient(#150a2b, #5a1228) #5a1228; }
+[data-skin='newyear'] body::before { content: ''; position: fixed; z-index: -1; inset: 0; pointer-events: none; background: url(./newyear/fireworks.svg) center top / 480px; opacity: .8; }
+[data-skin='newyear']::after { content: ''; position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: 160px; pointer-events: none; background: url(./newyear/street.svg) center bottom / 600px 160px repeat-x; }
+[data-skin='newyear']::before { content: ''; position: fixed; z-index: -1; left: 12%; bottom: -70px; width: 44px; height: 60px; pointer-events: none; background: url(./newyear/sky-lantern.svg) no-repeat; animation: ny-rise 24s linear 2s infinite backwards; }
+@keyframes ny-rise { 0% { transform: translate(0, 0); } 30% { transform: translate(30px, -45vh) rotate(5deg); } 60% { transform: translate(-10px, -90vh) rotate(-5deg); } 75%, 100% { transform: translate(20px, calc(-100vh - 140px)); } }
+[data-skin='newyear'][data-motion='off']::before { display: none; }
+[data-skin='newyear'][data-motion='off'] body::before { background-image: url(./newyear/fireworks-still.svg); }
+@media (prefers-reduced-motion: reduce) {
+  [data-skin='newyear']:not([data-fx])::before { display: none; }
+  [data-skin='newyear']:not([data-fx]) body::before { background-image: url(./newyear/fireworks-still.svg); }
+}
+
+/* Đèn lồng treo trên đầu kệ và mặt sau hộp. */
+[data-skin='newyear'] .shelf-screen::before, [data-skin='newyear'] .back-screen::before { content: ''; flex: none; align-self: stretch; height: 56px; margin: -24px 0 -16px; background: url(./newyear/lanterns.svg) center top / 160px 56px repeat-x; }
+[data-skin='newyear'] .back-screen::before { margin-top: -16px; }
+
+/* Kệ sơn son, mép hộp rủ tua vàng. */
+[data-skin='newyear'] .slot { background: var(--fringe) left bottom 7px / 80px 16px repeat-x, linear-gradient(#8e1b24, #8e1b24) bottom / 100% 22px no-repeat; }
+[data-skin='newyear'] .box::before { content: ''; position: absolute; z-index: 1; left: -1px; right: -1px; top: -2px; height: 12px; border-radius: 8px 8px 0 0; pointer-events: none; background: var(--fringe) left top / 54px 12px repeat-x; }
+
+/* Viền khung cửa sổ: hoa văn đỏ vàng, giữ nguyên bo góc. */
+[data-skin='newyear'] :is(.box-back, .open-box, .records, .pause-card, .sheet, .card-pop, .room-menu, .set-panel) { border: 7px solid transparent; border-radius: 20px; background: linear-gradient(var(--fill, var(--paper)), var(--fill, var(--paper))) padding-box, var(--trim) border-box; }
+[data-skin='newyear'] .sheet, [data-skin='newyear'] .card-pop, [data-skin='newyear'] .records { --fill: #fffaf0; }
+[data-skin='newyear'] .room-menu { --fill: var(--wood); }
+[data-skin='newyear'] .log-panel { border-left: 7px solid transparent; background: linear-gradient(var(--paper), var(--paper)) padding-box, var(--trim) border-box; }
+[data-skin='newyear'] :is(.box-back, .open-box) { position: relative; }
+[data-skin='newyear'] :is(.box-back, .open-box)::before { content: ''; position: absolute; left: 12px; right: 12px; top: -7px; height: 18px; pointer-events: none; background: var(--fringe) left top / 80px 18px repeat-x; }
+[data-skin='newyear'] .sheet-back { background: #150a2bf2; }
+[data-skin='newyear'] :is(.pause-back, .set-back) { background: #12061acc; }
+
+/* Viền quanh bàn cờ; mặt bàn giữ màu riêng của game để chữ trên bàn luôn đọc được.
+   Dùng box-shadow vì viền thật sẽ làm lệch toạ độ kéo quân. */
+[data-skin='newyear'] svg.board { border-radius: 2.5%; box-shadow: 0 0 0 3px #c8242c, 0 0 0 5px #ffd76a, 0 0 0 7px #8e1b24, 0 10px 22px #0009; }
+
+/* Ghế người chơi: nền mờ đỏ tía, vẫn thấy cảnh phía sau. */
+[data-skin='newyear'] .seat { position: relative; background: #2a0b18a6; }
+[data-skin='newyear'] .seat.active { background: #6b1a2ccc; }
+[data-skin='newyear'] .seat::after { content: ''; position: absolute; left: -9px; top: -11px; width: 36px; height: 28px; pointer-events: none; background: url(./newyear/blossom.svg) center / contain no-repeat; }
+[data-skin='newyear'] .seat.active::after { animation: ny-swing 1.4s ease-in-out infinite; }
+@keyframes ny-swing { 25% { rotate: 12deg; } 55% { rotate: -8deg; } 80% { rotate: 4deg; } }
+/* Đang trong ván: nền là cảnh của từng game (app/motion.css, lib/scene), skin chỉ làm viền quanh màn hình. */
+[data-skin='newyear']:has(.screen.game)::before, [data-skin='newyear']:has(.screen.game)::after,
+[data-skin='newyear'] body:has(.screen.game)::before { display: none; }
+[data-skin='newyear'] .screen.game::after { content: ''; position: fixed; z-index: 6; inset: 0; pointer-events: none; padding: 5px; background: var(--trim); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+[data-skin='newyear'] .screen.game::before { content: ''; position: fixed; z-index: 6; left: 0; right: 0; top: 0; height: 12px; pointer-events: none; background: var(--fringe) left top / 54px 12px repeat-x; }
+
+/* Tiêu đề kệ cài cành hoa. */
+[data-skin='newyear'] .shelf-head h1 { position: relative; }
+[data-skin='newyear'] .shelf-head h1::before { content: ''; position: absolute; left: -20px; top: -18px; width: 40px; height: 30px; rotate: -12deg; background: url(./newyear/blossom.svg) center / contain no-repeat; }
+
+/* Nút. */
+[data-skin='newyear'] :is(.primary-btn, .gold-btn, .big, .ms-button, .pull-tab, .settings-btn) { box-shadow: inset 0 0 0 2px #ffd76a; }
+[data-skin='newyear'] :is(.chip, .chip-btn)[aria-pressed='true'] { border-color: #c8242c; box-shadow: 0 0 0 2px #ffd76a, 0 0 0 4px #c8242c; }
+/* Chọn số người: đèn lồng. */
+[data-skin='newyear'] .seat-pick button { position: relative; border: 0; color: #fff; background: radial-gradient(circle at 34% 30%, #ffffff77 0 9%, #0000 22%), #c8242c; box-shadow: inset -4px -6px 10px #0005, inset 0 0 0 2px #ffd76a88; }
+[data-skin='newyear'] .seat-pick button::before, [data-skin='newyear'] .seat-pick button::after { content: ''; position: absolute; left: 50%; top: -5px; width: 20px; height: 7px; translate: -50% 0; border-radius: 3px; background: var(--gold); }
+[data-skin='newyear'] .seat-pick button::after { top: auto; bottom: -5px; }
+[data-skin='newyear'] .seat-pick button[aria-pressed='true'] { background-color: var(--gold); color: var(--ink); animation: ny-swing .9s ease-in-out; transform-origin: 50% -5px; }
+/* Tem số ván thành đồng tiền vàng. */
+[data-skin='newyear'] .stamp { border: 5px double #ffd76a; background: #c8242c; color: #fff; }
+
+/* Thanh trên và ghế người chơi. */
+[data-skin='newyear'] .topbar-title { justify-self: center; padding: 3px 14px; border-radius: 99px; background: #2a0b18; opacity: 1; }
+[data-skin='newyear'] .menu-btn { background: #c8242c; box-shadow: 0 0 0 2px var(--gold); }
+
+/* Xúc xắc đỏ chấm vàng, cốc lắc viền vàng. */
+[data-skin='newyear'] .face { background: #c8242c; border-color: #ffd76a; }
+[data-skin='newyear'] .face circle { fill: #ffe9a8; }
+[data-skin='newyear'] .cup:not(:disabled) { box-shadow: 0 0 14px 2px #ffd76a99; }
+
+/* Băng chuyển lượt, máy đang tính, màn đá ngựa. */
+[data-skin='newyear'] .turn-banner { border: 6px solid transparent; border-inline: 0; background: linear-gradient(#2a0b18ee, #2a0b18ee) padding-box, var(--trim) border-box; }
+[data-skin='newyear'] .thinking-bar { background: var(--trim); height: 5px; }
+[data-skin='newyear'] .splash { background: url(./newyear/fireworks.svg) center / 480px, #2a0b18e6; }
+[data-skin='newyear'][data-motion='off'] .splash { background-image: url(./newyear/fireworks-still.svg); }
+[data-skin='newyear'] .splash-shot strong { color: #ffe9a8; text-shadow: 0 8px 0 #c8242c, 0 14px 0 #7d1f2a; }
+
+/* Tờ hướng dẫn. */
+[data-skin='newyear'] .book-page { border-color: #c8242c; box-shadow: 4px 4px 0 #ffd76a, 6px 6px 0 #8e1b24, 0 20px 40px #0008; }
+[data-skin='newyear'] .guide-hero { background: url(./newyear/fireworks-still.svg) center / 240px, var(--box); }
+
+/* Lấy hộp: hộp thắt dải đỏ, dán phong bao. */
+[data-skin='newyear'] .fx-lid::before { content: ''; position: absolute; z-index: 1; inset: 0; pointer-events: none; background: linear-gradient(90deg, #0000 45%, #c8242c 45% 55%, #0000 55%), linear-gradient(#0000 46%, #c8242c 46% 54%, #0000 54%); }
+[data-skin='newyear'] .fx-lid::after { content: ''; position: absolute; z-index: 2; left: 50%; top: 50%; width: 34%; aspect-ratio: 7 / 10; translate: -50% -50%; rotate: -8deg; background: url(./newyear/envelope.svg) center / contain no-repeat; }
+[data-skin='newyear'] .fx-die { background: #c8242c; color: #ffe9a8; }
+[data-skin='newyear'] .fx-tray { background: #4f1626; }
+
+/* Lô tô: số vừa xổ nằm trong đồng tiền vàng. */
+[data-skin='newyear'] .called { width: 110px; height: 110px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: radial-gradient(circle at 34% 28%, #ffffff88 0 7%, #0000 18%), #c8242c; box-shadow: inset -8px -10px 18px #0006, 0 0 0 4px var(--gold), 0 0 0 7px #8e1b24, 0 0 0 10px var(--gold); }
+
+/* Hết ván: mưa lì xì, đồng vàng và cánh đào. */
+[data-skin='newyear'][data-motion='on'] .celebrate { display: block; position: fixed; z-index: 23; inset: 0; overflow: hidden; pointer-events: none; }
+[data-skin='newyear'][data-motion='on'] .celebrate i { position: absolute; top: -40px; width: 20px; height: 29px; border-radius: 0; background: url(./newyear/envelope.svg) center / contain no-repeat; animation: ny-rain linear both; }
+[data-skin='newyear'][data-motion='on'] .celebrate i:nth-child(3n) { width: 17px; height: 17px; border-radius: 50%; background: radial-gradient(circle, #c98a12 0 22%, #ffd76a 26% 62%, #c98a12 66% 72%, #ffe9a8 76%); }
+[data-skin='newyear'][data-motion='on'] .celebrate i:nth-child(3n+1) { width: 11px; height: 14px; border-radius: 80% 0 70% 50%; background: #ff9db4; }
+@keyframes ny-rain { to { translate: 40px calc(100dvh + 70px); rotate: 540deg; } }
+
+/* Chạm: tia pháo hoa. */
+[data-skin='newyear'][data-motion='on'] .tap-spark { display: block; position: fixed; z-index: 50; pointer-events: none; }
+[data-skin='newyear'] .tap-spark i { position: absolute; border-radius: 50%; width: 6px; height: 6px; margin: -3px; background: #ffd76a; box-shadow: 0 0 8px #ffab4d; animation-name: ny-spark; }
+[data-skin='newyear'] .tap-spark i:nth-child(even) { background: #ff7d8c; box-shadow: 0 0 8px #ff7d8c; }
+[data-skin='newyear'] .tap-spark i { animation-duration: .55s; animation-timing-function: ease-out; animation-fill-mode: forwards; }
+[data-skin='newyear'] .tap-spark i:nth-child(1) { --x: 30px; --y: 0px; }
+[data-skin='newyear'] .tap-spark i:nth-child(2) { --x: 15px; --y: 26px; }
+[data-skin='newyear'] .tap-spark i:nth-child(3) { --x: -15px; --y: 26px; }
+[data-skin='newyear'] .tap-spark i:nth-child(4) { --x: -30px; --y: 0px; }
+[data-skin='newyear'] .tap-spark i:nth-child(5) { --x: -15px; --y: -26px; }
+[data-skin='newyear'] .tap-spark i:nth-child(6) { --x: 15px; --y: -26px; }
+@keyframes ny-spark { to { translate: var(--x) var(--y); scale: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-skin='newyear']:not([data-fx]) :is(.seat.active::after, .seat-pick button) { animation: none; }
+  [data-skin='newyear']:not([data-fx]) .splash { background-image: url(./newyear/fireworks-still.svg); }
+  [data-skin='newyear'][data-motion='on'] .celebrate:not(:root[data-fx] *) { display: none; }
+}
+/* Lớp mờ lúc lấy hộp cũng theo màu đêm. */
+[data-skin='newyear'] .fx-back { animation-name: ny-dim; }
+@keyframes ny-dim { to { background: #150a2bf0; } }
