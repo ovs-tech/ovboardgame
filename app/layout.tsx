@@ -10,6 +10,7 @@ import { Welcome } from './welcome';
 import './globals.css';
 import './motion.css';
 import './skins/christmas.css';
+import './skins/newyear.css';
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH;
 
