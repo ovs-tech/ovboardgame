@@ -36,7 +36,8 @@ Người dùng gọi /release là đã đồng ý push, tạo PR, merge và publ
 
 - `gh pr checks <số PR> --watch --fail-fast`. Nếu báo chưa có check nào, đợi vài giây rồi chạy lại.
 - Check lỗi: dừng, đọc `gh run view <id> --log-failed` và báo. Không merge.
-- `gh pr merge <số PR> --squash --delete-branch`. Bị chặn vì branch protection thì báo người dùng, không dùng `--admin`.
+- `gh pr merge <số PR> --squash --delete-branch`.
+- Bị chặn vì branch protection: được thêm `--admin` chỉ khi thứ còn chặn là thiếu người duyệt (`gh pr view <số PR> --json reviewDecision` là `REVIEW_REQUIRED`), mọi check đã qua, PR không xung đột, không tụt sau `main`, không còn bình luận review chưa giải quyết và không ai `CHANGES_REQUESTED`. Câu trả lời cuối phải nói là đã merge bằng `--admin`. Trường hợp khác, hoặc tài khoản không có quyền bypass: dừng và báo.
 
 ## 5. Publish và xác nhận
 
