@@ -27,6 +27,17 @@ Phòng SHALL dùng máy chủ PeerJS `https://ov-peerjs-server.onrender.com`, đ
 - **WHEN** quá 3 giây Remote Config chưa trả lời
 - **THEN** dùng địa chỉ đã nhớ, chưa có thì dùng mặc định
 
+### Requirement: Máy chủ STUN/TURN
+Phòng SHALL chỉ dùng STUN của Google (`stun:stun.l.google.com:19302`) và Cloudflare (`stun:stun.cloudflare.com:3478`), không dùng máy chủ ICE mặc định của thư viện PeerJS. Tham số Remote Config `ice_servers` (mảng JSON dạng `RTCIceServer`, TURN phải có `username` và `credential`) SHALL thay được cả danh sách; trống hoặc có mục sai thì dùng mặc định.
+
+#### Scenario: Thêm TURN từ xa
+- **WHEN** `ice_servers` là danh sách hợp lệ
+- **THEN** máy vào phòng dùng đúng danh sách đó
+
+#### Scenario: Giá trị sai
+- **WHEN** `ice_servers` có một mục sai
+- **THEN** bỏ cả danh sách và dùng hai STUN mặc định
+
 ### Requirement: Bí mật khi chia bài
 Trạng thái lúc `setup` của phòng MUST không chứa bí mật; chủ phòng chia ván thật bằng nước `redeal` với ngẫu nhiên riêng.
 
