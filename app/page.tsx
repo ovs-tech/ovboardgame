@@ -1,5 +1,5 @@
 'use client';
-// Kệ game: hỏi mấy người đang ngồi, hộp nào vừa thì nhô ra; ván còn dở nằm ở dưới.
+// Kệ game: hỏi mấy người đang ngồi, hộp nào vừa thì nhô ra; ván còn dở nằm ở đầu trang.
 // Đầu trang là "Tối nay chơi gì?", đổi theo giờ, ngày trong tuần và dịp lễ.
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -12,10 +12,12 @@ import { localGame } from '../lib/i18n';
 import { useLang, useT } from '../lib/i18n/react';
 import { readRecords, type Records } from '../lib/share/records';
 import { arrange, DEFAULT_VIEW, filtered, isNew, readView, saveView, toggleFav, type View } from '../lib/shelf/shelf';
+import { unfinishedMatches, type Unfinished } from '../lib/shelf/unfinished';
 import { fitsSeats, headingKey, subKey, suggest, surprise } from '../lib/tonight/tonight';
 import { GAMES, saveKey, SEATS_KEY, type GameInfo } from './games';
 import { Scanner } from './scan';
 import { Settings } from './settings';
+import { UnfinishedMatches } from './unfinished';
 
 const read = (key: string) => {
   try {
@@ -24,24 +26,6 @@ const read = (key: string) => {
     return null;
   }
 };
-
-interface Unfinished { game: GameInfo; id: number; players: number; color?: number }
-
-/** Mọi ván còn dở, mỗi game một ván (ván lưu gần nhất). `color` là màu đang tới lượt (chỉ cờ cá ngựa). */
-function openBoxes() {
-  const found: Unfinished[] = [];
-  for (const game of GAMES) {
-    const key = saveKey(game.slug);
-    const match = read(key);
-    if (!match) continue;
-    // Local master lưu dạng danh sách [matchID, state].
-    const state = new Map<string, any>(read(`${key}_state`) ?? []).get(match.id);
-    if (state?.ctx?.gameover || state?.G?.over) continue;
-    const color = game.slug === 'ca-ngua' && state ? state.G.players[Number(state.ctx.currentPlayer)] : undefined;
-    found.push({ game, id: Number(match.id), players: match.numPlayers, color });
-  }
-  return found;
-}
 
 /** Giờ hiện tại, cập nhật mỗi phút để tiêu đề và gợi ý đổi theo buổi. Chưa gắn vào trang thì là null. */
 function useNow() {
@@ -60,7 +44,7 @@ export default function Home() {
   const now = useNow();
   const [seats, setSeats] = useState(0);
   const [query, setQuery] = useState<string | null>(null);
-  const [unfinished, setUnfinished] = useState<Unfinished[]>([]);
+  const [unfinished, setUnfinished] = useState<Unfinished<GameInfo>[]>([]);
   const [view, setView] = useState<View>(DEFAULT_VIEW);
   const [filtering, setFiltering] = useState(false);
   const [scanning, setScanning] = useState(false);
@@ -82,13 +66,12 @@ export default function Home() {
   useEffect(() => {
     setRecords(readRecords());
     setSeats(Number(read(SEATS_KEY)) || 0);
-    setUnfinished(openBoxes());
+    setUnfinished(unfinishedMatches(GAMES, saveKey));
     setView(readView());
   }, []);
 
   const change = (next: View) => { setView(next); saveView(next); };
-  // Ván dở mới nhất nằm ở dải dưới kệ; mọi ván dở có chấm trên hộp và lọc được.
-  const open = unfinished.reduce<Unfinished | null>((best, u) => (!best || u.id > best.id ? u : best), null);
+  // Ván dở nằm ở đầu trang; hộp của chúng có nhãn trên kệ và lọc được.
   const openSet = useMemo(() => new Set(unfinished.map((u) => u.game.slug)), [unfinished]);
   // Lần chơi gần nhất: ván xong gần nhất hoặc ván dở (id ván là lúc bắt đầu).
   const last = useMemo(() => {
@@ -132,7 +115,6 @@ export default function Home() {
     );
   };
 
-  const openGame = open && localGame(lang, open.game);
   const stampUnit = t('shelf.stamp', { n: 0 }).split('|')[1];
 
   return (
@@ -148,6 +130,7 @@ export default function Home() {
         )}
       </header>
       {settings && <Settings close={() => setSettings(false)} />}
+      <UnfinishedMatches matches={unfinished} onDropped={() => setUnfinished(unfinishedMatches(GAMES, saveKey))} />
       {now && !q && picks.length > 0 && (
         <section className="tonight" aria-label={t(headingKey(now))}>
           <p className="tonight-sub">{t(subKey(now))}</p>
@@ -208,18 +191,6 @@ export default function Home() {
         {!shown.length && <p>{t(!q && view.show === 'fav' ? 'shelf.noneFav' : !q && view.show === 'open' ? 'shelf.noneOpen' : 'shelf.none')}</p>}
       </div>
       {pulled && <PullBox slug={pulled.slug} from={pulled.from} onDone={() => router.push(`/${pulled.slug}/`)} />}
-      {open && openGame && (
-        <Link href={`/${open.game.slug}/`} className="open-box">
-          <span>
-            <strong>{t('shelf.open')}</strong>
-            <small>
-              {t('shelf.openInfo', { game: openGame.name, n: open.players })}
-              {open.color !== undefined && t('shelf.openTurn', { color: t(`color.${open.color}` as 'color.0') })}
-            </small>
-          </span>
-          <b>{t('shelf.resume')}</b>
-        </Link>
-      )}
       {(records.fastest !== undefined || records.kicks) && (
         <section className="records">
           <h2>{t('rec.title')}</h2>

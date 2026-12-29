@@ -20,6 +20,7 @@ Lớp sau chỉ phụ thuộc lớp trước.
 ```
 RootLayout (font, skin, ngôn ngữ, service worker, hỏi tên)
 ├── Kệ game                     app/page.tsx
+│   └── Ván đang dở             app/unfinished.tsx (dải chơi tiếp, danh sách)
 └── Trang game                  Shell hoặc RoomScreen
     ├── Mặt sau hộp             BoxBack
     │   └── Tờ hướng dẫn        Guide
@@ -140,7 +141,7 @@ Skin (`app/skins/<id>.css`, gắn `[data-skin]`) chỉ đổi nền ngoài ván,
 
 | Phần | Yêu cầu |
 |---|---|
-| Menu ☰ | Chơi tiếp, hướng dẫn, điều khiển, âm thanh, ván mới, cất hộp; đổi tên ghế hoặc quản lý phòng |
+| Menu ☰ | Chơi tiếp, hướng dẫn, điều khiển, âm thanh, ván mới, cất hộp; đổi tên ghế hoặc quản lý phòng. Ván một máy còn dở: dòng cất hộp tách "giữ ván" / "bỏ ván", không mở thêm lớp |
 | Biên bản | Người hoặc phe thắng, một dòng mỗi ghế, thẻ kết quả, chơi tiếp, cất hộp |
 
 ### 3.4 Kích thước phải chạy được

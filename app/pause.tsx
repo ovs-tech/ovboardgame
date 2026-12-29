@@ -2,7 +2,9 @@
 // Menu tạm dừng: gom mọi nút chức năng vào một chỗ để bàn chơi không bị chiếm.
 import { useState, useSyncExternalStore } from 'react';
 import { useT } from '../lib/i18n/react';
-import { PutAway } from './session-report';
+import { dropMatch } from '../lib/shelf/unfinished';
+import { saveKey } from './games';
+import { PutAway, PutAwayChoice } from './session-report';
 
 // Đang mở menu hay tờ hướng dẫn thì máy và các đồng hồ tự chạy đứng lại.
 let paused = false;
@@ -14,7 +16,8 @@ export const setPaused = (value: boolean) => {
 const subscribe = (w: () => void) => { watchers.add(w); return () => { watchers.delete(w); }; };
 export const usePaused = () => useSyncExternalStore(subscribe, () => paused, () => false);
 
-export function PauseMenu({ title, over, muted, room, extra, onMute, onGuide, onNew, onClose }: {
+export function PauseMenu({ slug, title, over, muted, room, extra, onMute, onGuide, onNew, onClose }: {
+  slug: string;
   title: string;
   over: boolean;
   muted: boolean;
@@ -47,7 +50,10 @@ export function PauseMenu({ title, over, muted, room, extra, onMute, onGuide, on
           </button>
         )}
         {extra}
-        <PutAway className="pause-item" keep={!over && !room}>📦 {t('pause.put')}{!over && !room && <small>{t('pause.kept')}</small>}</PutAway>
+        {/* Phòng không giữ được ván, hết ván thì chẳng còn gì để giữ: chỉ một nút cất. */}
+        {over || room
+          ? <PutAway className="pause-item">📦 {t('pause.put')}</PutAway>
+          : <PutAwayChoice onDrop={() => dropMatch(saveKey(slug))} />}
       </div>
     </div>
   );
