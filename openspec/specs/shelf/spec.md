@@ -27,11 +27,19 @@ Kệ SHALL cho chọn 1–6 người đang ngồi; hộp chơi được nổi l�
 - **THEN** mọi hộp hiện bình thường
 
 ### Requirement: Ván đang dở
-Kệ SHALL đánh dấu mọi hộp có ván chưa xong và đưa ván mới nhất xuống dải "chơi tiếp".
+Kệ SHALL đánh dấu mọi hộp có ván chưa xong, đưa ván mở gần nhất lên dải "chơi tiếp" ở đầu trang, và có danh sách mọi ván dở để chơi tiếp hoặc bỏ từng ván. Bỏ ván MUST hỏi lại trước khi xoá.
 
 #### Scenario: Ván đã xong
 - **WHEN** ván lưu có `gameover` hoặc `over`
 - **THEN** không tính là đang dở
+
+#### Scenario: Bỏ một ván từ danh sách
+- **WHEN** bấm "Bỏ ván" hai lần ở một dòng
+- **THEN** ván đó bị xoá, hộp hết nhãn đang dở, ván khác giữ nguyên
+
+#### Scenario: Bỏ ván sau nhiều ván
+- **WHEN** bàn đó đã chơi xong từ hai ván
+- **THEN** hiện biên bản lượt chơi trước khi xoá
 
 ### Requirement: Tên hộp và kỷ lục
 Hộp SHALL có tooltip tên game (bìa không dịch), tem số ván đã chơi, và kệ hiện kỷ lục lưu trong máy.

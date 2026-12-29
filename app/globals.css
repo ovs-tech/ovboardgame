@@ -261,6 +261,16 @@ input.pull-tab { width: 200px; user-select: text; }
 .open-box { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 28px; border-radius: 18px; background: var(--paper); color: var(--ink); box-shadow: 0 14px 26px rgba(0,0,0,.45); }
 .open-box strong { display: block; font: 800 24px var(--display); }
 .open-box b { font: 800 22px var(--display); padding: 12px 28px; border-radius: 14px; background: var(--accent); color: #fff; }
+/* Ván còn dở: dải chơi tiếp và danh sách mọi ván. */
+.unfinished { display: flex; flex-direction: column; gap: 8px; }
+.unfinished > .outline-btn { align-self: flex-end; }
+.match-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+.match-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.match-row .match-cover { grid-row: span 2; align-self: start; height: auto; }
+.match-row p { grid-column: 2 / -1; margin: 0; }
+.match-row strong, .match-row small { display: block; }
+.match-row small { font-size: 13px; color: var(--muted); }
+.match-row .primary-btn, .match-row .outline-btn { min-height: 44px; display: flex; align-items: center; justify-content: center; margin: 0; padding: 4px 10px; font-size: 16px; text-align: center; text-decoration: none; }
 
 /* Tối nay chơi gì: gợi ý theo giờ */
 .tonight { display: flex; flex-direction: column; gap: 12px; padding: 16px clamp(14px, 3vw, 24px); border-radius: 18px; background: var(--wood-2); border: 2px solid var(--gold); }
@@ -615,6 +625,7 @@ button:disabled { cursor: default; }
 .pause-card p { margin: 0 0 4px; font-size: 13px; color: var(--muted); }
 .pause-item { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 48px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--ink); font-size: 17px; font-weight: 700; text-decoration: none; }
 .pause-item small { font-size: 11px; font-weight: 400; color: var(--muted); }
+.put-row { display: grid; grid-template-columns: 3fr 2fr; gap: 8px; }
 .primary-item { border-color: var(--accent); background: var(--accent); color: #fff; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; translate: 0 16px; } }

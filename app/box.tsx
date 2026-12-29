@@ -198,7 +198,7 @@ export function Frame({ slug, title, how, over, report, onNew, room, controls, g
       {over && <Thanks text="Ván vui chứ?" />}
       {report && <GameSheet game={title} report={report} />}
       {menu && !guide && (
-        <PauseMenu title={title} over={over} muted={muted} room={room}
+        <PauseMenu slug={slug} title={title} over={over} muted={muted} room={room}
           extra={<>
             {controls && <button className="pause-item" onClick={() => { setMenu(false); setReview(true); }}>🎮 {t('pause.controls')}</button>}
             {items?.(() => setMenu(false))}

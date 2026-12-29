@@ -13,11 +13,19 @@ Trong ván SHALL có thanh mỏng với nút menu, dòng nhật ký hoặc tên 
 - **THEN** máy chơi thay và đồng hồ tự chạy đứng lại
 
 ### Requirement: Menu tạm dừng
-Menu SHALL có chơi tiếp, hướng dẫn, điều khiển, bật tắt tiếng, ván mới và cất hộp; chỉ hỏi xác nhận khi thao tác làm mất ván đang dở.
+Menu SHALL có chơi tiếp, hướng dẫn, điều khiển, bật tắt tiếng, ván mới và cất hộp; chỉ hỏi xác nhận khi thao tác làm mất ván đang dở. Chơi một máy và ván còn dở, dòng cất hộp SHALL có hai nút cạnh nhau: cất hộp giữ ván và bỏ ván.
 
 #### Scenario: Ván mới khi chưa xong
 - **WHEN** bấm ván mới lần đầu
 - **THEN** hỏi lại trước khi bỏ ván
+
+#### Scenario: Cất hộp giữ ván
+- **WHEN** ván còn dở, bấm cất hộp
+- **THEN** về kệ ngay, ván còn nguyên
+
+#### Scenario: Bỏ ván
+- **WHEN** ván còn dở, bấm bỏ ván hai lần
+- **THEN** ván bị xoá và về kệ
 
 #### Scenario: Trong phòng
 - **WHEN** mở menu

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createContext, useContext, useState, useSyncExternalStore, type ReactNode } from 'react';
-import { tr } from '../lib/i18n';
+import { t, tr } from '../lib/i18n';
 import { clearRounds, ends, readRounds, standings, teamWins, watchRounds, type Round } from '../lib/result/session';
 import { Popup } from './popup';
 import { appUrl, SendButton } from './report';
@@ -126,6 +126,26 @@ export function useLeaveTable(own?: Luot): { ask: (leave: () => void) => boolean
         onDone={() => { setLeave(null); clearRounds(luot.slug, luot.table); leave(); }} />
     ),
   };
+}
+
+/**
+ * Cất hộp giữa ván: một dòng hai nút, giữ ván (không hỏi) hoặc bỏ ván (bấm hai lần).
+ * Nằm trong menu nên khỏi mở thêm một lớp nữa.
+ */
+export function PutAwayChoice({ onDrop }: { onDrop: () => void }) {
+  const router = useRouter();
+  const table = useLeaveTable();
+  const [sure, setSure] = useState(false);
+  return (
+    <div className="put-row">
+      <PutAway className="pause-item" keep>📦 {t('pause.put')}<small>{t('pause.kept')}</small></PutAway>
+      <button className="pause-item" onBlur={() => setSure(false)}
+        onClick={() => (sure ? table.ask(() => { onDrop(); router.push('/'); }) : setSure(true))}>
+        {sure ? `⚠️ ${t('matches.sure')}` : `🗑 ${t('matches.drop')}`}
+      </button>
+      {table.sheet}
+    </div>
+  );
 }
 
 /** Liên kết "Cất hộp" về kệ. Ván còn dở thì `keep`: cất hộp vẫn giữ ván và sổ điểm, khỏi hỏi. */

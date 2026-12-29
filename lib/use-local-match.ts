@@ -4,6 +4,7 @@ import type { Game } from 'boardgame.io';
 import { Client } from 'boardgame.io/client';
 import { Local } from 'boardgame.io/multiplayer';
 import { useCallback, useEffect, useState } from 'react';
+import { dropMatch } from './shelf/unfinished';
 import type { Seats } from './turn-game';
 
 interface Match {
@@ -89,10 +90,9 @@ export function useLocalMatch<G extends Record<string, unknown>>(game: Game<G>, 
   const start = useCallback(
     (numPlayers: number | null, setupData?: unknown) => {
       // Mỗi lần chỉ giữ một ván, xoá dữ liệu ván trước.
-      for (const part of ['state', 'initial', 'metadata', 'log']) localStorage.removeItem(`${key}_${part}`);
+      dropMatch(key);
       const next = numPlayers === null ? null : { id: String(Date.now()), numPlayers, setupData };
       if (next) localStorage.setItem(key, JSON.stringify(next));
-      else localStorage.removeItem(key);
       setMatch(next);
     },
     [key],
